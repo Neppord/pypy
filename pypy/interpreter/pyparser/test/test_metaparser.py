@@ -3,7 +3,7 @@ import os
 import glob
 import tokenize
 import token
-import StringIO
+from rpython.tool.twothree import StringIO
 from pypy.interpreter.pyparser.metaparser import ParserGenerator, PgenError
 from pypy.interpreter.pyparser.pygram import PythonGrammar
 from pypy.interpreter.pyparser import parser

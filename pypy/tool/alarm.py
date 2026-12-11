@@ -10,7 +10,7 @@ sending KeyboardInterrupts.
 def _main_with_alarm(finished):
     import sys, os
     import time
-    import thread
+    from rpython.tool.twothree import thread
 
 
     def timeout_thread(timeout, finished):

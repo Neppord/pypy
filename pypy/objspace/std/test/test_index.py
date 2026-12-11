@@ -76,7 +76,7 @@ class AppTest_IndexProtocol:
         self.o.ind = 4
         self.n.ind = 5
         assert 6 .__index__() == 6
-        assert -7L.__index__() == -7
+        assert -(long(7).__index__()) == -7
         assert self.o.__index__() == 4
         assert self.n.__index__() == 5
 

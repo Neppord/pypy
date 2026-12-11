@@ -66,7 +66,7 @@ class Value(dict):
         type_tag = kwds.pop('type_tag', None)
         dict.__init__(self, *args, **kwds)
         self.type = Struct(self.keys(), type_tag)
-        for key, val in self.iteritems():
+        for key, val in self.items():
             if isinstance(val, dict):
                 self[key] = Value(val)
 
@@ -116,7 +116,7 @@ def test_lookup():
     assert hdr['h_tid'] == 123
 
 def exprmember(n):
-    if sys.maxint < 2**32:
+    if sys.maxsize < 2**32:
         TIDT = "int*"
     else:
         TIDT = "char*"

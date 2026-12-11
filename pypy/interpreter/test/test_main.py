@@ -1,4 +1,4 @@
-from cStringIO import StringIO
+from rpython.tool.twothree import StringIO
 
 import py
 from rpython.tool.udir import udir

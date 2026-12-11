@@ -2,6 +2,7 @@
 Symbol tabling building.
 """
 
+from rpython.rlib.objectmodel import iteritems
 from pypy.interpreter.astcompiler import ast, misc
 from pypy.interpreter.pyparser.error import SyntaxError
 
@@ -176,7 +177,7 @@ class Scope(object):
         new_free = {}
         if self._hide_bound_from_nested_scopes:
             self._pass_on_bindings(local, bound, globs, new_bound, new_globs)
-        for name, flags in self.roles.iteritems():
+        for name, flags in iteritems(self.roles):
             self._finalize_name(name, flags, local, bound, free, globs)
         if not self._hide_bound_from_nested_scopes:
             self._pass_on_bindings(local, bound, globs, new_bound, new_globs)
@@ -273,7 +274,7 @@ class FunctionScope(Scope):
         Scope._pass_on_bindings(self, local, bound, globs, new_bound, new_globs)
 
     def _finalize_cells(self, free):
-        for name, role in self.symbols.iteritems():
+        for name, role in iteritems(self.symbols):
             if role == SCOPE_LOCAL and name in free:
                 self.symbols[name] = SCOPE_CELL
                 del free[name]

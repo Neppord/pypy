@@ -2,7 +2,7 @@
 import py
 import tokenize
 import token
-import StringIO
+from rpython.tool.twothree import StringIO
 from pypy.interpreter.pyparser import parser, metaparser, pygram
 from pypy.interpreter.pyparser.test.test_metaparser import MyGrammar
 
@@ -17,7 +17,7 @@ class SimpleParser(parser.Parser):
 
     def parse(self, input):
         self.prepare()
-        rl = StringIO.StringIO(input + "\n").readline
+        rl = StringIO(input + "\n").readline
         gen = tokenize.generate_tokens(rl)
         for tp, value, begin, end, line in gen:
             if self.add_token(parser.Token(tp, value, begin[0], begin[1], line)):

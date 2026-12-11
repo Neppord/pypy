@@ -65,7 +65,7 @@ class TypeDef(object):
         rawdict = self.rawdict
         # guess the class, if not given explicitly
         rpy_cls = self.rpy_cls
-        for key, val in rawdict.iteritems():
+        for key, val in rawdict.items():
             ncls = None
             if isinstance(val, interp2app):
                 ncls = val.self_type
@@ -94,7 +94,8 @@ class TypeDef(object):
             if name not in rawdict or rawdict[name]._staticdefs:
                 if W_Root not in rpy_cls.__bases__:
 
-                    shortcut = getattr(rpy_cls, shortcut_name).im_func
+                    shortcut = getattr(rpy_cls, shortcut_name)
+                    shortcut = getattr(shortcut, '__func__', shortcut)
                     if shortcut is not fallback:
                         assert shortcut.source_typedef in self.all_bases(), \
                                 "getting a wrong shortcut %s for class %s from some base class that is not W_Root" % (name, rpy_cls)
@@ -237,7 +238,7 @@ def use_special_method_shortcut(name, checkerfunc=None):
         @dont_inline
         def shortcut_fallback(self, space, *args_w):
             return func(space, self, *args_w)
-        shortcut_fallback.func_name = "shortcut_fallback_%s" % name
+        shortcut_fallback.__name__ = "shortcut_fallback_%s" % name
         shortcut_name = "shortcut_%s" % name
         SHORTCUTS.append((name, shortcut_name, shortcut_fallback, checkerfunc))
         @try_inline
@@ -264,9 +265,11 @@ def _make_descr_typecheck_wrapper(tag, func, extraargs, cls, use_closure):
     # - if cls is a class, an unwrapped instance is passed
     if cls is None and use_closure:
         return func
-    if hasattr(func, 'im_func'):
-        assert func.im_class is cls
-        func = func.im_func
+    if hasattr(func, '__func__'):
+        im_class = getattr(func, 'im_class', None)
+        if im_class is not None:
+            assert im_class is cls
+        func = func.__func__
 
     miniglobals = {
          func.__name__: func,
@@ -289,7 +292,7 @@ def _make_descr_typecheck_wrapper(tag, func, extraargs, cls, use_closure):
 
     name = func.__name__
     extra = ', '.join(extraargs)
-    sig = cpython_code_signature(func.func_code)
+    sig = cpython_code_signature(func.__code__)
     argnames = sig.argnames
     if use_closure:
         if argnames[1] == 'space':
@@ -302,7 +305,7 @@ def _make_descr_typecheck_wrapper(tag, func, extraargs, cls, use_closure):
         else:
             args = "obj, space"
     source = py.code.Source(source % locals())
-    exec source.compile() in miniglobals
+    exec(source.compile(), miniglobals)
     return miniglobals['descr_typecheck_%s' % func.__name__]
 
 class GetSetProperty(W_Root):
@@ -312,9 +315,11 @@ class GetSetProperty(W_Root):
     @specialize.arg(7)
     def __init__(self, fget, fset=None, fdel=None, doc=None,
                  cls=None, use_closure=False, tag=None, name=None):
-        if fget and hasattr(fget, 'im_func'):
-            assert not cls or cls is fget.im_class
-            cls = fget.im_class
+        if fget and hasattr(fget, '__func__'):
+            im_class = getattr(fget, 'im_class', None)
+            if im_class is not None:
+                assert not cls or cls is im_class
+                cls = im_class
         fget = make_descr_typecheck_wrapper((tag, 0), fget,
                                             cls=cls, use_closure=use_closure)
         fset = make_descr_typecheck_wrapper((tag, 1), fset, ('w_value',),
@@ -639,7 +644,7 @@ assert not BuiltinCode.typedef.acceptable_as_base_class  # no __new__
 
 
 PyCode.typedef = TypeDef('code',
-    __new__ = interp2app(PyCode.descr_code__new__.im_func),
+    __new__ = interp2app(getattr(PyCode.descr_code__new__, '__func__', PyCode.descr_code__new__)),
     __eq__ = interp2app(PyCode.descr_code__eq__),
     __ne__ = interp2app(PyCode.descr_code__ne__),
     __hash__ = interp2app(PyCode.descr_code__hash__),
@@ -683,7 +688,7 @@ PyFrame.typedef = TypeDef('frame',
 assert not PyFrame.typedef.acceptable_as_base_class  # no __new__
 
 Module.typedef = TypeDef("module",
-    __new__ = interp2app(Module.descr_module__new__.im_func),
+    __new__ = interp2app(getattr(Module.descr_module__new__, '__func__', Module.descr_module__new__)),
     __init__ = interp2app(Module.descr_module__init__),
     __repr__ = interp2app(Module.descr_module__repr__),
     __reduce__ = interp2app(Module.descr__reduce__),
@@ -715,7 +720,7 @@ getset_func_name = GetSetProperty(Function.fget_func_name,
 getset_func_dict = GetSetProperty(descr_get_dict, descr_set_dict, cls=Function)
 
 Function.typedef = TypeDef("function",
-    __new__ = interp2app(Function.descr_function__new__.im_func),
+    __new__ = interp2app(getattr(Function.descr_function__new__, '__func__', Function.descr_function__new__)),
     __call__ = interp2app(Function.descr_function_call,
                           descrmismatch='__call__'),
     __get__ = interp2app(descr_function_get),
@@ -746,7 +751,7 @@ Method.typedef = TypeDef(
     __doc__ = """instancemethod(function, instance, class)
 
 Create an instance method object.""",
-    __new__ = interp2app(Method.descr_method__new__.im_func),
+    __new__ = interp2app(getattr(Method.descr_method__new__, '__func__', Method.descr_method__new__)),
     __call__ = interp2app(Method.descr_method_call),
     __get__ = interp2app(Method.descr_method_get),
     im_func = interp_attrproperty_w('w_function', cls=Method),
@@ -779,14 +784,14 @@ To declare a static method, use this idiom:
 It can be called either on the class (e.g. C.f()) or on an instance
 (e.g. C().f()).  The instance is ignored except for its class.""",
     __get__ = interp2app(StaticMethod.descr_staticmethod_get),
-    __new__ = interp2app(StaticMethod.descr_staticmethod__new__.im_func),
+    __new__ = interp2app(getattr(StaticMethod.descr_staticmethod__new__, '__func__', StaticMethod.descr_staticmethod__new__)),
     __init__=interp2app(StaticMethod.descr_init),
     __func__= interp_attrproperty_w('w_function', cls=StaticMethod),
     )
 
 ClassMethod.typedef = TypeDef(
     'classmethod',
-    __new__=interp2app(ClassMethod.descr_classmethod__new__.im_func),
+    __new__=interp2app(getattr(ClassMethod.descr_classmethod__new__, '__func__', ClassMethod.descr_classmethod__new__)),
     __init__=interp2app(ClassMethod.descr_init),
     __get__=interp2app(ClassMethod.descr_classmethod_get),
     __func__=interp_attrproperty_w('w_function', cls=ClassMethod),
@@ -812,7 +817,7 @@ def always_none(self, obj):
     return None
 BuiltinFunction.typedef = TypeDef("builtin_function", **Function.typedef.rawdict)
 BuiltinFunction.typedef.rawdict.update({
-    '__new__': interp2app(BuiltinFunction.descr_builtinfunction__new__.im_func),
+    '__new__': interp2app(getattr(BuiltinFunction.descr_builtinfunction__new__, '__func__', BuiltinFunction.descr_builtinfunction__new__)),
     '__self__': GetSetProperty(always_none, cls=BuiltinFunction),
     '__repr__': interp2app(BuiltinFunction.descr_function_repr),
     '__doc__': getset_func_doc,

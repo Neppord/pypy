@@ -77,7 +77,7 @@ class W_AbstractBuffer(W_Root):
             str1 = self.buf.as_str()
             str2 = w_other.buf.as_str()
             return space.newbool(getattr(operator, name)(str1, str2))
-        descr__cmp.func_name = name
+        descr__cmp.__name__ = name
         return descr__cmp
 
     descr_eq = _make_descr__cmp('eq')

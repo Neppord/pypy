@@ -985,7 +985,7 @@ class AppTestDictViews:
     def test_recursive_repr(self):
         d = {1: 2}
         d[2] = d.viewvalues()
-        print repr(d)
+        print(repr(d))
         assert repr(d) == '{1: 2, 2: dict_values([2, ...])}'
 
     def test_keys_set_operations(self):
@@ -1245,7 +1245,7 @@ class AppTestStrategies(object):
         d = {}
         d[1] = "hi"
         assert "IntDictStrategy" in self.get_strategy(d)
-        assert d[1L] == "hi"
+        assert d[long(1)] == "hi"
 
     def test_iter_dict_length_change(self):
         d = {1: 2, 3: 4, 5: 6}
@@ -1411,7 +1411,7 @@ class TestDictImplementation:
             x = randint(-N, N)
             d.descr_setitem(self.space, x, i)
             pydict[x] = i
-        for key, value in pydict.iteritems():
+        for key, value in pydict.items():
             assert value == d.descr_getitem(self.space, key)
 
 class BaseTestRDictImplementation:

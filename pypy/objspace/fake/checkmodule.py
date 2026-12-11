@@ -22,7 +22,7 @@ def checkmodule(*modnames, **kwds):
                 continue
             seeobj_w.append(module._load_lazily(space, name))
         if hasattr(module, 'submodules'):
-            for cls in module.submodules.itervalues():
+            for cls in module.submodules.values():
                 submod = cls(space, W_Root())
                 for name in submod.loaders:
                     seeobj_w.append(submod._load_lazily(space, name))

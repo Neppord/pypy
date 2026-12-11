@@ -10,6 +10,7 @@ from rpython.rlib.objectmodel import instantiate, specialize, we_are_translated
 from rpython.rlib.objectmodel import not_rpython
 from rpython.rlib.rarithmetic import intmask, r_uint
 from rpython.tool.pairtype import extendabletype
+from rpython.tool.twothree import with_metaclass
 
 from pypy.interpreter import pycode, pytraceback
 from pypy.interpreter.argument import Arguments
@@ -43,7 +44,7 @@ class FrameDebugData(object):
         self.f_lineno = pycode.co_firstlineno
         self.w_globals = pycode.w_globals
 
-class PyFrame(W_Root):
+class PyFrame(with_metaclass(extendabletype, W_Root)):
     """Represents a frame for a regular Python function
     that needs to be interpreted.
 
@@ -62,8 +63,6 @@ class PyFrame(W_Root):
         variables coming from a parent function in which i'm nested
     'closure' is a list of Cell instances: the received free vars.
     """
-
-    __metaclass__ = extendabletype
 
     frame_finished_execution = False
     last_instr               = -1
@@ -746,7 +745,7 @@ class PyFrame(W_Root):
             new_lasti = -1
             addr = 0
             lnotab = self.pycode.co_lnotab
-            for offset in xrange(0, len(lnotab), 2):
+            for offset in range(0, len(lnotab), 2):
                 addr += ord(lnotab[offset])
                 line += ord(lnotab[offset + 1])
                 if line >= new_lineno:

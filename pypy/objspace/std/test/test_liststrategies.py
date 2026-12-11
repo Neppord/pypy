@@ -352,7 +352,7 @@ class TestW_ListStrategies(TestW_ListObject):
         r = make_range_list(space, 1,3,7)
         empty.extend(r)
         assert isinstance(empty.strategy, RangeListStrategy)
-        print empty.getitem(6)
+        print(empty.getitem(6))
         assert space.is_true(space.eq(empty.getitem(1), w(4)))
 
         empty = W_ListObject(space, [])
@@ -510,7 +510,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert isinstance(l.strategy, RangeListStrategy)
 
     def test_range_getslice_ovf(self):
-        l = make_range_list(self.space, -sys.maxint, sys.maxint // 10, 21)
+        l = make_range_list(self.space, -sys.maxsize, sys.maxsize // 10, 21)
         assert isinstance(l.strategy, RangeListStrategy)
         l2 = l.getslice(0, 21, 11, 2)
         assert isinstance(l2.strategy, IntegerListStrategy)
@@ -522,12 +522,12 @@ class TestW_ListStrategies(TestW_ListObject):
         assert isinstance(l.strategy, IntegerListStrategy)
 
     def test_range_reverse_ovf(self):
-        l = make_range_list(self.space, 0, -sys.maxint - 1, 1)
+        l = make_range_list(self.space, 0, -sys.maxsize - 1, 1)
         assert isinstance(l.strategy, RangeListStrategy)
         l.reverse()
         assert isinstance(l.strategy, IntegerListStrategy)
 
-        l = make_range_list(self.space, 0, -sys.maxint - 1, 1)
+        l = make_range_list(self.space, 0, -sys.maxsize - 1, 1)
         l.sort(False)
         assert isinstance(l.strategy, IntegerListStrategy)
 
@@ -752,7 +752,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert isinstance(w_l.strategy, ObjectListStrategy)
 
     def test_int_or_float_int_overflow(self):
-        if sys.maxint == 2147483647:
+        if sys.maxsize == 2147483647:
             py.test.skip("only on 64-bit")
         space = self.space
         ok1 = 2**31 - 1
@@ -801,7 +801,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert space.len_w(w_l) == 2
 
     def test_int_or_float_from_integer_overflow(self):
-        if sys.maxint == 2147483647:
+        if sys.maxsize == 2147483647:
             py.test.skip("only on 64-bit")
         space = self.space
         w = space.wrap
@@ -839,7 +839,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert space.len_w(w_l) == 2
 
     def test_int_or_float_from_float_int_overflow(self):
-        if sys.maxint == 2147483647:
+        if sys.maxsize == 2147483647:
             py.test.skip("only on 64-bit")
         space = self.space
         w = space.wrap
@@ -927,7 +927,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert space.unwrap(w_l1) == [-2.5, 42]
 
     def test_int_or_float_extend_mixed_5_overflow(self):
-        if sys.maxint == 2147483647:
+        if sys.maxsize == 2147483647:
             py.test.skip("only on 64-bit")
         space = self.space
         ovf1 = 2 ** 35
@@ -1010,7 +1010,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert space.unwrap(w_l1) == [32, 45, 1.2]
 
     def test_int_or_float_setslice_mixed_5_overflow(self):
-        if sys.maxint == 2147483647:
+        if sys.maxsize == 2147483647:
             py.test.skip("only on 64-bit")
         space = self.space
         ovf1 = 2 ** 35

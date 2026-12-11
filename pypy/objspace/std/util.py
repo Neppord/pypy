@@ -36,7 +36,7 @@ def negate(f):
         if tmp is space.w_NotImplemented:
             return space.w_NotImplemented
         return space.newbool(tmp is space.w_False)
-    _negator.func_name = 'negate-%s' % f.func_name
+    _negator.__name__ = 'negate-%s' % f.__name__
     return _negator
 
 def get_positive_index(where, length):

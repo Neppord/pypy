@@ -437,7 +437,7 @@ class W_BytearrayObject(W_Root):
     def _delete_from_start(self, n):
         assert n >= 0
         self._offset += n
-        jit.conditional_call(self._offset > len(self._data) / 2,
+        jit.conditional_call(self._offset > len(self._data) // 2,
                              _shrink_after_delete_from_start, self)
 
     def descr_append(self, space, w_item):

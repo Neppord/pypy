@@ -347,7 +347,8 @@ def raises_w(space, w_ExpectedException, *args, **kwds):
         excinfo = py.test.raises(OperationError, *args, **kwds)
         type, value, tb = excinfo._excinfo
         if not value.match(space, w_ExpectedException):
-            raise type, value, tb
+            from rpython.tool import twothree
+            twothree.reraise(type, value, tb)
         return excinfo
     except py.test.raises.Exception as e:
         e.tbindex = getattr(e, 'tbindex', -1) - 1

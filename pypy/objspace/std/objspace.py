@@ -1,4 +1,6 @@
-import __builtin__
+import sys
+from rpython.tool import twothree
+from rpython.tool.twothree import builtins as __builtin__
 from pypy.interpreter import special
 from pypy.interpreter.baseobjspace import ObjSpace, W_Root
 from pypy.interpreter.error import OperationError, oefmt
@@ -164,11 +166,13 @@ class StdObjSpace(ObjSpace):
         if isinstance(x, int):
             if isinstance(x, bool):
                 return self.newbool(x)
-            else:
+            elif -sys.maxsize - 1 <= x <= sys.maxsize:
                 return self.newint(x)
+            else:
+                return self._wrap_not_rpython(x)
         if isinstance(x, str):
             return self.newtext(x)
-        if isinstance(x, unicode):
+        if isinstance(x, twothree.unicode_type):
             x = x.encode('utf8')
             lgt = rutf8.check_utf8(x, True)
             return self.newutf8(x, lgt)
@@ -196,7 +200,7 @@ class StdObjSpace(ObjSpace):
         # not RPython.  Don't use -- it is kept around mostly for tests.
         # Use instead newdict(), newlist(), newtuple().
         if isinstance(x, dict):
-            items_w = [(self.wrap(k), self.wrap(v)) for (k, v) in x.iteritems()]
+            items_w = [(self.wrap(k), self.wrap(v)) for (k, v) in x.items()]
             r = self.newdict()
             r.initialize_content(items_w)
             return r
@@ -209,7 +213,7 @@ class StdObjSpace(ObjSpace):
 
         # The following cases are even stranger.
         # Really really only for tests.
-        if type(x) is long:
+        if isinstance(x, twothree.int_types):
             return self.wraplong(x)
         if isinstance(x, slice):
             return W_SliceObject(self.wrap(x.start),

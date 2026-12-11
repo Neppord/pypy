@@ -1495,7 +1495,7 @@ class AppTestListObject(object):
                 skip("not reliable on top of Boehm")
         class A(object):
             def __del__(self):
-                print 'del'
+                print('del')
                 del lst[:]
         for i in range(10):
             keepalive = []
@@ -1633,7 +1633,7 @@ class AppTestListObject(object):
                 (dict, []), (dict, [(5,6)]), (dict, [('x',7)]), (dict, [(X,8)]),
                 (dict, [(u'x', 7)]),
                 ]:
-            print base, arg
+            print((base, arg))
             class SubClass(base):
                 def __iter__(self):
                     return iter("foobar")

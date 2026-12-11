@@ -12,6 +12,7 @@
 from __future__ import generators
 
 import py
+from rpython.tool.twothree import with_metaclass
 
 def escape(txt):
     """escape ReST markup"""
@@ -46,11 +47,10 @@ class AbstractMetaclass(type):
                 _class.allowed_child[obj] = True
         return obj
 
-class AbstractNode(object):
+class AbstractNode(with_metaclass(AbstractMetaclass, object)):
     """ Base class implementing rest generation
     """
     sep = ''
-    __metaclass__ = AbstractMetaclass
     parentclass = None # this exists to allow parent to know what
         # children can exist
     allow_nesting = False
@@ -120,7 +120,7 @@ class Rest(AbstractNode):
             return ""
         link_texts = []
         # XXX this could check for duplicates and remove them...
-        for link, target in self.links.iteritems():
+        for link, target in self.links.items():
             link_texts.append(".. _%s: %s" % (escape(link), target))
         return "\n" + "\n".join(link_texts) + "\n\n"
 
@@ -397,7 +397,7 @@ class Directive(Paragraph):
         # XXX not very pretty...
         txt = '.. %s::' % (self.name,)
         options = '\n'.join(['    :%s: %s' % (k, v) for (k, v) in
-                             self.options.iteritems()])
+                             self.options.items()])
         if options:
             txt += '\n%s' % (options,)
 

@@ -32,16 +32,16 @@ class W_SliceObject(W_Root):
                 raise oefmt(space.w_ValueError, "slice step cannot be zero")
         if space.is_w(w_slice.w_start, space.w_None):
             if step < 0:
-                start = sys.maxint
+                start = sys.maxsize
             else:
                 start = 0
         else:
             start = _eval_slice_index(space, w_slice.w_start)
         if space.is_w(w_slice.w_stop, space.w_None):
             if step < 0:
-                stop = -sys.maxint-1
+                stop = -sys.maxsize-1
             else:
-                stop = sys.maxint
+                stop = sys.maxsize
         else:
             stop = _eval_slice_index(space, w_slice.w_stop)
         return start, stop, step
@@ -76,9 +76,9 @@ class W_SliceObject(W_Root):
         if (step < 0 and stop >= start) or (step > 0 and start >= stop):
             slicelength = 0
         elif step < 0:
-            slicelength = (stop - start + 1) / step + 1
+            slicelength = (stop - start + 1) // step + 1
         else:
-            slicelength = (stop - start - 1) / step + 1
+            slicelength = (stop - start - 1) // step + 1
         return start, stop, step, slicelength
 
     def indices3(w_slice, space, length):
@@ -257,7 +257,7 @@ def normalize_simple_slice(space, length, w_start, w_stop):
         start = 0
     # hack for the JIT, for slices with no end specified:
     # this avoids the two comparisons that follow
-    if jit.isconstant(stop) and stop == sys.maxint:
+    if jit.isconstant(stop) and stop == sys.maxsize:
         pass
     else:
         if stop < start:

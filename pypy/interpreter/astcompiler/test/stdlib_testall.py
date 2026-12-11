@@ -1,3 +1,4 @@
+from __future__ import print_function
 import py
 from pypy.interpreter.astcompiler.test.test_compiler import compile_with_astcompiler
 
@@ -5,7 +6,7 @@ class TestStdlib:
 
     def check_file_compile(self, filepath):
         space = self.space
-        print 'Compiling:', filepath
+        print('Compiling:', filepath)
         source = filepath.read()
         compile_with_astcompiler(source, mode='exec', space=space)
 

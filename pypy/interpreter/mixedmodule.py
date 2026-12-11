@@ -5,7 +5,9 @@ from pypy.interpreter.error import OperationError
 from pypy.interpreter.baseobjspace import W_Root
 
 from rpython.rlib.objectmodel import not_rpython
+from rpython.tool import twothree
 
+import os
 import sys
 
 class MixedModule(Module):
@@ -34,7 +36,7 @@ class MixedModule(Module):
         if hasattr(self, "submodules"):
             space = self.space
             pkgname = space.text_w(self.w_name)
-            for sub_name, module_cls in self.submodules.iteritems():
+            for sub_name, module_cls in self.submodules.items():
                 if module_cls.submodule_name is None:
                     module_cls.submodule_name = sub_name
                 else:
@@ -187,10 +189,10 @@ def getinterpevalloader(pkgroot, spec):
                     except ImportError:
                         # didn't help, re-raise the original exception for
                         # clarity
-                        raise etype, evalue, etb
+                        twothree.reraise(etype, evalue, etb)
             else:
                 #print spec, "->", value
-                if hasattr(value, 'func_code'):  # semi-evil
+                if hasattr(value, '__code__'):  # semi-evil
                     return gateway.interp2app(value).get_function(space)
 
                 try:
@@ -216,14 +218,17 @@ def getappfileloader(pkgroot, appname, spec):
     try:
         app = applevelcache[impbase]
     except KeyError:
-        import imp
         pkg = __import__(pkgroot, None, None, ['__doc__'])
-        file, fn, (suffix, mode, typ) = imp.find_module(modname, pkg.__path__)
-        assert typ == imp.PY_SOURCE
-        source = file.read()
-        file.close()
-        if fn.endswith('.pyc') or fn.endswith('.pyo'):
-            fn = fn[:-1]
+        fn = None
+        for path in pkg.__path__:
+            candidate = os.path.join(path, modname + '.py')
+            if os.path.isfile(candidate):
+                fn = candidate
+                break
+        if fn is None:
+            raise ImportError("No module named %s in %r" % (modname, pkg.__path__))
+        with open(fn, 'rb') as f:
+            source = twothree.bytes2str(f.read())
         app = gateway.applevel(source, filename=fn, modname=appname)
         applevelcache[impbase] = app
 

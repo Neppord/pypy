@@ -3,7 +3,7 @@
 import Image
 import ImageDraw
 import urllib
-import StringIO
+from rpython.tool.twothree import StringIO
 import math
 import sys
 import colorsys
@@ -38,7 +38,7 @@ class Page:
         maxdeltas = []
         revdeltas = {}
         start = end = None
-        for testid, collections in testid2collections.iteritems():
+        for testid, collections in testid2collections.items():
             if len(collections) < 2:  # less than two revisions sampled
                 continue
             # collections are sorted by lowest REVNO first 
@@ -161,7 +161,7 @@ class Page:
                 ))
         del draw
         
-        f = StringIO.StringIO()
+        f = StringIO()
         im.save(f, "GIF")
         image_src = 'data:image/gif,%s' % (urllib.quote(f.getvalue()),)
         html_image = pyhtml.img(src=image_src,
@@ -315,7 +315,7 @@ def main(path_to_perf_history='../.perf_history'):
     try:
         perftable = PerfTable(file(path_to_perf_history).readlines())
     except IOError:
-        print 'Cannot find a data file. Please specify one.'
+        print('Cannot find a data file. Please specify one.')
         sys.exit(-1)
     page = Page(perftable).render()
     f = file('benchmark_report.html', 'w')
@@ -332,5 +332,5 @@ if __name__ == '__main__':
     elif len(sys.argv ) == 3:
         main(*sys.argv[1:3])
     else:
-        print 'Usage: benchmark_report.py [perf_history [branch]]'
+        print('Usage: benchmark_report.py [perf_history [branch]]')
         

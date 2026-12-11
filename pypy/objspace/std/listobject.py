@@ -413,7 +413,7 @@ class W_ListObject(W_Root):
         strategy and storage according to the other W_List"""
         self.strategy.copy_into(self, other)
 
-    def find_or_count(self, w_item, start=0, end=sys.maxint, count=False):
+    def find_or_count(self, w_item, start=0, end=sys.maxsize, count=False):
         """Find w_item in list[start:end]. If not found, raise ValueError.
         if count=True, count number of occurences instead"""
         return self.strategy.find_or_count(self, w_item, start, end, count)
@@ -807,14 +807,14 @@ class W_ListObject(W_Root):
         'L.remove(value) -- remove first occurrence of value'
         # needs to be safe against eq_w() mutating the w_list behind our back
         try:
-            i = self.find_or_count(w_value, 0, sys.maxint)
+            i = self.find_or_count(w_value, 0, sys.maxsize)
         except ValueError:
             raise oefmt(space.w_ValueError,
                         "list.remove(): %R is not in list", w_value)
         if i < self.length():  # otherwise list was mutated
             self.pop(i)
 
-    @unwrap_spec(w_start=WrappedDefault(0), w_stop=WrappedDefault(sys.maxint))
+    @unwrap_spec(w_start=WrappedDefault(0), w_stop=WrappedDefault(sys.maxsize))
     def descr_index(self, space, w_value, w_start, w_stop):
         '''L.index(value, [start, [stop]]) -> integer -- return
         first index of value'''

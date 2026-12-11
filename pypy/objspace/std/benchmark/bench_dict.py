@@ -1,13 +1,14 @@
 
 """ some simple benchmarikng stuff
 """
+from __future__ import print_function
 
 import random, time
 
 def sample(population, num):
     l = len(population)
     retval = []
-    for i in xrange(num):
+    for i in range(num):
         retval.append(population[random.randrange(l)])
     return retval
 
@@ -18,19 +19,19 @@ def get_random_string(l):
     return str(random.sample(strings, l))
 
 def count_operation(name, function):
-    print name
+    print(name)
     t0 = time.time()
     retval = function()
     tk = time.time()
-    print name, " takes: %f" % (tk - t0)
+    print(name, " takes: %f" % (tk - t0))
     return retval
 
 def bench_simple_dict(SIZE = 10000):
-    keys = [get_random_string(20) for i in xrange(SIZE)]
-    values = [random.random() for i in xrange(SIZE)]
+    keys = [get_random_string(20) for i in range(SIZE)]
+    values = [random.random() for i in range(SIZE)]
 
     lookup_keys = random.sample(keys, 1000)
-    random_keys = [get_random_string(20) for i in xrange(1000)]
+    random_keys = [get_random_string(20) for i in range(1000)]
     
     test_d = count_operation("Creation", lambda : dict(zip(keys, values)))
 
@@ -48,5 +49,5 @@ def bench_simple_dict(SIZE = 10000):
 if __name__ == '__main__':
     test_d = bench_simple_dict()
     import __pypy__
-    print __pypy__.internal_repr(test_d)
-    print __pypy__.internal_repr(test_d.iterkeys())
+    print(__pypy__.internal_repr(test_d))
+    print(__pypy__.internal_repr(test_d.iterkeys()))

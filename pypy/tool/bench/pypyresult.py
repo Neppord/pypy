@@ -12,7 +12,7 @@ class ResultDB(object):
         for id in id2numrun:
             besttime = id2bestspeed[id]
             numruns = id2numrun[id]
-            print id
+            print(id)
             bench = BenchResult(id, besttime, numruns)
             self.benchmarks.append(bench)
 

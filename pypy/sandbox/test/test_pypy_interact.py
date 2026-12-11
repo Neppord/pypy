@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, stat, errno, py
 from pypy.sandbox.pypy_interact import PyPySandboxedProc
 from rpython.translator.interactive import Translation
@@ -14,7 +15,7 @@ if os.name == 'nt':
 
 def assert_(cond, text):
     if not cond:
-        print "assert failed:", text
+        print("assert failed:", text)
         raise AssertionError
 
 def mini_pypy_like_entry_point(argv):
@@ -47,7 +48,7 @@ def mini_pypy_like_entry_point(argv):
     else:
         assert_(False, "os.stat('....pyc') should have failed")
     fd = os.open('/bin/lib-python/%s/site.py' % VERSION,
-                 os.O_RDONLY, 0666)
+                 os.O_RDONLY, 0o666)
     length = 8192
     ofs = 0
     while True:
@@ -65,7 +66,7 @@ def mini_pypy_like_entry_point(argv):
     assert_(os.isatty(0), "isatty(0) returned False")
     # an obvious 'attack'
     try:
-        os.open('/spam', os.O_RDWR | os.O_CREAT, 0666)
+        os.open('/spam', os.O_RDWR | os.O_CREAT, 0o666)
     except OSError:
         pass
     else:

@@ -122,8 +122,8 @@ class DisResult:
 def pydis(co): 
     """return result of dissassembling a code object. """
 
-    if hasattr(co, 'func_code'):
-        co = co.func_code 
+    if hasattr(co, '__code__'):
+        co = co.__code__ 
 
     if hasattr(co, 'code'):
         co = co.code 
@@ -160,7 +160,7 @@ def pydis(co):
                 if line_incr:
                     break
             else:
-                addr = sys.maxint
+                addr = sys.maxsize
         current_bytecodeindex = i
         i = i+1
         oparg = None
@@ -169,7 +169,7 @@ def pydis(co):
             extended_arg = 0
             i = i+2
             if op == EXTENDED_ARG:
-                extended_arg = oparg*65536L
+                extended_arg = oparg*65536
 
         disresult.append(current_bytecodeindex, oparg, lineno)
     assert disresult is not None

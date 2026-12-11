@@ -1,3 +1,4 @@
+from __future__ import print_function
 import py
 from pypy.interpreter import executioncontext
 from pypy.interpreter.error import OperationError
@@ -116,7 +117,7 @@ class TestExecutionContext:
             counter = 0
             def perform(self, ec, frame):
                 self.counter += 1
-                print '->', self.counter
+                print('->', self.counter)
                 if self.counter == 3:
                     raise Finished
 

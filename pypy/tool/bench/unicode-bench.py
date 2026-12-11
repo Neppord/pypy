@@ -71,7 +71,7 @@ for func in [isspace]:#, lower, isupper, islower]:
     t0 = time.time()
     func(unicodes)
     t1 = time.time()
-    print "ascii %s %.2f" % (func.__name__, t1 - t0)
+    print("ascii %s %.2f" % (func.__name__, t1 - t0))
     #func(non_ascii_unicodes)
     #t2 = time.time()
     #print "non-ascii %s %.2f" % (func.__name__, t2 - t1)

@@ -36,7 +36,7 @@ def test_no_tabs():
 
 def test_no_pypy_import_in_rpython():
     def walk(reldir):
-        print reldir
+        print(reldir)
         if reldir:
             path = os.path.join(RPYTHONDIR, *reldir.split('/'))
         else:

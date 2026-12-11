@@ -136,7 +136,7 @@ class UnwrapSpec_Check(UnwrapSpecRecipe):
         argname = self.orig_arg()
         assert not argname.startswith('w_'), (
             "unwrapped %s argument %s of built-in function %r in %r should "
-            "not start with 'w_'" % (typname, argname, self.func.func_name, self.func.func_globals['__name__']))
+            "not start with 'w_'" % (typname, argname, self.func.__name__, self.func.__globals__['__name__']))
         app_sig.append(argname)
 
     def visit_index(self, index, app_sig):
@@ -207,7 +207,7 @@ class UnwrapSpec_Check(UnwrapSpecRecipe):
             return
         assert argname.startswith('w_'), (
             "argument %s of built-in function %r in %r should "
-            "start with 'w_'" % (argname, self.func.func_name, self.func.func_globals['__name__']))
+            "start with 'w_'" % (argname, self.func.__name__, self.func.__globals__['__name__']))
         app_sig.append(argname[2:])
 
     def visit__Arguments(self, el, app_sig):
@@ -366,7 +366,7 @@ class UnwrapSpec_EmitRun(UnwrapSpecEmit):
                 def _run(self, space, scope_w):
                     return self.behavior(%s)
                 \n""" % (', '.join(self.run_args),)
-            exec compile2(source) in self.miniglobals, d
+            exec(compile2(source), self.miniglobals, d)
 
             activation_cls = type("BuiltinActivation_UwS_%s" % label,
                              (BuiltinActivation,), d)
@@ -568,7 +568,7 @@ class UnwrapSpec_FastFunc_Unwrap(UnwrapSpecEmit):
                 \n""" % (func.__name__.replace('-', '_'), narg,
                          ', '.join(args),
                          ', '.join(unwrap_info.unwrap))
-            exec compile2(source) in unwrap_info.miniglobals, d
+            exec(compile2(source), unwrap_info.miniglobals, d)
             fastfunc = d['fastfunc_%s_%d' % (func.__name__.replace('-', '_'), narg)]
         return narg, fastfunc
 
@@ -690,7 +690,7 @@ class BuiltinCode(Code):
         # (function, cls) use function to check/unwrap argument of type cls
 
         # First extract the signature from the (CPython-level) code object
-        sig = cpython_code_signature(func.func_code)
+        sig = cpython_code_signature(func.__code__)
         argnames = sig.argnames
         varargname = sig.varargname
         kwargname = sig.kwargname
@@ -722,7 +722,7 @@ class BuiltinCode(Code):
 
         self.minargs = len(argnames)
         if varargname:
-            self.maxargs = sys.maxint
+            self.maxargs = sys.maxsize
         else:
             self.maxargs = self.minargs
 
@@ -752,7 +752,7 @@ class BuiltinCode(Code):
                             self = space.descr_self_interp_w(self_type, w_obj)
                             return func(self, space, args)
                         \n"""
-                    exec compile2(source) in miniglobals, d
+                    exec(compile2(source), miniglobals, d)
                     self.func__args__ = d['_call']
             else:
                 self.__class__ = globals()['BuiltinCode%d' % arity]
@@ -973,24 +973,24 @@ class BuiltinCode4(BuiltinCode):
         return w_result
 
 def interpindirect2app(unbound_meth, unwrap_spec=None):
-    base_cls = unbound_meth.im_class
-    func = unbound_meth.im_func
-    args = inspect.getargs(func.func_code)
+    base_cls = getattr(unbound_meth, 'im_class', None)
+    func = getattr(unbound_meth, '__func__', unbound_meth)
+    args = inspect.getargs(func.__code__)
     if args.varargs or args.keywords:
         raise TypeError("Varargs and keywords not supported in unwrap_spec")
     argspec = ', '.join([arg for arg in args.args[1:]])
     func_code = py.code.Source("""
     def f(self, %(args)s):
         return self.%(func_name)s(%(args)s)
-    """ % {'args': argspec, 'func_name': func.func_name})
+    """ % {'args': argspec, 'func_name': func.__name__})
     d = {}
-    exec func_code.compile() in d
+    exec(func_code.compile(), d)
     f = d['f']
-    f.func_defaults = unbound_meth.func_defaults
-    f.func_doc = unbound_meth.func_doc
+    f.__defaults__ = func.__defaults__
+    f.__doc__ = func.__doc__
     f.__module__ = func.__module__
     # necessary for unique identifiers for pickling
-    f.func_name = func.func_name
+    f.__name__ = func.__name__
     if unwrap_spec is None:
         unwrap_spec = getattr(unbound_meth, 'unwrap_spec', {})
     else:
@@ -1012,17 +1012,20 @@ class interp2app(W_Root):
                 as_classmethod=False, doc=None, self_type=None):
 
         # f must be a function whose name does NOT start with 'app_'
-        if hasattr(f, 'im_func'):
-            assert self_type in (None, f.im_class)
-            self_type = f.im_class
-            f = f.im_func
+        if hasattr(f, '__func__'):
+            im_class = getattr(f, 'im_class', None)
+            if im_class is None and f.__self__ is not None:
+                im_class = f.__self__.__class__
+            assert self_type in (None, im_class)
+            self_type = im_class
+            f = f.__func__
         if not isinstance(f, types.FunctionType):
             raise TypeError("function expected, got %r instead" % f)
         if app_name is None:
-            if f.func_name.startswith('app_'):
+            if f.__name__.startswith('app_'):
                 raise ValueError("function name %r suspiciously starts "
-                                   "with 'app_'" % f.func_name)
-            app_name = f.func_name
+                                   "with 'app_'" % f.__name__)
+            app_name = f.__name__
 
         if unwrap_spec is not None:
             unwrap_spec_key = tuple(unwrap_spec)
@@ -1039,15 +1042,15 @@ class interp2app(W_Root):
                                  self_type=self_type,
                                  descrmismatch=descrmismatch,
                                  doc=doc)
-        self.__name__ = f.func_name
+        self.__name__ = f.__name__
         self.name = app_name
         self.as_classmethod = as_classmethod
 
-        if not f.func_defaults:
+        if not f.__defaults__:
             self._staticdefs = []
         else:
             argnames = self._code._argnames
-            defaults = f.func_defaults
+            defaults = f.__defaults__
             self._staticdefs = zip(argnames[-len(defaults):], defaults)
         self.self_type = self_type
         return self
@@ -1133,7 +1136,7 @@ class interp2app(W_Root):
                 return w_res
             """ % (name, ", ".join(emit.extraargs),
                    rpy_cls, ', '.join(emit.run_args))
-        exec compile2(source) in d
+        exec(compile2(source), d)
         shortcut = d['shortcut_%s' % name]
         self._shortcut = shortcut
         return shortcut

@@ -8,7 +8,7 @@ from pypy.objspace.std.intobject import W_IntObject
 from pypy.objspace.std.unicodeobject import W_UnicodeObject
 from pypy.objspace.std.util import IDTAG_SPECIAL, IDTAG_SHIFT
 
-from rpython.rlib.objectmodel import r_dict
+from rpython.rlib.objectmodel import r_dict, iterkeys
 from rpython.rlib.objectmodel import iterkeys_with_hash, contains_with_hash
 from rpython.rlib.objectmodel import setitem_with_hash, delitem_with_hash
 from rpython.rlib.rarithmetic import intmask, r_uint
@@ -1007,7 +1007,7 @@ class AbstractUnwrappedSetStrategy(object):
         return True
 
     def _difference_wrapped(self, w_set, w_other):
-        iterator = self.unerase(w_set.sstorage).iterkeys()
+        iterator = iterkeys(self.unerase(w_set.sstorage))
         result_dict = self.get_empty_dict()
         for key in iterator:
             w_item = self.wrap(key)
@@ -1518,7 +1518,7 @@ class BytesIteratorImplementation(IteratorImplementation):
     def __init__(self, space, strategy, w_set):
         IteratorImplementation.__init__(self, space, strategy, w_set)
         d = strategy.unerase(w_set.sstorage)
-        self.iterator = d.iterkeys()
+        self.iterator = iterkeys(d)
 
     def next_entry(self):
         for key in self.iterator:
@@ -1531,7 +1531,7 @@ class UnicodeIteratorImplementation(IteratorImplementation):
     def __init__(self, space, strategy, w_set):
         IteratorImplementation.__init__(self, space, strategy, w_set)
         d = strategy.unerase(w_set.sstorage)
-        self.iterator = d.iterkeys()
+        self.iterator = iterkeys(d)
 
     def next_entry(self):
         for key in self.iterator:
@@ -1545,7 +1545,7 @@ class IntegerIteratorImplementation(IteratorImplementation):
     def __init__(self, space, strategy, w_set):
         IteratorImplementation.__init__(self, space, strategy, w_set)
         d = strategy.unerase(w_set.sstorage)
-        self.iterator = d.iterkeys()
+        self.iterator = iterkeys(d)
 
     def next_entry(self):
         # note that this 'for' loop only runs once, at most
@@ -1558,7 +1558,7 @@ class IdentityIteratorImplementation(IteratorImplementation):
     def __init__(self, space, strategy, w_set):
         IteratorImplementation.__init__(self, space, strategy, w_set)
         d = strategy.unerase(w_set.sstorage)
-        self.iterator = d.iterkeys()
+        self.iterator = iterkeys(d)
 
     def next_entry(self):
         for w_key in self.iterator:
@@ -1570,7 +1570,7 @@ class RDictIteratorImplementation(IteratorImplementation):
     def __init__(self, space, strategy, w_set):
         IteratorImplementation.__init__(self, space, strategy, w_set)
         d = strategy.unerase(w_set.sstorage)
-        self.iterator = d.iterkeys()
+        self.iterator = iterkeys(d)
 
     def next_entry(self):
         # note that this 'for' loop only runs once, at most

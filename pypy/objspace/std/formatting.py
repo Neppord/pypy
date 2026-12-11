@@ -213,7 +213,7 @@ def make_formatter_subclass(do_unicode):
 
             self.peel_flags()
 
-            self.width = self.peel_num('width', sys.maxint)
+            self.width = self.peel_num('width', sys.maxsize)
             if self.width < 0:
                 # this can happen:  '%*s' % (-5, "hi")
                 self.f_ljust = True
@@ -276,7 +276,7 @@ def make_formatter_subclass(do_unicode):
                 digit = ord(c) - ord('0')
                 if not (0 <= digit <= 9):
                     break
-                if result > (maxval - digit) / 10:
+                if result > (maxval - digit) // 10:
                     raise oefmt(space.w_ValueError, "%s too big", name)
                 result = result * 10 + digit
                 self.forward()

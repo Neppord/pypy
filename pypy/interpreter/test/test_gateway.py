@@ -449,7 +449,7 @@ class TestGateway:
         assert space.eq_w(
             space.call_function(w_app_g3_ll, w_big),
             w(gateway.r_longlong(3 * 10**10)))
-        w_huge = w(10L**100)
+        w_huge = w(10**100)
         space.raises_w(space.w_OverflowError,
                        space.call_function, w_app_g3_ll, w_huge)
 
@@ -462,12 +462,12 @@ class TestGateway:
                                          unwrap_spec=[gateway.ObjSpace,
                                                       gateway.r_uint])
         w_app_g3_ll = space.wrap(app_g3_ll)
-        w_big = w(gateway.r_uint(sys.maxint+100))
+        w_big = w(gateway.r_uint(sys.maxsize+100))
         assert space.eq_w(
             space.call_function(w_app_g3_ll, w_big),
-            w(gateway.r_uint((sys.maxint+100)*3)))
+            w(gateway.r_uint((sys.maxsize+100)*3)))
         space.raises_w(space.w_OverflowError,
-                       space.call_function, w_app_g3_ll, w(10L**100))
+                       space.call_function, w_app_g3_ll, w(10**100))
         space.raises_w(space.w_ValueError,
                        space.call_function, w_app_g3_ll, w(-1))
 
@@ -485,11 +485,11 @@ class TestGateway:
             space.call_function(w_app_g3_ll, w_big),
             w(gateway.r_ulonglong(-300)))
         space.raises_w(space.w_OverflowError,
-                       space.call_function, w_app_g3_ll, w(10L**100))
+                       space.call_function, w_app_g3_ll, w(10**100))
         space.raises_w(space.w_ValueError,
                        space.call_function, w_app_g3_ll, w(-1))
         space.raises_w(space.w_ValueError,
-                       space.call_function, w_app_g3_ll, w(-10L**99))
+                       space.call_function, w_app_g3_ll, w(-10**99))
 
     def test_interp2app_unwrap_spec_index(self):
         space = self.space
@@ -506,11 +506,11 @@ class TestGateway:
         space.raises_w(space.w_OverflowError,
                        space.call_function,
                        w_app_g3_idx,
-                       space.mul(space.wrap(sys.maxint), space.wrap(7)))
+                       space.mul(space.wrap(sys.maxsize), space.wrap(7)))
         space.raises_w(space.w_OverflowError,
                        space.call_function,
                        w_app_g3_idx,
-                       space.mul(space.wrap(sys.maxint), space.wrap(-7)))
+                       space.mul(space.wrap(sys.maxsize), space.wrap(-7)))
 
     def test_interp2app_unwrap_spec_typechecks(self):
         from rpython.rlib.rarithmetic import r_longlong
@@ -524,8 +524,8 @@ class TestGateway:
                                                       int])
         w_app_g3_i = space.wrap(app_g3_i)
         assert space.eq_w(space.call_function(w_app_g3_i,w(1)),w(1))
-        assert space.eq_w(space.call_function(w_app_g3_i,w(1L)),w(1))
-        raises(gateway.OperationError,space.call_function,w_app_g3_i,w(sys.maxint*2))
+        assert space.eq_w(space.call_function(w_app_g3_i, space.newlong(1)), w(1))
+        raises(gateway.OperationError,space.call_function,w_app_g3_i,w(sys.maxsize*2))
         raises(gateway.OperationError,space.call_function,w_app_g3_i,w(None))
         raises(gateway.OperationError,space.call_function,w_app_g3_i,w("foo"))
         raises(gateway.OperationError,space.call_function,w_app_g3_i,w(1.0))
@@ -545,7 +545,7 @@ class TestGateway:
         w_app_g3_f = space.wrap(app_g3_f)
         assert space.eq_w(space.call_function(w_app_g3_f,w(1.0)),w(1.0))
         assert space.eq_w(space.call_function(w_app_g3_f,w(1)),w(1.0))
-        assert space.eq_w(space.call_function(w_app_g3_f,w(1L)),w(1.0))
+        assert space.eq_w(space.call_function(w_app_g3_f, space.newlong(1)), w(1.0))
         raises(gateway.OperationError,space.call_function,w_app_g3_f,w(None))
         raises(gateway.OperationError,space.call_function,w_app_g3_f,w("foo"))
 

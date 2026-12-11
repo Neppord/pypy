@@ -69,7 +69,7 @@ def replace_sheet(xml, sheet_name, data):
     cells = gen_cells(data)
     match = regex.search(xml)
     if not match:
-        print 'Cannot find sheet %s' % sheet_name
+        print('Cannot find sheet %s' % sheet_name)
         return xml
     a, b = match.span(1)
     xml2 = xml[:a] + cells + xml[b:]
@@ -176,7 +176,7 @@ def vmrss_rows(filename, maxtime):
         try:
             lines = open(filename).readlines()
         except IOError:
-            print 'Warning: cannot find file %s, skipping this sheet' % filename
+            print('Warning: cannot find file %s, skipping this sheet' % filename)
     for row in vmrss_rows_impl(lines, maxtime):
         yield row
 

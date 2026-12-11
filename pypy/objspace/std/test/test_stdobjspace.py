@@ -61,7 +61,7 @@ class TestW_StdObjSpace:
         from rpython.rlib.rarithmetic import r_uint
         from rpython.rtyper.lltypesystem import lltype, rffi
         space = self.space
-        value = sys.maxint * 2
+        value = sys.maxsize * 2
         x = r_uint(value)
         assert space.eq_w(space.wrap(value), space.wrap(x))
         x = rffi.cast(rffi.UINTPTR_T, r_uint(value))

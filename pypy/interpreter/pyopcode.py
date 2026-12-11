@@ -10,6 +10,7 @@ from rpython.rlib.objectmodel import (we_are_translated, always_inline,
         dont_inline, not_rpython)
 from rpython.rlib.rarithmetic import r_uint, intmask
 from rpython.tool.sourcetools import func_with_new_name
+from rpython.tool import twothree
 
 from pypy.interpreter import (
     gateway, function, eval, pyframe, pytraceback, pycode
@@ -134,7 +135,7 @@ class __extend__(pyframe.PyFrame):
                 # try to preserve the CPython-level traceback
                 import sys
                 tb = sys.exc_info()[2]
-                raise OperationError, operr, tb
+                twothree.reraise(OperationError, operr, tb)
         else:
             unroller = SApplicationException(operr)
             next_instr = block.handle(self, unroller)
@@ -977,7 +978,7 @@ class __extend__(pyframe.PyFrame):
         try:
             length_hint = space.length_hint(last_val, length_hint)
         except OperationError as e:
-            if e.async(space):
+            if e.async_(space):
                 raise
         self.pushvalue(space.newlist([], sizehint=length_hint))
         self.pushvalue(last_val)
@@ -1046,7 +1047,7 @@ class __extend__(pyframe.PyFrame):
             if space.int_w(w_flag) == -1:
                 w_flag = None
         except OperationError as e:
-            if e.async(space):
+            if e.async_(space):
                 raise
 
         w_import = self.get_builtin().getdictvalue(space, '__import__')

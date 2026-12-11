@@ -42,7 +42,7 @@ class Isolate(object):
 
     def _invoke(self, func, args):
         status, value = self.slave.cmd(('invoke', (func, args)))
-        print 'OK'
+        print('OK')
         if status == 'ok':
             return value
         else:

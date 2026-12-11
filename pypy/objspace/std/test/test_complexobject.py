@@ -10,7 +10,7 @@ class TestW_ComplexObject:
         pairs = (
             (1, 1),
             (1.0, 2.0),
-            (2L, 3L),
+            (2, 3),
         )
         for r,i in pairs:
             _t_complex(r,i)
@@ -43,11 +43,13 @@ class TestW_ComplexObject:
         space.raises_w(space.w_TypeError, space.unpackcomplex, space.w_None)
         w_f = space.newfloat(42.5)
         assert space.unpackcomplex(w_f) == (42.5, 0.0)
-        w_l = space.wrap(-42L)
+        w_l = space.newlong(-42)
         assert space.unpackcomplex(w_l) == (-42.0, 0.0)
 
     def test_pow(self):
-        def _pow((r1, i1), (r2, i2)):
+        def _pow(c1, c2):
+            r1, i1 = c1
+            r2, i2 = c2
             w_res = W_ComplexObject(r1, i1).pow(W_ComplexObject(r2, i2))
             return w_res.realval, w_res.imagval
         assert _pow((0.0,2.0),(0.0,0.0)) == (1.0,0.0)
@@ -56,7 +58,8 @@ class TestW_ComplexObject:
         assert abs(-1.0 - rr) < EPS
         assert abs(0.0 - ir) < EPS
 
-        def _powu((r1, i1), n):
+        def _powu(c1, n):
+            r1, i1 = c1
             w_res = W_ComplexObject.pow_positive_int(r1, i1, n)
             return w_res.realval, w_res.imagval
         assert _powu((0.0,2.0),0) == (1.0,0.0)
@@ -68,7 +71,8 @@ class TestW_ComplexObject:
             assert _powu((0.0, 1.0), i) == expected[i % 4]
 
 
-        def _powi((r1, i1), n):
+        def _powi(c1, n):
+            r1, i1 = c1
             w_res = W_ComplexObject(r1, i1).pow_small_int(n)
             return w_res.realval, w_res.imagval
         assert _powi((0.0,2.0),0) == (1.0,0.0)

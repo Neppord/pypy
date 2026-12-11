@@ -100,7 +100,7 @@ def ensure_pytest_builtin_helpers(helpers='skip raises'.split()):
         apparently earlier on "raises" was already added
         to module's globals.
     """
-    import __builtin__
+    from rpython.tool.twothree import builtins as __builtin__
     for helper in helpers:
         if not hasattr(__builtin__, helper):
             setattr(__builtin__, helper, getattr(py.test, helper))
@@ -176,7 +176,7 @@ def skip_on_missing_buildoption(**ropts):
                      "(btw, i would need options: %s)" %
                      (ropts,))
     for opt in ropts:
-        if not options.has_key(opt) or options[opt] != ropts[opt]:
+        if opt not in options or options[opt] != ropts[opt]:
             break
     else:
         return

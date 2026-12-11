@@ -308,7 +308,7 @@ def test_insert_different_orders_perm():
                 else:
                     seen_maps[key] = obj.map
 
-    print len(seen_maps)
+    print(len(seen_maps))
 
 
 def test_bug_infinite_loop():
@@ -678,8 +678,8 @@ except ImportError:
         unboxed_write_float(12.434, -1e17)
 else:
     @skip_if_no_int_unboxing
-    @given(strategies.integers(-sys.maxint-1, sys.maxint),
-           strategies.integers(-sys.maxint-1, sys.maxint))
+    @given(strategies.integers(-sys.maxsize-1, sys.maxsize),
+           strategies.integers(-sys.maxsize-1, sys.maxsize))
     def test_unboxed_write_int(val1, val2):
         unboxed_write_int(val1, val2)
 
@@ -943,7 +943,7 @@ def test_unboxed_insert_different_orders_perm():
                 else:
                     seen_maps[key] = obj.map
 
-    print len(seen_maps)
+    print(len(seen_maps))
 
 # ___________________________________________________________
 # dict tests
@@ -1645,7 +1645,8 @@ class AppTestWithMapDictAndCounters(object):
         C.sm = staticmethod(C.m.im_func)
         C.cm = classmethod(C.m.im_func)
 
-        exec """if 1:
+        d = {'C': C}
+        exec("""if 1:
 
             def f():
                 c = C()
@@ -1664,7 +1665,8 @@ class AppTestWithMapDictAndCounters(object):
                 res = c.cm(1)
                 assert res == (C, 1)
                 return 42
-        """
+        """, d)
+        f, g, h = d['f'], d['g'], d['h']
         res = self.check(f, 'm')
         assert res == (1, 0, 0)
         res = self.check(f, 'm')
@@ -1694,7 +1696,8 @@ class AppTestWithMapDictAndCounters(object):
             def m(*args):
                 return args
 
-        exec """if 1:
+        d = {'C': C}
+        exec("""if 1:
 
             def f():
                 c = C()
@@ -1705,7 +1708,8 @@ class AppTestWithMapDictAndCounters(object):
                 assert res == (c, 1)
                 return 42
 
-        """
+        """, d)
+        f = d['f']
         res = self.check(f, 'm')
         assert res == (1, 1, 1)
         res = self.check(f, 'm')
@@ -2048,9 +2052,9 @@ class AppTestGlobalCaching(AppTestWithMapDict):
             l = [A(), B(), C()] * 10
             __pypy__.reset_method_cache_counter()
             # 'exec' to make sure that a.f() is compiled with CALL_METHOD
-            exec """for i, a in enumerate(l):
+            exec("""for i, a in enumerate(l):
                         assert a.f() == 42 + i % 3
-            """ in locals()
+            """, locals())
             cache_counter = __pypy__.mapdict_cache_counter("f")
             if cache_counter == (27, 3):
                 break
@@ -2120,10 +2124,10 @@ def test_correct_method_sharing(space):
     w_unicodesub = space.call_function(space.w_type, space.newtext("unicodesub"), space.newtuple([space.w_unicode]), space.newdict())
     w_inst1 = space.allocate_instance(bytesobject.W_BytesObject, w_bytessub)
     w_inst2 = space.allocate_instance(unicodeobject.W_UnicodeObject, w_unicodesub)
-    assert w_inst1.getclass.im_func is w_inst2.getclass.im_func
+    assert w_inst1.getclass.__func__ is w_inst2.getclass.__func__
 
     # but object doesn't!
     w_objectsub = space.call_function(space.w_type, space.newtext("objectsub"), space.newtuple([space.w_object]), space.newdict())
     w_inst2 = space.allocate_instance(objectobject.W_ObjectObject, w_objectsub)
-    assert w_inst1.getclass.im_func is not w_inst2.getclass.im_func
+    assert w_inst1.getclass.__func__ is not w_inst2.getclass.__func__
 

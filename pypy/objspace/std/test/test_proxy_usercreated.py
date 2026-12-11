@@ -18,7 +18,7 @@ class W_Wrapped(W_Root):
 
 W_Wrapped.typedef = TypeDef(
     'Wrapped',
-    __new__ = interp2app(W_Wrapped.new.im_func),
+    __new__ = interp2app(getattr(W_Wrapped.new, '__func__', W_Wrapped.new)),
     __name__ = interp2app(W_Wrapped.name),
 )
 

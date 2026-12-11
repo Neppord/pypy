@@ -121,11 +121,12 @@ class AppTestFunction(pytest.Item):
             if self.config.option.raise_operr:
                 raise
             tb = sys.exc_info()[2]
+            from rpython.tool import twothree
             if e.match(space, space.w_KeyboardInterrupt):
-                raise KeyboardInterrupt, KeyboardInterrupt(), tb
+                twothree.reraise(KeyboardInterrupt, KeyboardInterrupt(), tb)
             appexcinfo = appsupport.AppExceptionInfo(space, e)
             if appexcinfo.traceback:
-                raise AppError, AppError(appexcinfo), tb
+                twothree.reraise(AppError, AppError(appexcinfo), tb)
             raise
 
     def reportinfo(self):

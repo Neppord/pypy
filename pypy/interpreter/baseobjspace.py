@@ -193,7 +193,8 @@ class W_Root(object):
         else:
             if not we_are_translated():
                 # does not make sense if _finalize_ is not overridden
-                assert self._finalize_.im_func is not W_Root._finalize_.im_func
+                assert (getattr(self._finalize_, '__func__', self._finalize_) is not
+                getattr(W_Root._finalize_, '__func__', W_Root._finalize_))
             space.finalizer_queue.register_finalizer(self)
 
     def may_unregister_rpython_finalizer(self, space):
@@ -852,7 +853,7 @@ class ObjSpace(object):
             return self.getattr(w_object, w_name)
         except OperationError as e:
             # a PyPy extension: let SystemExit and KeyboardInterrupt go through
-            if e.async(self):
+            if e.async_(self):
                 raise
             return None
 
@@ -1419,7 +1420,7 @@ class ObjSpace(object):
         h.update(str(hidden_applevel))
         addition = ''
         if ast_transform:
-            addition = ast_transform.func_name
+            addition = ast_transform.__name__
 
         cachename = os.path.join(
             CACHE_DIR, "applevel_exec_%s_%s" % (addition, h.hexdigest()))
@@ -1585,9 +1586,9 @@ class ObjSpace(object):
             if not w_exception:
                 # w_index should be a long object, but can't be sure of that
                 if self.is_true(self.lt(w_index, self.newint(0))):
-                    return -sys.maxint-1
+                    return -sys.maxsize-1
                 else:
-                    return sys.maxint
+                    return sys.maxsize
             else:
                 raise oefmt(w_exception,
                             "cannot fit '%T' into an index-sized integer",

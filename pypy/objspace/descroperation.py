@@ -932,7 +932,7 @@ for targetname, specialname, checkerspec in [
         DescrOperation.%(targetname)s = %(targetname)s
         del %(targetname)s
         \n""" % locals()
-    exec compile2(source)
+    exec(compile2(source))
 
 for targetname, specialname in [
     ('str', '__str__'),
@@ -956,7 +956,7 @@ for targetname, specialname in [
                 return w_result
             try:
                 result = space.text_w(w_result)
-            except OperationError, e:
+            except OperationError as e:
                 if not e.match(space, space.w_TypeError):
                     raise
                 raise oefmt(space.w_TypeError,
@@ -969,7 +969,7 @@ for targetname, specialname in [
         DescrOperation.%(targetname)s = %(targetname)s
         del %(targetname)s
         \n""" % locals()
-    exec compile2(source)
+    exec(compile2(source))
 
 # add default operation implementations for all still missing ops
 

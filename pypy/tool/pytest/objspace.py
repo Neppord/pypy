@@ -46,7 +46,7 @@ def maketestobjspace(config=None):
 
 def skip_on_incompatible_interpreter(space_options):
     info = getattr(sys, 'pypy_translation_info', None)
-    for key, value in space_options.iteritems():
+    for key, value in space_options.items():
         if key == 'usemodules':
             if info is not None:
                 for modname in value:
@@ -78,15 +78,15 @@ class TinyObjSpace(object):
                 'OverflowError'):
             setattr(self, 'w_' + name, eval(name))
         self.w_bytes = bytes
-        import __builtin__ as __builtin__
-        self.builtin = __builtin__
+        from rpython.tool import twothree
+        self.builtin = twothree.builtins
 
     def appexec(self, args, body):
         body = body.lstrip()
         assert body.startswith('(')
         src = py.code.Source("def anonymous" + body)
         d = {}
-        exec src.compile() in d
+        exec(src.compile(), d)
         return d['anonymous'](*args)
 
     def wrap(self, obj):

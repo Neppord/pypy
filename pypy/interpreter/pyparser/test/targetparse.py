@@ -1,7 +1,8 @@
+from __future__ import print_function
 import sys
 import os
 ROOT =  os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-print ROOT
+print(ROOT)
 sys.path.insert(0, str(ROOT))
 import time
 from pypy.interpreter.pyparser import pyparse
@@ -21,7 +22,7 @@ def bench(fn, s):
     parser = pyparse.PythonParser(fakespace)
     tree = parser._parse(s, info)
     b = time.clock()
-    print fn, (b-a)
+    print(fn, (b-a))
 
 
 def entry_point(argv):
@@ -30,7 +31,7 @@ def entry_point(argv):
     else:
         fns = ["../../../../rpython/rlib/unicodedata/unicodedb_5_2_0.py"]
     for fn in fns:
-        fd = os.open(fn, os.O_RDONLY, 0777)
+        fd = os.open(fn, os.O_RDONLY, 0o777)
         res = []
         while True:
             s = os.read(fd, 4096)
@@ -39,7 +40,7 @@ def entry_point(argv):
             res.append(s)
         os.close(fd)
         s = "".join(res)
-        print len(s)
+        print(len(s))
         bench(fn, s)
 
     return 0

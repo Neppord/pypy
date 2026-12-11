@@ -134,8 +134,8 @@ def make_code(draw):
 #@settings(max_examples=5000)
 @settings(deadline=None)
 def test_random_attrs(code, space):
-    print code
-    exec "if 1:\n    " + code
+    print(code)
+    exec("if 1:\n    " + code)
     space.appexec([], "():\n    " + code)
 
 
@@ -472,7 +472,7 @@ def run_test(objcls, sequence):
     cls = Class(allow_unboxing=True)
     obj = objcls()
     obj.user_setup(space, cls)
-    print sequence
+    print(sequence)
     model = {}
     for i, (what, attr, value) in enumerate(sequence):
         if what == "set":
@@ -482,7 +482,7 @@ def run_test(objcls, sequence):
             obj.deldictvalue(space, attr)
             del model[attr]
 
-        for name, value in model.iteritems():
+        for name, value in model.items():
             assert repr(obj.getdictvalue(space, name)) == repr(value)
         if hasattr(obj, 'storage'):
             if obj.map.storage_needed():

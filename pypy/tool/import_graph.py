@@ -45,7 +45,7 @@ def find_references(path):
                     refs.append((line[0].strip() + "." + w.strip(), None))
             else: # prom pypy.b import a as c
                 if line.count(" as ") != 1 or "," in line:
-                    print"can't handle this: " + line
+                    print("can't handle this: " + line)
                     continue
                 line = line.split(" as ")
                 what = line[0].replace(" import ", ".").replace(" ", "")
@@ -86,7 +86,7 @@ class ModuleGraph(object):
         self.incoming = {}
         for mod in self.imports:
             self.incoming[mod] = set()
-        for mod, refs in self.imports.iteritems():
+        for mod, refs in self.imports.items():
             for ref in refs:
                 if ref[0] in self.incoming:
                     self.incoming[ref[0]].add(mod)
@@ -96,7 +96,7 @@ class ModuleGraph(object):
     def remove_object_refs(self):
         # reduces cases like import rpython.translator.genc.basetype.CType to
         # import rpython.translator.genc.basetype
-        for mod, refs in self.imports.iteritems():
+        for mod, refs in self.imports.items():
             i = 0
             while i < len(refs):
                 if refs[i][0] in self.imports:
@@ -104,7 +104,7 @@ class ModuleGraph(object):
                 else:
                     nref = get_module(refs[i][0], self.imports)
                     if nref is None:
-                        print "removing", repr(refs[i])
+                        print("removing %r" % (refs[i],))
                         del refs[i]
                     else:
                         refs[i] = (nref, None)
@@ -112,7 +112,7 @@ class ModuleGraph(object):
 
     def remove_double_refs(self):
         # remove several references to the same module
-        for mod, refs in self.imports.iteritems():
+        for mod, refs in self.imports.items():
             i = 0
             seen_refs = set()
             while i < len(refs):
@@ -125,7 +125,7 @@ class ModuleGraph(object):
     def remove_single_nodes(self):
         # remove nodes that have no attached edges
         rem = []
-        for mod, refs in self.imports.iteritems():
+        for mod, refs in self.imports.items():
             if len(refs) == 0 and len(self.incoming[mod]) == 0:
                 rem.append(mod)
         for m in rem:
@@ -154,7 +154,7 @@ class ModuleGraph(object):
     def remove_tangling_randomly(self):
         # remove edges to nodes that have a lot incoming edges randomly
         tangled = []
-        for mod, incoming in self.incoming.iteritems():
+        for mod, incoming in self.incoming.items():
             if len(incoming) > 10:
                 tangled.append(mod)
         for mod in tangled:
@@ -168,7 +168,7 @@ class ModuleGraph(object):
                         break
                 del self.imports[rem][i]
                 incoming.remove(rem)
-                print "removing", mod, "<-", rem
+                print("removing %s <- %s" % (mod, rem))
         self.remove_single_nodes()
 
     def dotfile(self, dot):
@@ -177,18 +177,18 @@ class ModuleGraph(object):
         for prop in self.topgraph_properties:
             f.write("\t%s\n" % prop)
         #write clusters and inter-cluster edges
-        for cluster, nodes in self.clusters.iteritems():
+        for cluster, nodes in self.clusters.items():
             f.write("\tsubgraph cluster_%s {\n" % cluster)
             f.write("\t\tstyle=filled;\n\t\tcolor=lightgrey\n")
             for node in nodes:
                 f.write('\t\t"%s";\n' % node[5:])
-            for mod, refs in self.imports.iteritems():
+            for mod, refs in self.imports.items():
                 for ref in refs:
                     if mod in nodes and ref[0] in nodes:
                         f.write('\t\t"%s" -> "%s";\n' % (mod[5:], ref[0][5:]))
             f.write("\t}\n")
         #write edges between clusters
-        for mod, refs in self.imports.iteritems():
+        for mod, refs in self.imports.items():
             try:
                 nodes = self.clusters[self.mod_to_cluster[mod]]
             except KeyError:

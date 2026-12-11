@@ -66,7 +66,7 @@ class PyPyAnnotatorPolicy(AnnotatorPolicy):
                 #print "LOOKUP", attr
                 self.consider_lookup(funcdesc.bookkeeper, attr)
                 d = {'__name__': '<ann_override_lookup>'}
-                exec CACHED_LOOKUP % {'attr': attr} in d
+                exec(CACHED_LOOKUP % {'attr': attr}, d)
                 return translator.buildflowgraph(d['lookup_'+attr])
             return funcdesc.cachedgraph(attr, builder=builder)
         else:
@@ -82,7 +82,7 @@ class PyPyAnnotatorPolicy(AnnotatorPolicy):
                 #print "LOOKUP_IN_TYPE_WHERE", attr
                 self.consider_lookup_in_type_where(funcdesc.bookkeeper, attr)
                 d = {'__name__': '<ann_override_lookup>'}
-                exec CACHED_LOOKUP_IN_TYPE_WHERE % {'attr': attr} in d
+                exec(CACHED_LOOKUP_IN_TYPE_WHERE % {'attr': attr}, d)
                 return translator.buildflowgraph(d['lookup_in_type_where_'+attr])
             return funcdesc.cachedgraph(attr, builder=builder)
         else:

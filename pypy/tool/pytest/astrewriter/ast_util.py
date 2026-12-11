@@ -89,7 +89,7 @@ def _format_lines(lines):
 
 # Provide basestring in python3
 try:
-    basestring = basestring
+    from rpython.tool.twothree import basestring_type as basestring
 except NameError:
     basestring = str
 

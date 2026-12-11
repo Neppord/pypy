@@ -345,7 +345,7 @@ class ASTBuilder(object):
                 elif_count -= 3
             else:
                 has_else = False
-            elif_count /= 4
+            elif_count //= 4
             if has_else:
                 last_elif_node = if_node.get_child(-7)
                 last_elif = if_node.get_child(-6)
@@ -603,7 +603,7 @@ class ASTBuilder(object):
 
     def handle_arg_unpacking(self, fplist_node):
         args = []
-        for i in range((fplist_node.num_children() + 1) / 2):
+        for i in range((fplist_node.num_children() + 1) // 2):
             fpdef_node = fplist_node.get_child(i * 2)
             while True:
                 child = fpdef_node.get_child(0)
@@ -846,7 +846,7 @@ class ASTBuilder(object):
         op = operator_map(binop_node.get_child(1).type)
         result = ast.BinOp(left, op, right, binop_node.get_lineno(),
                            binop_node.get_column())
-        number_of_ops = (binop_node.num_children() - 1) / 2
+        number_of_ops = (binop_node.num_children() - 1) // 2
         for i in range(1, number_of_ops):
             op_node = binop_node.get_child(i * 2 + 1)
             op = operator_map(op_node.type)

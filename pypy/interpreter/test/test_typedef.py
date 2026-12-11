@@ -1,3 +1,4 @@
+from __future__ import print_function
 import gc
 from pypy.interpreter import typedef
 from rpython.tool.udir import udir
@@ -76,8 +77,7 @@ class TestTypeDef:
             for wants_slots in [False, True]:
                 for needsdel in [False, True]:
                     for weakrefable in [False, True]:
-                        print 'Testing case', hasdict, wants_slots,
-                        print needsdel, weakrefable
+                        print('Testing case', hasdict, wants_slots, needsdel, weakrefable)
                         slots = []
                         checks = []
 

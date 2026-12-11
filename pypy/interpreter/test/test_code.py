@@ -123,7 +123,7 @@ class AppTestCodeIntrospection:
             foo(g)
 '''
         d = {}
-        exec src in d
+        exec(src, d)
 
         assert list(sorted(d['f'].func_code.co_names)) == ['foo', 'g']
 
@@ -150,7 +150,7 @@ class AppTestCodeIntrospection:
                       ccode.co_freevars,
                       ccode.co_cellvars)
         d = {}
-        exec co in d
+        exec(co, d)
         assert d['c'] == 3
         # test backwards-compatibility version with no freevars or cellvars
         co = new.code(ccode.co_argcount,
@@ -166,7 +166,7 @@ class AppTestCodeIntrospection:
                       ccode.co_firstlineno,
                       ccode.co_lnotab)
         d = {}
-        exec co in d
+        exec(co, d)
         assert d['c'] == 3
         def f(x):
             y = 1
@@ -200,9 +200,9 @@ class AppTestCodeIntrospection:
 
     def test_hash(self):
         d1 = {}
-        exec "def f(): pass" in d1
+        exec("def f(): pass", d1)
         d2 = {}
-        exec "def f(): pass" in d2
+        exec("def f(): pass", d2)
         assert d1['f'].func_code == d2['f'].func_code
         assert hash(d1['f'].func_code) == hash(d2['f'].func_code)
 
@@ -217,26 +217,27 @@ class AppTestCodeIntrospection:
             assert i in res
 
     def test_code_extra(self):
-        exec """if 1:
+        d = {}
+        exec("""if 1:
         def f():
             "docstring"
             'stuff'
             56
-"""
+""", d)
 
         # check for new flag, CO_NOFREE
-        assert f.func_code.co_flags & 0x40
+        assert d['f'].func_code.co_flags & 0x40
 
-        exec """if 1:
+        exec("""if 1:
         def f(x):
             def g(y):
                 return x+y
             return g
-"""
+""", d)
 
         # CO_NESTED
-        assert f(4).func_code.co_flags & 0x10
-        assert f.func_code.co_flags & 0x10 == 0
+        assert d['f'](4).func_code.co_flags & 0x10
+        assert d['f'].func_code.co_flags & 0x10 == 0
 
     def test_code_eq_non_code(self):
         class A(object):

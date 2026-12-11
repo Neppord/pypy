@@ -10,6 +10,7 @@ $Id: automata.py,v 1.2 2003/10/02 17:37:17 jriehl Exp $
 # ______________________________________________________________________
 # Module level definitions
 
+from rpython.rlib.objectmodel import iteritems
 # PYPY Modification: removed the EMPTY class as it's not needed here
 
 
@@ -53,7 +54,7 @@ class DFA:
                 default = chr(state[DEFAULT])
             defaults.append(default)
             string_state = [default] * self.max_char
-            for key, value in state.iteritems():
+            for key, value in iteritems(state):
                 if key == DEFAULT:
                     continue
                 assert len(key) == 1

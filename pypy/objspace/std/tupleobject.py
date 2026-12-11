@@ -238,7 +238,7 @@ class W_AbstractTupleObject(W_Root):
                 count += 1
         return space.newint(count)
 
-    @unwrap_spec(w_start=WrappedDefault(0), w_stop=WrappedDefault(sys.maxint))
+    @unwrap_spec(w_start=WrappedDefault(0), w_stop=WrappedDefault(sys.maxsize))
     @jit.look_inside_iff(lambda self, _1, _2, _3, _4: self._unroll_condition())
     def descr_index(self, space, w_obj, w_start, w_stop):
         """index(obj, [start, [stop]]) -> first index that obj appears in the

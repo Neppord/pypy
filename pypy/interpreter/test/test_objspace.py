@@ -230,7 +230,7 @@ class TestObjSpace:
         first = self.space.getindex_w(w_instance1, None)
         assert first == 42
         second = self.space.getindex_w(w_instance2, None)
-        assert second == sys.maxint
+        assert second == sys.maxsize
         self.space.raises_w(self.space.w_IndexError,
                             self.space.getindex_w, w_instance2, self.space.w_IndexError)
         try:
@@ -276,10 +276,10 @@ class TestObjSpace:
     def test_truncatedint_w(self):
         space = self.space
         assert space.truncatedint_w(space.wrap(42)) == 42
-        assert space.truncatedint_w(space.wrap(sys.maxint)) == sys.maxint
-        assert space.truncatedint_w(space.wrap(sys.maxint+1)) == -sys.maxint-1
+        assert space.truncatedint_w(space.wrap(sys.maxsize)) == sys.maxsize
+        assert space.truncatedint_w(space.wrap(sys.maxsize+1)) == -sys.maxsize-1
         assert space.truncatedint_w(space.wrap(-1)) == -1
-        assert space.truncatedint_w(space.wrap(-sys.maxint-2)) == sys.maxint
+        assert space.truncatedint_w(space.wrap(-sys.maxsize-2)) == sys.maxsize
 
     def test_truncatedlonglong_w(self):
         space = self.space

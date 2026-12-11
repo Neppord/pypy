@@ -216,7 +216,7 @@ class OptimizingVisitor(ast.ASTVisitor):
                         break
                 else:
                     raise AssertionError("unknown unary operation")
-                w_minint = self.space.newint(-sys.maxint - 1)
+                w_minint = self.space.newint(-sys.maxsize - 1)
                 # This makes sure the result is an integer.
                 if self.space.eq_w(w_minint, w_const):
                     w_const = w_minint

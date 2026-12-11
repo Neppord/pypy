@@ -120,14 +120,15 @@ class Analyser:
         return globrefs, stars, globals
 
     def get_unknown_globals(self):
-        from __builtin__ import __dict__ as bltin
+        from rpython.tool.twothree import builtins
+        bltin = builtins.__dict__
         ret = [name for name in self.globrefs.keys()
                if name not in bltin and name not in self.globals]
         return ret
 
     def get_from_star(self, modname):
         dic = {}
-        exec "from %s import *" % modname in dic
+        exec("from %s import *" % modname, dic)
         return dic
 
     def resolve_star_imports(self):
@@ -164,7 +165,7 @@ class Analyser:
         srclines = self.source.split('\n')
         stmts = []
         start = 0
-        for lno in linenos[1:] + [sys.maxint]:
+        for lno in linenos[1:] + [sys.maxsize]:
             stmt = '\n'.join(srclines[start:lno])
             stmts.append(stmt)
             start = lno

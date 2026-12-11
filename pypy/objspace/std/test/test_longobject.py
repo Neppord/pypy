@@ -29,7 +29,7 @@ class TestW_LongObject:
         for r in platform.numbertype_to_rclass.values():
             if r is int:
                 continue
-            print r
+            print(r)
             values = [0, -1, r.MASK>>1, -(r.MASK>>1)-1]
             for x in values:
                 if not r.SIGNED:
@@ -41,61 +41,62 @@ class TestW_LongObject:
 class AppTestLong:
     def test_trunc(self):
         import math
-        assert math.trunc(1L) == 1L
-        assert math.trunc(-1L) == -1L
+        assert math.trunc(long(1)) == long(1)
+        assert math.trunc(-long(1)) == -long(1)
 
     def test_add(self):
-        x = 123L
-        assert int(x + 12443L) == 123 + 12443
+        x = long(123)
+        assert int(x + long(12443)) == 123 + 12443
         x = -20
-        assert x + 2 + 3L + True == -14L
+        assert x + 2 + long(3) + True == -long(14)
 
     def test_sub(self):
-        assert int(58543L - 12332L) == 58543 - 12332
-        assert int(58543L - 12332) == 58543 - 12332
-        assert int(58543 - 12332L) == 58543 - 12332
-        x = 237123838281233L
-        assert x * 12 == x * 12L
+        assert int(long(58543) - long(12332)) == 58543 - 12332
+        assert int(long(58543) - 12332) == 58543 - 12332
+        assert int(58543 - long(12332)) == 58543 - 12332
+        x = long(237123838281233)
+        assert x * 12 == x * long(12)
 
     def test_mul(self):
-        x = 363L
+        x = long(363)
         assert x * 2 ** 40 == x << 40
 
     def test_truediv(self):
-        exec "from __future__ import division; a = 31415926L / 10000000L"
-        assert a == 3.1415926
+        d = {}
+        exec("from __future__ import division; a = 31415926L / 10000000L", d)
+        assert d['a'] == 3.1415926
 
     def test_floordiv(self):
-        x = 31415926L
-        a = x // 10000000L
-        assert a == 3L
+        x = long(31415926)
+        a = x // long(10000000)
+        assert a == long(3)
 
     def test_int_floordiv(self):
         import sys
 
-        x = 3000L
+        x = long(3000)
         a = x // 1000
-        assert a == 3L
+        assert a == long(3)
 
-        x = 3000L
+        x = long(3000)
         a = x // -1000
-        assert a == -3L
+        assert a == -long(3)
 
-        x = 3000L
+        x = long(3000)
         raises(ZeroDivisionError, "x // 0")
 
         n = sys.maxint+1
-        assert n / int(-n) == -1L
+        assert n / int(-n) == -long(1)
 
     def test_numerator_denominator(self):
-        assert (1L).numerator == 1L
-        assert (1L).denominator == 1L
-        assert (42L).numerator == 42L
-        assert (42L).denominator == 1L
+        assert (long(1)).numerator == long(1)
+        assert (long(1)).denominator == long(1)
+        assert (long(42)).numerator == long(42)
+        assert (long(42)).denominator == long(1)
 
     def test_compare(self):
         Z = 0
-        ZL = 0L
+        ZL = long(0)
 
         assert Z == ZL
         assert not (Z != ZL)
@@ -106,7 +107,7 @@ class AppTestLong:
         assert ZL <= ZL
         assert not (ZL < ZL)
 
-        for BIG in (1L, 1L << 62, 1L << 9999):
+        for BIG in (long(1), long(1) << 62, long(1) << 9999):
             assert not (Z == BIG)
             assert Z != BIG
             assert not (BIG == Z)
@@ -175,7 +176,7 @@ class AppTestLong:
     def test_conversion(self):
         class long2(long):
             pass
-        x = 1L
+        x = long(1)
         x = long2(x<<100)
         y = int(x)
         assert type(y) == long
@@ -191,12 +192,12 @@ class AppTestLong:
         assert type(long2(5) // 1) is long
 
     def test_shift(self):
-        assert 65l >> 2l == 16l
-        assert 65l >> 2 == 16l
-        assert 65 >> 2l == 16l
-        assert 65l << 2l == 65l * 4
-        assert 65l << 2 == 65l * 4
-        assert 65 << 2l == 65l * 4
+        assert long(65) >> long(2) == long(16)
+        assert long(65) >> 2 == long(16)
+        assert 65 >> long(2) == long(16)
+        assert long(65) << long(2) == long(65) * 4
+        assert long(65) << 2 == long(65) * 4
+        assert 65 << long(2) == long(65) * 4
         raises(ValueError, "1L << -1L")
         raises(ValueError, "1L << -1")
         raises(OverflowError, "1L << (2 ** 100)")
@@ -205,27 +206,27 @@ class AppTestLong:
         raises(OverflowError, "1L >> (2 ** 100)")
 
     def test_pow(self):
-        x = 0L
-        assert pow(x, 0L, 1L) == 0L
-        assert pow(-1L, -1L) == -1.0
+        x = long(0)
+        assert pow(x, long(0), long(1)) == long(0)
+        assert pow(-long(1), -long(1)) == -1.0
         assert pow(2 ** 68, 0.5) == 2.0 ** 34
         assert pow(2 ** 68, 2) == 2 ** 136
-        raises(TypeError, pow, 2l, -1, 3)
-        raises(ValueError, pow, 2l, 5, 0)
+        raises(TypeError, pow, long(2), -1, 3)
+        raises(ValueError, pow, long(2), 5, 0)
 
         # some rpow tests
-        assert pow(0, 0L, 1L) == 0L
-        assert pow(-1, -1L) == -1.0
+        assert pow(0, long(0), long(1)) == long(0)
+        assert pow(-1, -long(1)) == -1.0
 
     def test_int_pow(self):
-        x = 2L
-        assert pow(x, 2) == 4L
-        assert pow(x, 2, 2) == 0L
-        assert pow(x, 2, 3L) == 1L
+        x = long(2)
+        assert pow(x, 2) == long(4)
+        assert pow(x, 2, 2) == long(0)
+        assert pow(x, 2, long(3)) == long(1)
 
     def test_getnewargs(self):
-        assert  0L .__getnewargs__() == (0L,)
-        assert  (-1L) .__getnewargs__() == (-1L,)
+        assert  long(0) .__getnewargs__() == (long(0),)
+        assert  (-long(1)) .__getnewargs__() == (-long(1),)
 
     def test_divmod(self):
         def check_division(x, y):
@@ -239,9 +240,9 @@ class AppTestLong:
                 assert 0 <= r < y
             else:
                 assert y < r <= 0
-        for x in [-1L, 0L, 1L, 2L ** 100 - 1, -2L ** 100 - 1]:
-            for y in [-105566530L, -1L, 1L, 1034522340L]:
-                print "checking division for %s, %s" % (x, y)
+        for x in [-long(1), long(0), long(1), long(2) ** 100 - 1, -long(2) ** 100 - 1]:
+            for y in [-long(105566530), -long(1), long(1), long(1034522340)]:
+                print("checking division for %s, %s" % (x, y))
                 check_division(x, y)
                 check_division(x, int(y))
                 check_division(int(x), y)
@@ -252,53 +253,53 @@ class AppTestLong:
         x >>= s1*16
         y = 10953035502453784575
         y >>= s2*16
-        x = 0x3FE0003FFFFC0001FFFL
-        y = 0x9800FFC1L
+        x = long(0x3FE0003FFFFC0001FFF)
+        y = long(0x9800FFC1)
         check_division(x, y)
         raises(ZeroDivisionError, "x // 0L")
         raises(ZeroDivisionError, "x % 0L")
-        raises(ZeroDivisionError, divmod, x, 0L)
+        raises(ZeroDivisionError, divmod, x, long(0))
         raises(ZeroDivisionError, "x // 0")
         raises(ZeroDivisionError, "x % 0")
         raises(ZeroDivisionError, divmod, x, 0)
 
     def test_int_divmod(self):
-        q, r = divmod(100L, 11)
-        assert q == 9L
-        assert r == 1L
+        q, r = divmod(long(100), 11)
+        assert q == long(9)
+        assert r == long(1)
 
     def test_format(self):
         assert repr(12345678901234567890) == '12345678901234567890L'
         assert str(12345678901234567890) == '12345678901234567890'
-        assert hex(0x1234567890ABCDEFL) == '0x1234567890abcdefL'
-        assert oct(01234567012345670L) == '01234567012345670L'
+        assert hex(long(0x1234567890ABCDEF)) == '0x1234567890abcdefL'
+        assert oct(long(0o1234567012345670)) == '01234567012345670L'
 
     def test_bits(self):
-        x = 0xAAAAAAAAL
-        assert x | 0x55555555L == 0xFFFFFFFFL
-        assert x & 0x55555555L == 0x00000000L
-        assert x ^ 0x55555555L == 0xFFFFFFFFL
-        assert -x | 0x55555555L == -0xAAAAAAA9L
-        assert x | 0x555555555L == 0x5FFFFFFFFL
-        assert x & 0x555555555L == 0x000000000L
-        assert x ^ 0x555555555L == 0x5FFFFFFFFL
+        x = long(0xAAAAAAAA)
+        assert x | long(0x55555555) == long(0xFFFFFFFF)
+        assert x & long(0x55555555) == long(0x00000000)
+        assert x ^ long(0x55555555) == long(0xFFFFFFFF)
+        assert -x | long(0x55555555) == -long(0xAAAAAAA9)
+        assert x | long(0x555555555) == long(0x5FFFFFFFF)
+        assert x & long(0x555555555) == long(0x000000000)
+        assert x ^ long(0x555555555) == long(0x5FFFFFFFF)
 
     def test_hash(self):
         # ints have the same hash as equal longs
         for i in range(-4, 14):
             assert hash(i) == hash(long(i)) == long(i).__hash__()
         # might check too much -- it's ok to change the hashing algorithm
-        assert hash(123456789L) == 123456789
-        assert hash(1234567890123456789L) in (
+        assert hash(long(123456789)) == 123456789
+        assert hash(long(1234567890123456789)) in (
             -1895067127,            # with 32-bit platforms
             1234567890123456789)    # with 64-bit platforms
 
     def test_math_log(self):
         import math
-        raises(ValueError, math.log, 0L)
-        raises(ValueError, math.log, -1L)
-        raises(ValueError, math.log, -2L)
-        raises(ValueError, math.log, -(1L << 10000))
+        raises(ValueError, math.log, long(0))
+        raises(ValueError, math.log, -long(1))
+        raises(ValueError, math.log, -long(2))
+        raises(ValueError, math.log, -(long(1) << 10000))
         #raises(ValueError, math.log, 0)
         raises(ValueError, math.log, -1)
         raises(ValueError, math.log, -2)
@@ -309,15 +310,15 @@ class AppTestLong:
         assert long(n) == n
         assert str(long(n)) == str(n)
         a = buffer('123')
-        assert long(a) == 123L
+        assert long(a) == long(123)
 
     def test_huge_longs(self):
         import operator
-        x = 1L
-        huge = x << 40000L
+        x = long(1)
+        huge = x << long(40000)
         raises(OverflowError, float, huge)
         raises(OverflowError, operator.truediv, huge, 3)
-        raises(OverflowError, operator.truediv, huge, 3L)
+        raises(OverflowError, operator.truediv, huge, long(3))
 
     def test_just_trunc(self):
         class myint(object):
@@ -328,17 +329,17 @@ class AppTestLong:
     def test_override___long__(self):
         class mylong(long):
             def __long__(self):
-                return 42L
-        assert long(mylong(21)) == 42L
+                return long(42)
+        assert long(mylong(21)) == long(42)
         class myotherlong(long):
             pass
-        assert long(myotherlong(21)) == 21L
+        assert long(myotherlong(21)) == long(21)
 
     def test___long__(self):
         class A(object):
             def __long__(self):
                 return 42
-        assert long(A()) == 42L
+        assert long(A()) == long(42)
         class B(object):
             def __int__(self):
                 return 42
@@ -348,7 +349,7 @@ class AppTestLong:
             pass
         class ReturnsLongSubclass(object):
             def __long__(self):
-                return LongSubclass(42L)
+                return LongSubclass(long(42))
         n = long(ReturnsLongSubclass())
         assert n == 42
         assert type(n) is LongSubclass
@@ -385,8 +386,8 @@ class AppTestLong:
         raises(ValueError, long, 'xxxxxx?', 12)
 
     def test_conjugate(self):
-        assert (7L).conjugate() == 7L
-        assert (-7L).conjugate() == -7L
+        assert (long(7)).conjugate() == long(7)
+        assert (-long(7)).conjugate() == -long(7)
 
         class L(long):
             pass
@@ -396,21 +397,21 @@ class AppTestLong:
         class L(long):
             def __pos__(self):
                 return 43
-        assert L(7).conjugate() == 7L
+        assert L(7).conjugate() == long(7)
 
     def test_bit_length(self):
-        assert 8L.bit_length() == 4
+        assert long(8).bit_length() == 4
         assert (-1<<40).bit_length() == 41
         assert ((2**31)-1).bit_length() == 31
 
     def test_negative_zero(self):
         x = eval("-0L")
-        assert x == 0L
+        assert x == long(0)
 
     def test_mix_int_and_long(self):
         class IntLongMixClass(object):
             def __int__(self):
-                return 42L
+                return long(42)
 
             def __long__(self):
                 return 64
@@ -439,9 +440,9 @@ class AppTestLong:
             "long() argument must be a string or a number, not 'list'")
 
     def test_coerce(self):
-        assert 3L.__coerce__(4L) == (3L, 4L)
-        assert 3L.__coerce__(4) == (3, 4)
-        assert 3L.__coerce__(object()) == NotImplemented
+        assert long(3).__coerce__(long(4)) == (long(3), long(4))
+        assert long(3).__coerce__(4) == (3, 4)
+        assert long(3).__coerce__(object()) == NotImplemented
 
     def test_linear_long_base_16(self):
         # never finishes if long(_, 16) is not linear-time

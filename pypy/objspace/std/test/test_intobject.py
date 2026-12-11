@@ -54,8 +54,8 @@ class TestW_IntObject:
     def test_compare(self):
         import operator
         optab = ['lt', 'le', 'eq', 'ne', 'gt', 'ge']
-        for x in (-10, -1, 0, 1, 2, 1000, sys.maxint):
-            for y in (-sys.maxint-1, -11, -9, -2, 0, 1, 3, 1111, sys.maxint):
+        for x in (-10, -1, 0, 1, 2, 1000, sys.maxsize):
+            for y in (-sys.maxsize-1, -11, -9, -2, 0, 1, 3, 1111, sys.maxsize):
                 for op in optab:
                     wx = iobj.W_IntObject(x)
                     wy = iobj.W_IntObject(y)
@@ -72,7 +72,7 @@ class TestW_IntObject:
         f2 = iobj.W_IntObject(y)
         result = f1.descr_add(space, f2)
         assert result.intval == x+y
-        x = sys.maxint
+        x = sys.maxsize
         y = 1
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
@@ -85,7 +85,7 @@ class TestW_IntObject:
         monkeypatch.setattr(W_LongObject, 'fromint', None)
 
         space = self.space
-        x = sys.maxint
+        x = sys.maxsize
         y = 1
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
@@ -101,20 +101,20 @@ class TestW_IntObject:
         f2 = iobj.W_IntObject(y)
         result = f1.descr_sub(space, f2)
         assert result.intval == x-y
-        x = sys.maxint
+        x = sys.maxsize
         y = -1
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
         v = f1.descr_sub(space, f2)
         assert space.isinstance_w(v, space.w_long)
-        assert space.bigint_w(v).eq(rbigint.fromlong(sys.maxint - -1))
+        assert space.bigint_w(v).eq(rbigint.fromlong(sys.maxsize - -1))
 
     def test_sub_ovf_int_op_shortcut(self, monkeypatch):
         from pypy.objspace.std.longobject import W_LongObject, rbigint
         monkeypatch.setattr(W_LongObject, 'fromint', None)
 
         space = self.space
-        x = sys.maxint
+        x = sys.maxsize
         y = -1
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
@@ -130,15 +130,15 @@ class TestW_IntObject:
         f2 = iobj.W_IntObject(y)
         result = f1.descr_mul(space, f2)
         assert result.intval == x*y
-        x = -sys.maxint-1
+        x = -sys.maxsize-1
         y = -1
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
         v = f1.descr_mul(space, f2)
         assert space.isinstance_w(v, space.w_long)
         assert space.bigint_w(v).eq(rbigint.fromlong(x * y))
-        x = sys.maxint // 4
-        y = sys.maxint // 8
+        x = sys.maxsize // 4
+        y = sys.maxsize // 8
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
         v = f1.descr_mul(space, f2)
@@ -153,7 +153,7 @@ class TestW_IntObject:
             f2 = iobj.W_IntObject(3)
             result = f1.descr_div(space, f2)
             assert result.intval == res
-        x = -sys.maxint-1
+        x = -sys.maxsize-1
         y = -1
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
@@ -179,7 +179,7 @@ class TestW_IntObject:
         ret = f1.descr_divmod(space, f2)
         v, w = space.unwrap(ret)
         assert (v, w) == divmod(x, y)
-        x = -sys.maxint-1
+        x = -sys.maxsize-1
         y = -1
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
@@ -224,10 +224,10 @@ class TestW_IntObject:
         space = self.space
         orig = rbigint.fromint
         def fromint(x):
-            assert x == sys.maxint // 4 # it's not called for 16
+            assert x == sys.maxsize // 4 # it's not called for 16
             return orig(x)
         monkeypatch.setattr(rbigint, 'fromint', staticmethod(fromint))
-        x = sys.maxint // 4
+        x = sys.maxsize // 4
         y = 16
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
@@ -241,12 +241,12 @@ class TestW_IntObject:
         pass
     else:
         @given(
-           a=strategies.integers(min_value=-sys.maxint-1, max_value=sys.maxint),
-           b=strategies.integers(min_value=-sys.maxint-1, max_value=sys.maxint),
-           c=strategies.integers(min_value=-sys.maxint-1, max_value=sys.maxint))
-        @example(0, 0, -sys.maxint-1)
-        @example(0, 1, -sys.maxint-1)
-        @example(1, 0, -sys.maxint-1)
+           a=strategies.integers(min_value=-sys.maxsize-1, max_value=sys.maxsize),
+           b=strategies.integers(min_value=-sys.maxsize-1, max_value=sys.maxsize),
+           c=strategies.integers(min_value=-sys.maxsize-1, max_value=sys.maxsize))
+        @example(0, 0, -sys.maxsize-1)
+        @example(0, 1, -sys.maxsize-1)
+        @example(1, 0, -sys.maxsize-1)
         def test_hypot_pow(self, a, b, c):
             if c == 0:
                 return
@@ -255,7 +255,7 @@ class TestW_IntObject:
             # Otherwise, should always work except if c == -maxint-1
             if b < 0:
                 expected = TypeError
-            elif b > 0 and c == -sys.maxint-1:
+            elif b > 0 and c == -sys.maxsize-1:
                 expected = OverflowError
             else:
                 expected = pow(a, b, c)
@@ -271,8 +271,8 @@ class TestW_IntObject:
             assert result == expected
 
         @given(
-           a=strategies.integers(min_value=-sys.maxint-1, max_value=sys.maxint),
-           b=strategies.integers(min_value=-sys.maxint-1, max_value=sys.maxint))
+           a=strategies.integers(min_value=-sys.maxsize-1, max_value=sys.maxsize),
+           b=strategies.integers(min_value=-sys.maxsize-1, max_value=sys.maxsize))
         def test_hypot_pow_nomod(self, a, b):
             # "a ** b": detect overflows and ValueErrors
             if b < 0:
@@ -298,7 +298,7 @@ class TestW_IntObject:
         f1 = iobj.W_IntObject(x)
         v = f1.descr_neg(space)
         assert v.intval == -x
-        x = -sys.maxint-1
+        x = -sys.maxsize-1
         f1 = iobj.W_IntObject(x)
         v = f1.descr_neg(space)
         assert space.isinstance_w(v, space.w_long)
@@ -324,7 +324,7 @@ class TestW_IntObject:
         f1 = iobj.W_IntObject(x)
         v = f1.descr_abs(space)
         assert v.intval == abs(x)
-        x = -sys.maxint-1
+        x = -sys.maxsize-1
         f1 = iobj.W_IntObject(x)
         v = f1.descr_abs(space)
         assert space.isinstance_w(v, space.w_long)
@@ -357,7 +357,7 @@ class TestW_IntObject:
                         "supports __int128 (e.g. not on MSVC/Windows)")
         space = self.space
         monkeypatch.setattr(rbigint, 'fromint', None)
-        x = sys.maxint // 4
+        x = sys.maxsize // 4
         y = 16
         f1 = iobj.W_IntObject(x)
         f2 = iobj.W_IntObject(y)
@@ -402,7 +402,7 @@ class TestW_IntObject:
         assert result == f1
 
     def test_oct(self):
-        x = 012345
+        x = 0o12345
         f1 = iobj.W_IntObject(x)
         result = f1.descr_oct(self.space)
         assert self.space.unwrap(result) == oct(x)
@@ -498,8 +498,8 @@ class AppTestInt(object):
         assert pow(2, -10) == 1/1024.
 
     def test_int_w_long_arg(self):
-        assert int(10000000000) == 10000000000L
-        assert int("10000000000") == 10000000000l
+        assert int(10000000000) == long(10000000000)
+        assert int("10000000000") == long(10000000000)
         raises(ValueError, int, "10000000000JUNK")
         raises(ValueError, int, "10000000000JUNK", 10)
 
@@ -509,7 +509,7 @@ class AppTestInt(object):
             pass
         assert j(100) == 100
         assert isinstance(j(100),j)
-        assert j(100L) == 100
+        assert j(long(100)) == 100
         assert j("100") == 100
         assert j("100",2) == 4
         assert isinstance(j("100",2),j)
@@ -559,14 +559,14 @@ class AppTestInt(object):
             pass
         class sublong(long):
             pass
-        value = 42L
+        value = long(42)
         assert int(j()) == 42
-        value = 4200000000000000000000000000000000L
-        assert int(j()) == 4200000000000000000000000000000000L
+        value = long(4200000000000000000000000000000000)
+        assert int(j()) == long(4200000000000000000000000000000000)
         value = subint(42)
         assert int(j()) == 42 and type(int(j())) is subint
-        value = sublong(4200000000000000000000000000000000L)
-        assert (int(j()) == 4200000000000000000000000000000000L
+        value = sublong(long(4200000000000000000000000000000000))
+        assert (int(j()) == long(4200000000000000000000000000000000)
                 and type(int(j())) is sublong)
         value = 42.0
         raises(TypeError, int, j())
@@ -696,7 +696,7 @@ class AppTestInt(object):
 
     def test_coerce(self):
         assert 3 .__coerce__(4) == (3, 4)
-        assert 3 .__coerce__(4L) == NotImplemented
+        assert 3 .__coerce__(long(4)) == NotImplemented
 
     def test_fake_int_as_base(self):
         class MyInt(object):
@@ -737,11 +737,11 @@ class AppTestInt(object):
 
     def test_binop_overflow(self):
         x = int(2)
-        assert x.__lshift__(128) == 680564733841876926926749214863536422912L
+        assert x.__lshift__(128) == long(680564733841876926926749214863536422912)
 
     def test_rbinop_overflow(self):
         x = int(321)
-        assert x.__rlshift__(333) == 1422567365923326114875084456308921708325401211889530744784729710809598337369906606315292749899759616L
+        assert x.__rlshift__(333) == long(1422567365923326114875084456308921708325401211889530744784729710809598337369906606315292749899759616)
 
     def test_some_rops(self):
         import sys

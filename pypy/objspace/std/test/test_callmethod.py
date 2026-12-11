@@ -14,7 +14,7 @@ class TestCallMethod:
     def test_optimizations_enabled(self):
         # check that the callmethod module is really enabled.
         from pypy.objspace.std import callmethod
-        assert (self.space.FrameClass.LOOKUP_METHOD.im_func ==
+        assert (getattr(self.space.FrameClass.LOOKUP_METHOD, '__func__', self.space.FrameClass.LOOKUP_METHOD) ==
                 callmethod.LOOKUP_METHOD)
-        assert (self.space.FrameClass.CALL_METHOD.im_func ==
+        assert (getattr(self.space.FrameClass.CALL_METHOD, '__func__', self.space.FrameClass.CALL_METHOD) ==
                 callmethod.CALL_METHOD)

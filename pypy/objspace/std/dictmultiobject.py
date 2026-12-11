@@ -2,7 +2,8 @@
 
 from rpython.rlib import jit, rerased, objectmodel, rutf8
 from rpython.rlib.debug import mark_dict_non_null
-from rpython.rlib.objectmodel import newlist_hint, r_dict, specialize
+from rpython.rlib.objectmodel import (
+    newlist_hint, r_dict, specialize, iteritems, itervalues, iterkeys)
 from rpython.tool.sourcetools import func_renamer, func_with_new_name
 
 from pypy.interpreter.baseobjspace import W_Root
@@ -404,7 +405,7 @@ def _add_indirections():
     def make_method(method):
         def f(self, *args):
             return getattr(self.get_strategy(), method)(self, *args)
-        f.func_name = method
+        f.__name__ = method
         return f
 
     for method in dict_methods:
@@ -918,15 +919,15 @@ def create_iterator_classes(dictimpl):
     if not hasattr(dictimpl, 'wrapkey'):
         wrapkey = lambda space, key: key
     else:
-        wrapkey = dictimpl.wrapkey.im_func
+        wrapkey = getattr(dictimpl.wrapkey, '__func__', dictimpl.wrapkey)
     if not hasattr(dictimpl, 'wrapvalue'):
         wrapvalue = lambda space, value: value
     else:
-        wrapvalue = dictimpl.wrapvalue.im_func
+        wrapvalue = getattr(dictimpl.wrapvalue, '__func__', dictimpl.wrapvalue)
     if not hasattr(dictimpl, 'setitem_untyped'):
         setitem_untyped = None
     else:
-        setitem_untyped = dictimpl.setitem_untyped.im_func
+        setitem_untyped = getattr(dictimpl.setitem_untyped, '__func__', dictimpl.setitem_untyped)
         setitem_untyped = func_with_new_name(setitem_untyped,
             'setitem_untyped_%s' % dictimpl.__name__)
 
@@ -1113,7 +1114,7 @@ class AbstractTypedStrategy(object):
 
     def w_keys(self, w_dict):
         l = [self.wrap(key)
-             for key in self.unerase(w_dict.dstorage).iterkeys()]
+             for key in iterkeys(self.unerase(w_dict.dstorage))]
         return self.space.newlist(l)
 
     def values(self, w_dict):
@@ -1123,7 +1124,7 @@ class AbstractTypedStrategy(object):
         space = self.space
         dict_w = self.unerase(w_dict.dstorage)
         return [space.newtuple2(self.wrap(key), w_value)
-                for (key, w_value) in dict_w.iteritems()]
+                for (key, w_value) in iteritems(dict_w)]
 
     def popitem(self, w_dict):
         key, value = self.unerase(w_dict.dstorage).popitem()
@@ -1153,7 +1154,7 @@ class AbstractTypedStrategy(object):
         d = self.unerase(w_dict.dstorage)
         strategy = self.space.fromcache(ObjectDictStrategy)
         d_new = strategy.unerase(strategy.get_empty_storage())
-        for key, value in d.iteritems():
+        for key, value in iteritems(d):
             d_new[self.wrap(key)] = value
         w_dict.set_strategy(strategy)
         w_dict.dstorage = strategy.erase(d_new)
@@ -1165,10 +1166,10 @@ class AbstractTypedStrategy(object):
     # --------------- iterator interface -----------------
 
     def getiterkeys(self, w_dict):
-        return self.unerase(w_dict.dstorage).iterkeys()
+        return iterkeys(self.unerase(w_dict.dstorage))
 
     def getitervalues(self, w_dict):
-        return self.unerase(w_dict.dstorage).itervalues()
+        return itervalues(self.unerase(w_dict.dstorage))
 
     def getiteritems_with_hash(self, w_dict):
         return objectmodel.iteritems_with_hash(self.unerase(w_dict.dstorage))
@@ -1290,7 +1291,7 @@ class BytesDictStrategy(AbstractTypedStrategy, DictStrategy):
         l = len(d)
         keys, values = [None] * l, [None] * l
         i = 0
-        for key, val in d.iteritems():
+        for key, val in iteritems(d):
             keys[i] = key
             values[i] = val
             i += 1
@@ -1362,7 +1363,7 @@ class UnicodeDictStrategy(AbstractTypedStrategy, DictStrategy):
     ##     l = len(d)
     ##     keys, values = [None] * l, [None] * l
     ##     i = 0
-    ##     for key, val in d.iteritems():
+    ##     for key, val in iteritems(d):
     ##         keys[i] = key
     ##         values[i] = val
     ##         i += 1
@@ -1572,7 +1573,7 @@ class W_BaseDictMultiIterObject(W_Root):
                         "unsupported dictiter type '%R' during pickling", self)
 
         # spool until we have the same pos
-        for x in xrange(self.iteratorimplementation.pos):
+        for x in range(self.iteratorimplementation.pos):
             w_clone.descr_next(space)
         w_res = space.call_function(space.w_list, w_clone)
         w_ret = space.newtuple2(new_inst, space.newtuple([w_res]))
@@ -1733,7 +1734,7 @@ class W_DictViewItemsObject(W_DictViewObject, SetLikeDictView):
             w_key, w_value = space.fixedview_unroll(w_item, 2)
             w_found = self.w_dict.getitem(w_key)
         except OperationError as e:
-            if e.async(space):
+            if e.async_(space):
                 raise
             w_found = None
         if w_found is None:

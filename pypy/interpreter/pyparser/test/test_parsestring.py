@@ -24,7 +24,7 @@ class TestParsetring:
         # octal
         self.parse_and_compare(r'"\0"', chr(0))
         self.parse_and_compare(r'"\07"', chr(7))
-        self.parse_and_compare(r'"\123"', chr(0123))
+        self.parse_and_compare(r'"\123"', chr(0o123))
         self.parse_and_compare(r'"\400"', chr(0))
         self.parse_and_compare(r'"\9"', '\\' + '9')
         self.parse_and_compare(r'"\08"', chr(0) + '8')

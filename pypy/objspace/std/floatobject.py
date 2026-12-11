@@ -284,8 +284,8 @@ class W_FloatObject(W_Root):
             float_digits = co_end - whole_end
             if not total_digits:
                 raise oefmt(space.w_ValueError, "invalid hex string")
-            const_one = rfloat.DBL_MIN_EXP - rfloat.DBL_MANT_DIG + sys.maxint // 2
-            const_two = sys.maxint // 2 + 1 - rfloat.DBL_MAX_EXP
+            const_one = rfloat.DBL_MIN_EXP - rfloat.DBL_MANT_DIG + sys.maxsize // 2
+            const_two = sys.maxsize // 2 + 1 - rfloat.DBL_MAX_EXP
             if total_digits > min(const_one, const_two) // 4:
                 raise oefmt(space.w_ValueError, "way too long")
             if i < length and (s[i] == "p" or s[i] == "P"):
@@ -305,7 +305,7 @@ class W_FloatObject(W_Root):
                 i += 1
                 while i < length and s[i].isdigit():
                     exp = exp * 10 + (ord(s[i]) - ord('0'))
-                    if exp >= (sys.maxint-9) // 10:
+                    if exp >= (sys.maxsize-9) // 10:
                         if exp_sign > 0:
                             exp_sign = 2    # overflow in positive numbers
                         else:
@@ -314,17 +314,17 @@ class W_FloatObject(W_Root):
                 if exp_sign == -1:
                     exp = -exp
                 elif exp_sign == -2:
-                    exp = -sys.maxint / 2
+                    exp = -sys.maxsize // 2
                 elif exp_sign == 2:
-                    exp = sys.maxint / 2
+                    exp = sys.maxsize // 2
             else:
                 exp = 0
             while (total_digits and
                    _hex_digit(s, total_digits - 1, co_end, float_digits) == 0):
                 total_digits -= 1
-            if not total_digits or exp <= -sys.maxint / 2:
+            if not total_digits or exp <= -sys.maxsize // 2:
                 value = 0.0
-            elif exp >= sys.maxint // 2:
+            elif exp >= sys.maxsize // 2:
                 raise oefmt(space.w_OverflowError, "too large")
             else:
                 exp -= 4 * float_digits

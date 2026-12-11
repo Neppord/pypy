@@ -247,7 +247,7 @@ def _dot(states, final, r):
             color = ", fillcolor=green"
         r.append('s%s [label="", shape="%s"%s];' % (i, shape, color))
         if isinstance(state, dict):
-            stateiter = state.iteritems()
+            stateiter = iter(state.items())
         else:
             stateiter = state
         for char, target in stateiter:
@@ -271,7 +271,7 @@ def view(states, final):
     r.append("}")
     with tempfile.NamedTemporaryFile() as f:
         fn = f.name
-        print fn
+        print(fn)
         with open(fn, "w") as f:
             f.write("\n".join(r))
         graphclient.display_dot_file(fn)

@@ -278,11 +278,11 @@ W_ObjectObject.typedef = TypeDef("object",
                                   doc=ObjectObjectDocstrings.__subclasshook__.__doc__),
 
     # these are actually implemented in pypy.objspace.descroperation
-    __getattribute__ = interp2app(Object.descr__getattribute__.im_func,
+    __getattribute__ = interp2app(getattr(Object.descr__getattribute__, '__func__', Object.descr__getattribute__),
                                   doc=ObjectObjectDocstrings.__getattribute__.__doc__),
-    __setattr__ = interp2app(Object.descr__setattr__.im_func,
+    __setattr__ = interp2app(getattr(Object.descr__setattr__, '__func__', Object.descr__setattr__),
                              doc=ObjectObjectDocstrings.__setattr__.__doc__),
-    __delattr__ = interp2app(Object.descr__delattr__.im_func,
+    __delattr__ = interp2app(getattr(Object.descr__delattr__, '__func__', Object.descr__delattr__),
                              doc=ObjectObjectDocstrings.__delattr__.__doc__),
 
     __init__ = interp2app(descr__init__,

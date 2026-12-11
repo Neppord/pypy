@@ -179,7 +179,7 @@ class ExecutionContext(object):
                 # We jumped backwards in the same line.
                 self._trace(frame, 'line', self.space.w_None)
         else:
-            size = len(code.co_lnotab) / 2
+            size = len(code.co_lnotab) // 2
             addr = 0
             line = code.co_firstlineno
             p = 0
@@ -207,7 +207,7 @@ class ExecutionContext(object):
                     p += 2
                 d.instr_ub = addr
             else:
-                d.instr_ub = sys.maxint
+                d.instr_ub = sys.maxsize
 
             if d.instr_lb == frame.last_instr: # At start of line!
                 d.f_lineno = line
@@ -489,7 +489,7 @@ class AbstractActionFlag(object):
         return self.checkinterval_scaled // TICK_COUNTER_STEP
 
     def setcheckinterval(self, interval):
-        MAX = sys.maxint // TICK_COUNTER_STEP
+        MAX = sys.maxsize // TICK_COUNTER_STEP
         if interval < 1:
             interval = 1
         elif interval > MAX:

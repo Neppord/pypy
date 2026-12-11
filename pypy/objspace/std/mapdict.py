@@ -174,7 +174,7 @@ class AbstractAttribute(object):
     def _find_branch_to_move_into(self, name, attrkind, unbox_type):
         # walk up the map chain to find an ancestor with lower order that
         # already has the current name as a child inserted
-        current_order = sys.maxint
+        current_order = sys.maxsize
         number_to_readd = 0
         current = self
         key = (name, attrkind)
@@ -298,7 +298,7 @@ class AbstractAttribute(object):
             self.back._dot(dotgen, seen)
         if self.cache_attrs is None:
             return
-        for (attrname, kind), holder in self.cache_attrs.iteritems():
+        for (attrname, kind), holder in objectmodel.iteritems(self.cache_attrs):
             label = [attrname, attrkind_name(kind), str(holder.typ)]
             dotgen.emit_edge(str(id(self)), str(id(holder.attr)), " ".join(label))
             holder.attr._dot(dotgen, seen)
@@ -967,7 +967,8 @@ _share_methods(BaseUserClassMapdict, Object)
 _share_methods(MapdictWeakrefSupport, Object)
 _share_methods(MapdictDictSupport, Object)
 
-assert Object.getclass.im_func is BaseUserClassMapdict.getclass.im_func
+assert (getattr(Object.getclass, '__func__', Object.getclass) is
+        getattr(BaseUserClassMapdict.getclass, '__func__', BaseUserClassMapdict.getclass))
 
 
 SUBCLASSES_NUM_FIELDS = 5

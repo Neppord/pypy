@@ -1,4 +1,5 @@
 
+from __future__ import print_function
 ### a trivial program to test strings, lists, functions and methods ###
 ## tiny change wrt goal so far needed: explicit parameter to str.split
 
@@ -12,7 +13,7 @@ arr = []
 for word in str.split(' '):
     if word in str2.split('::'):
         arr.append(word)
-print ''.join(arr)
-print "str + str2 = ", str3
+print(''.join(arr))
+print("str + str2 = ", str3)
 
 

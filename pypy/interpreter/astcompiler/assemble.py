@@ -2,7 +2,7 @@
 
 import math
 import os
-from rpython.rlib.objectmodel import we_are_translated
+from rpython.rlib.objectmodel import we_are_translated, iteritems
 from rpython.rlib import rstring
 
 from pypy.interpreter.astcompiler import ast, misc, symtable
@@ -503,7 +503,7 @@ class PythonCodeMaker(ast.ASTVisitor):
 
 def _list_from_dict(d, offset=0):
     result = [None] * len(d)
-    for obj, index in d.iteritems():
+    for obj, index in iteritems(d):
         result[index - offset] = obj
     return result
 
@@ -675,7 +675,7 @@ def _compute_RAISE_VARARGS(arg):
     return -arg
 
 def _num_args(oparg):
-    return (oparg % 256) + 2 * (oparg / 256)
+    return (oparg % 256) + 2 * (oparg // 256)
 
 def _compute_CALL_FUNCTION(arg):
     return -_num_args(arg)
@@ -698,7 +698,7 @@ for name, func in globals().items():
     if name.startswith("_compute_"):
         func._always_inline_ = True
         _stack_effect_computers[getattr(ops, name[9:])] = func
-for op, value in _static_opcode_stack_effects.iteritems():
+for op, value in iteritems(_static_opcode_stack_effects):
     def func(arg, _value=value):
         return _value
     func._always_inline_ = True

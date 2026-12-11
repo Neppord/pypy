@@ -9,6 +9,7 @@ Also writes "filename", reporting every second the RSS.  If filename is not
 given, the output is written to "memusage.log"
 """
 
+from __future__ import print_function
 import sys, os, re, time
 
 def parse_args():
@@ -24,7 +25,7 @@ def parse_args():
 try:
     outname, args = parse_args()
 except IndexError:
-    print >> sys.stderr, __doc__.strip()
+    print(__doc__.strip(), file=sys.stderr)
     sys.exit(2)
 
 childpid = os.fork()
@@ -48,7 +49,7 @@ while os.waitpid(childpid, os.WNOHANG)[0] == 0:
     if not match:     # VmRSS is missing if the process just finished
         break
     rss = int(match.group(1))
-    print >> f, rss
+    print(rss, file=f)
     if rss > rss_max: rss_max = rss
     rss_sum += rss
     rss_count += 1
@@ -56,8 +57,8 @@ while os.waitpid(childpid, os.WNOHANG)[0] == 0:
 f.close()
 
 if rss_count > 0:
-    print
-    print 'Memory usage:'
-    print '\tmaximum RSS: %10d kb' % rss_max
-    print '\tmean RSS:    %10d kb' % (rss_sum / rss_count)
-    print '\trun time:    %10d s' % rss_count
+    print()
+    print('Memory usage:')
+    print('\tmaximum RSS: %10d kb' % rss_max)
+    print('\tmean RSS:    %10d kb' % (rss_sum // rss_count))
+    print('\trun time:    %10d s' % rss_count)

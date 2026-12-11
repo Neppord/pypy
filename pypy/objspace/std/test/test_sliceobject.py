@@ -9,11 +9,11 @@ class TestW_SliceObject:
         w = space.wrap
         w_None = space.w_None
         w_slice = space.newslice(w_None, w_None, w_None)
-        assert w_slice.unpack(space) == (0, sys.maxint, 1)
+        assert w_slice.unpack(space) == (0, sys.maxsize, 1)
         w_slice = space.newslice(w(0), w(6), w(1))
         assert w_slice.unpack(space) == (0, 6, 1)
         w_slice = space.newslice(w_None, w_None, w(-1))
-        assert w_slice.unpack(space) == (sys.maxint, -sys.maxint-1, -1)
+        assert w_slice.unpack(space) == (sys.maxsize, -sys.maxsize-1, -1)
 
     def test_indices(self):
         space = self.space

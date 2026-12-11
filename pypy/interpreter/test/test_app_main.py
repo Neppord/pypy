@@ -1,7 +1,7 @@
 """
 Tests for the entry point of pypy-c, app_main.py.
 """
-from __future__ import with_statement
+from __future__ import with_statement, print_function
 import py
 import sys, os, re, runpy, subprocess
 import shutil
@@ -94,7 +94,7 @@ class TestParseCommandLine:
                     "option %r has unexpectedly the value %r" % (key, value))
 
     def check(self, argv, env, **expected):
-        import StringIO
+        from rpython.tool.twothree import StringIO
         from pypy.interpreter import app_main
         saved_env = os.environ.copy()
         saved_sys_argv = sys.argv[:]
@@ -104,7 +104,7 @@ class TestParseCommandLine:
         app_main.os = os
         try:
             os.environ.update(env)
-            sys.stdout = sys.stderr = StringIO.StringIO()
+            sys.stdout = sys.stderr = StringIO()
             try:
                 options = app_main.parse_command_line(argv)
             except SystemExit:
@@ -264,7 +264,7 @@ class TestInteraction:
                         pexpect.__version__,))
 
         kwds.setdefault('timeout', 10)
-        print 'SPAWN:', ' '.join([args[0]] + args[1]), kwds
+        print('SPAWN:', ' '.join([args[0]] + args[1]), kwds)
         child = pexpect.spawn(*args, **kwds)
         child.logfile = sys.stdout
         return child
@@ -669,7 +669,7 @@ class TestNonInteractive:
                 py.test.skip('app_main cannot run on non-pypy for windows')
         cmdline = '%s %s "%s" %s %s' % (sys.executable, python_flags,
                                      app_main, python_flags, cmdline)
-        print 'POPEN:', cmdline
+        print('POPEN:', cmdline)
         process = subprocess.Popen(
             cmdline,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -818,7 +818,7 @@ class TestNonInteractive:
             # stdout flushed automatically here
             """)
         cmdline = '%s -u "%s" %s' % (sys.executable, app_main, path)
-        print 'POPEN:', cmdline
+        print('POPEN:', cmdline)
         child_in, child_out_err = os.popen4(cmdline)
         data = child_out_err.read(11)
         assert data == '\x00[STDERR]\n\x00'    # from stderr
@@ -843,7 +843,7 @@ class TestNonInteractive:
             # stdout flushed automatically here
             """)
         cmdline = '%s -E "%s" %s' % (sys.executable, app_main, path)
-        print 'POPEN:', cmdline
+        print('POPEN:', cmdline)
         child_in, child_out_err = os.popen4(cmdline)
         data = child_out_err.read(11)
         assert data == '\x00(STDOUT)\n\x00'    # from stderr
@@ -977,7 +977,8 @@ class TestNonInteractive:
 class TestAppMain:
     def test_print_info(self):
         from pypy.interpreter import app_main
-        import sys, cStringIO
+        import sys
+        from rpython.tool.twothree import StringIO
         prev_so = sys.stdout
         prev_ti = getattr(sys, 'pypy_translation_info', 'missing')
         sys.pypy_translation_info = {
@@ -987,7 +988,7 @@ class TestAppMain:
             'objspace.x': 'hello',
         }
         try:
-            sys.stdout = f = cStringIO.StringIO()
+            sys.stdout = f = StringIO()
             with py.test.raises(SystemExit):
                 app_main.print_info()
         finally:
@@ -1075,7 +1076,7 @@ class AppTestAppMain:
                 if not expected_found:
                     assert sys.path == old_sys_path + [self.goal_dir]
 
-            os.chmod(self.fake_exe, 0755)
+            os.chmod(self.fake_exe, 0o755)
             app_main.setup_bootstrap_path(self.fake_exe)
             assert sys.executable == self.fake_exe
             assert self.goal_dir not in sys.path

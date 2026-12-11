@@ -16,13 +16,14 @@ You need to pick a particular subdirectory and run
 
 For more information, use test_all.py -h.
 """
+from __future__ import print_function
 import sys, os
 import shutil
 
 
 if __name__ == '__main__':
     if len(sys.argv) == 1 and os.path.dirname(sys.argv[0]) in '.':
-        print >> sys.stderr, __doc__
+        print(__doc__, file=sys.stderr)
         sys.exit(2)
     toplevel = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
     # Add toplevel repository dir to sys.path

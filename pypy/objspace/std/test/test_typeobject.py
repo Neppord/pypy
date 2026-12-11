@@ -94,7 +94,7 @@ class AppTestTypeObject:
         assert type.__module__ == '__builtin__'
         assert type(f).__module__ == '__builtin__'
         d = {'__name__': 'yay'}
-        exec """class A(object):\n  pass\n""" in d
+        exec("""class A(object):\n  pass\n""", d)
         A = d['A']
         assert A.__module__ == 'yay'
 
@@ -103,7 +103,7 @@ class AppTestWithMethodCacheCounter:
 
     def test_module_from_handbuilt_type(self):
         d = {'tuple': tuple, '__name__': 'foomod'}
-        exec """class foo(tuple): pass""" in d
+        exec("""class foo(tuple): pass""", d)
         t = d['foo']
         t.__module__ = 'barmod'
         # this last line used to crash; see ab926f846f39

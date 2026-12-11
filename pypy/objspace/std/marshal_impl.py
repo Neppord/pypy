@@ -163,7 +163,7 @@ def marshal_long(space, w_long, m):
     num = w_long.asbigint()
     sign = num.get_sign()
     num = num.abs()
-    total_length = (num.bit_length() + (SHIFT - 1)) / SHIFT
+    total_length = (num.bit_length() + (SHIFT - 1)) // SHIFT
     m.put_int(total_length * sign)
     bigshiftcount = r_ulonglong(0)
     for i in range(total_length):

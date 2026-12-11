@@ -1,4 +1,5 @@
-import cStringIO
+from __future__ import print_function
+from rpython.tool.twothree import StringIO
 import itertools
 import os
 import sys
@@ -52,7 +53,7 @@ class OperationError(Exception):
         "Check if this application-level exception matches 'w_check_class'."
         return space.exception_match(self.w_type, w_check_class)
 
-    def async(self, space):
+    def async_(self, space):
         "Check if this is an exception that should better not be caught."
         return (self.match(space, space.w_SystemExit) or
                 self.match(space, space.w_KeyboardInterrupt))
@@ -115,14 +116,14 @@ class OperationError(Exception):
         if file is None:
             file = sys.stderr
         self.print_app_tb_only(file)
-        print >> file, self.errorstr(space)
+        print(self.errorstr(space), file=file)
 
     @not_rpython
     def print_app_tb_only(self, file):
         tb = self._application_traceback
         if tb:
             import linecache
-            print >> file, "Traceback (application-level):"
+            print("Traceback (application-level):", file=file)
             while tb is not None:
                 co = tb.frame.pycode
                 lineno = tb.get_lineno()
@@ -136,13 +137,12 @@ class OperationError(Exception):
                         l = ''
                 else:
                     l = linecache.getline(fname, lineno)
-                print >> file, "  File \"%s\"," % fname,
-                print >> file, "line", lineno, "in", co.co_name
+                print("  File \"%s\"," % fname, "line", lineno, "in", co.co_name, file=file)
                 if l:
                     if l.endswith('\n'):
                         l = l[:-1]
                     l = "    " + l.lstrip()
-                    print >> file, l
+                    print(l, file=file)
                 tb = tb.next
 
     @not_rpython
@@ -151,9 +151,9 @@ class OperationError(Exception):
         application-level traceback, useful to debug the interpreter."""
         if file is None:
             file = sys.stderr
-        f = cStringIO.StringIO()
+        f = StringIO()
         for i in range(len(self.debug_excs)-1, -1, -1):
-            print >> f, "Traceback (interpreter-level):"
+            print("Traceback (interpreter-level):", file=f)
             traceback.print_tb(self.debug_excs[i][2], file=f)
         f.seek(0)
         debug_print(''.join(['|| ' + line for line in f.readlines()]), file)
@@ -161,7 +161,7 @@ class OperationError(Exception):
             from pypy.tool import tb_server
             tb_server.publish_exc(self.debug_excs[-1])
         self.print_app_tb_only(file)
-        print >> file, '(application-level)', self.errorstr(space)
+        print('(application-level)', self.errorstr(space), file=file)
         if AUTO_DEBUG:
             debug.fire(self)
 
@@ -406,7 +406,7 @@ class OpErrFmtNoArgs(OperationError):
     def _compute_value(self, space):
         return self._value
 
-    def async(self, space):
+    def async_(self, space):
         # also matches a RuntimeError("maximum rec.") if the stack is
         # still almost full, because in this case it might be a better
         # idea to propagate the exception than eat it
@@ -414,7 +414,11 @@ class OpErrFmtNoArgs(OperationError):
             self._value == "maximum recursion depth exceeded" and
             rstack.stack_almost_full()):
             return True
-        return OperationError.async(self, space)
+        return OperationError.async_(self, space)
+
+# Temporary alias until Wave 2 merges pypy/module/ callers of .async(...)
+setattr(OperationError, 'async', OperationError.async_)
+setattr(OpErrFmtNoArgs, 'async', OpErrFmtNoArgs.async_)
 
 @specialize.memo()
 def get_operr_class(valuefmt):

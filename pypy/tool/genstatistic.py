@@ -119,7 +119,7 @@ if __name__ == '__main__':
         target = py.path.local(py.std.sys.argv[1])
     else:
         target = py.path.local('index.html')
-    print "writing source statistics to", target
+    print("writing source statistics to %s" % (target,))
     pypycounter = getpypycounter()
     model = CounterModel(pypycounter)
     rev = py.path.svnwc(pypydir).info().rev

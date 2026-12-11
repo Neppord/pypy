@@ -14,11 +14,11 @@ conftestpath = py.path.local(pypy.__file__).dirpath("conftest.py")
 pytest_plugins = "pytester"
 
 def somefunc(x):
-    print x
+    print(x)
 
 def test_AppFrame(space):
     import sys
-    co = PyCode._from_code(space, somefunc.func_code)
+    co = PyCode._from_code(space, somefunc.__code__)
     pyframe = space.FrameClass(space, co, space.newdict(), None)
     runner = AppFrame(space, pyframe)
     interpret("f = lambda x: x+1", runner, should_fail=False)

@@ -1166,8 +1166,8 @@ class TestAstBuilder:
         assert space.eq_w(get_num("2"), space.wrap(2))
         assert space.eq_w(get_num("13j"), space.wrap(13j))
         assert space.eq_w(get_num("13J"), space.wrap(13J))
-        assert space.eq_w(get_num("053"), space.wrap(053))
-        assert space.eq_w(get_num("00053"), space.wrap(053))
+        assert space.eq_w(get_num("053"), space.wrap(0o53))
+        assert space.eq_w(get_num("00053"), space.wrap(0o53))
         for num in ("0x53", "0X53", "0x0000053", "0X00053"):
             assert space.eq_w(get_num(num), space.wrap(0x53))
         assert space.eq_w(get_num("0Xb0d2"), space.wrap(0xb0d2))
@@ -1176,11 +1176,11 @@ class TestAstBuilder:
         assert space.eq_w(get_num("00000"), space.wrap(0))
         assert space.eq_w(get_num("-3"), space.wrap(-3))
         assert space.eq_w(get_num("-0"), space.wrap(0))
-        assert space.eq_w(get_num("-0xAAAAAAL"), space.wrap(-0xAAAAAAL))
-        n = get_num(str(-sys.maxint - 1))
+        assert space.eq_w(get_num("-0xAAAAAAL"), space.newlong(-0xAAAAAA))
+        n = get_num(str(-sys.maxsize - 1))
         assert space.isinstance_w(n, space.w_int)
         for num in ("0o53", "0O53", "0o0000053", "0O00053"):
-            assert space.eq_w(get_num(num), space.wrap(053))
+            assert space.eq_w(get_num(num), space.wrap(0o53))
         for num in ("0b00101", "0B00101", "0b101", "0B101"):
             assert space.eq_w(get_num(num), space.wrap(5))
 

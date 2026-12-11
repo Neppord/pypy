@@ -141,14 +141,14 @@ class PyPyConsole(code.InteractiveConsole):
             return code.InteractiveConsole.raw_input(self, prompt[0] + prompt)
         except KeyboardInterrupt:
             # fires into an interpreter-level console
-            print
+            print("")
             banner = ("Python %s on %s\n" % (sys.version, sys.platform) +
                       "*** Entering interpreter-level console ***")
             local = self.console_locals
             # don't copy attributes that look like names that came
             # from self.w_globals (itself the main offender) as they
             # would then get copied back into the applevel namespace.
-            local.update(dict([(k,v) for (k, v) in self.__dict__.iteritems()
+            local.update(dict([(k,v) for (k, v) in self.__dict__.items()
                                if not k.startswith('w_')]))
             del local['locals']
             for w_name in self.space.unpackiterable(self.w_globals):
@@ -161,7 +161,7 @@ class PyPyConsole(code.InteractiveConsole):
                     self.space.setitem(self.w_globals,
                                        self.space.newtext(name[2:]),
                                        local[name])
-            print '*** Leaving interpreter-level console ***'
+            print('*** Leaving interpreter-level console ***')
             raise
 
     def runcode(self, code):
@@ -172,7 +172,8 @@ class PyPyConsole(code.InteractiveConsole):
         compiler = self.space.getexecutioncontext().compiler
 
         # CPython 2.6 turns console input into unicode
-        if isinstance(source, unicode):
+        from rpython.tool import twothree
+        if isinstance(source, twothree.unicode_type):
             source = source.encode(sys.stdin.encoding)
         hacked_filename = '<inline>\n' + source
 
@@ -232,8 +233,8 @@ class PyPyConsole(code.InteractiveConsole):
         class fake:
             code = frame.pycode
         bytecode = Bytecode(fake, next_instr, oparg, 0)
-        print '\t%-19s %s' % (str(frame.pycode.co_name) + ':',
-                              bytecode.repr_with_space(self.space))
+        print('\t%-19s %s' % (str(frame.pycode.co_name) + ':',
+                              bytecode.repr_with_space(self.space)))
         self.settrace()
 
     def checktrace(self):
@@ -245,11 +246,11 @@ class PyPyConsole(code.InteractiveConsole):
 
         if self.tracelevel > 0 and tracelevel == 0:
             self.unsettrace()
-            print "Tracing disabled"
+            print("Tracing disabled")
 
         if self.tracelevel == 0 and tracelevel > 0:
             self.unsettrace()
-            print "Tracing enabled"
+            print("Tracing enabled")
 
         self.tracelevel = tracelevel
 

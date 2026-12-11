@@ -9,7 +9,7 @@ class TestMethod:
     def setup_method(self, method):
         def c(self, bar):
             return bar
-        code = PyCode._from_code(self.space, c.func_code)
+        code = PyCode._from_code(self.space, c.__code__)
         self.fn = Function(self.space, code, self.space.newdict())
 
     def test_get(self):
@@ -36,7 +36,7 @@ class TestMethod:
         space = self.space
         # Create some function for this test only
         def m(self): return self
-        func = Function(space, PyCode._from_code(self.space, m.func_code),
+        func = Function(space, PyCode._from_code(self.space, m.__code__),
                         space.newdict())
         # Some shorthands
         obj1 = space.wrap(23)
@@ -84,13 +84,13 @@ class TestShortcuts(object):
         d = {}
         for i in range(10):
             args = "(" + ''.join(["a%d," % a for a in range(i)]) + ")"
-            exec """
+            exec("""
 def f%s:
     return %s
-""" % (args, args) in d
+""" % (args, args), d)
             f = d['f']
             res = f(*range(i))
-            code = PyCode._from_code(self.space, f.func_code)
+            code = PyCode._from_code(self.space, f.__code__)
             fn = Function(self.space, code, self.space.newdict())
 
             assert fn.code.fast_natural_arity == i|PyCode.FLATPYCALL
@@ -112,7 +112,7 @@ def f%s:
 
         def f(a):
             return a
-        code = PyCode._from_code(self.space, f.func_code)
+        code = PyCode._from_code(self.space, f.__code__)
         fn = Function(self.space, code, self.space.newdict())
 
         assert fn.code.fast_natural_arity == 1|PyCode.FLATPYCALL
@@ -139,7 +139,7 @@ def f%s:
 
         def f(self, a):
             return a
-        code = PyCode._from_code(self.space, f.func_code)
+        code = PyCode._from_code(self.space, f.__code__)
         fn = Function(self.space, code, self.space.newdict())
 
         assert fn.code.fast_natural_arity == 2|PyCode.FLATPYCALL
@@ -167,7 +167,7 @@ def f%s:
 
         def f(a, b):
             return a+b
-        code = PyCode._from_code(self.space, f.func_code)
+        code = PyCode._from_code(self.space, f.__code__)
         fn = Function(self.space, code, self.space.newdict(),
                       defs_w=[space.newint(1)])
 
@@ -196,7 +196,7 @@ def f%s:
 
         def f(self, a, b):
             return a+b
-        code = PyCode._from_code(self.space, f.func_code)
+        code = PyCode._from_code(self.space, f.__code__)
         fn = Function(self.space, code, self.space.newdict(),
                       defs_w=[space.newint(1)])
 

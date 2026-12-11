@@ -27,6 +27,7 @@ Options:
   --help   Show this help message
 """
 
+from __future__ import print_function
 import sys
 
 from rpython.translator.tool.staticsizereport import print_report
@@ -64,7 +65,7 @@ def main():
     try:
         kwds = parse_options(sys.argv[1:])
     except AssertionError:
-        print >> sys.stderr, __doc__
+        print(__doc__, file=sys.stderr)
         sys.exit(1)
     print_report(**kwds)
 

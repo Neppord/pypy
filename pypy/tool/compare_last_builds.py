@@ -30,7 +30,7 @@ def get_data(url, cache=cachedir):
             with open(cachepath) as fp:
                 return fp.read()
 
-    print 'GET', url
+    print('GET %s' % (url,))
     fp = urllib2.urlopen(url)
     try:
         data = fp.read()

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 from pypy.interpreter import eval, module
 from pypy.interpreter.error import OperationError
@@ -65,7 +66,7 @@ def eval_string(source, filename=None, space=None):
 
 def run_file(filename, space=None):
     if __name__ == '__main__':
-        print "Running %r with %r" % (filename, space)
+        print("Running %r with %r" % (filename, space))
     istring = open(filename).read()
     run_string(istring, filename, space)
 
@@ -140,7 +141,7 @@ def run_toplevel(space, f, verbose=False):
                     except OperationError:
                         # not an integer: print it to stderr
                         msg = space.text_w(space.str(w_exitcode))
-                        print >> sys.stderr, msg
+                        print(msg, file=sys.stderr)
                         exitcode = 1
                 raise SystemExit(exitcode)
 
@@ -162,10 +163,10 @@ def run_toplevel(space, f, verbose=False):
 
         except OperationError as err2:
             # XXX should we go through sys.get('stderr') ?
-            print >> sys.stderr, 'Error calling sys.excepthook:'
+            print('Error calling sys.excepthook:', file=sys.stderr)
             err2.print_application_traceback(space)
-            print >> sys.stderr
-            print >> sys.stderr, 'Original exception was:'
+            print(file=sys.stderr)
+            print('Original exception was:', file=sys.stderr)
 
         # we only get here if sys.excepthook didn't do its job
         if verbose:

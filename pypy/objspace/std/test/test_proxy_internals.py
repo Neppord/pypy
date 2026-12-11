@@ -132,7 +132,7 @@ class AppTestProxyTracebackController(AppProxy):
         last_tb = e[2]
         tb = get_proxy(e[2])
         try:
-            raise e[0], e[1], tb
+            exec("raise e[0], e[1], tb")
         except:
             e = sys.exc_info()
 

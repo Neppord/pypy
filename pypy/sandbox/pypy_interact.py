@@ -20,6 +20,7 @@ provided you use enough -u options:
     ledit python -u pypy_interact.py pypy-c-sandbox -u
 """
 
+from __future__ import print_function
 import sys, os
 sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..', '..')))
 from rpython.translator.sandbox.sandlib import SimpleIOSandboxedProc
@@ -55,7 +56,7 @@ class PyPySandboxedProc(VirtualizedSandboxedProc, SimpleIOSandboxedProc):
 
         return Dir({
             'bin': Dir({
-                'pypy-c': RealFile(self.executable, mode=0111),
+                'pypy-c': RealFile(self.executable, mode=0o111),
                 'lib-python': RealDir(os.path.join(libroot, 'lib-python'),
                                       exclude=exclude), 
                 'lib_pypy': RealDir(os.path.join(libroot, 'lib_pypy'),
@@ -76,7 +77,7 @@ def main():
     extraoptions = []
 
     def help():
-        print >> sys.stderr, __doc__
+        print(__doc__, file=sys.stderr)
         sys.exit(2)
 
     for option, value in options:
@@ -97,8 +98,8 @@ def main():
                 bytes = int(value)
             if bytes <= 0:
                 raise ValueError
-            if bytes > sys.maxint:
-                raise OverflowError("--heapsize maximum is %d" % sys.maxint)
+            if bytes > sys.maxsize:
+                raise OverflowError("--heapsize maximum is %d" % sys.maxsize)
             extraoptions[:0] = ['--heapsize', str(bytes)]
         elif option == '--timeout':
             timeout = int(value)

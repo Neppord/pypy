@@ -226,14 +226,14 @@ INVALID = splitcases("""
 
 
 for i in range(len(VALID)):
-    exec """def test_valid_%d(space):
+    exec("""def test_valid_%d(space):
                 checkvalid(space, %r)
-""" % (i, VALID[i])
+""" % (i, VALID[i]))
 
 for i in range(len(INVALID)):
-    exec """def test_invalid_%d(space):
+    exec("""def test_invalid_%d(space):
                 checkinvalid(space, %r)
-""" % (i, INVALID[i])
+""" % (i, INVALID[i]))
 
 
 def checkvalid(space, s):
@@ -243,7 +243,7 @@ def checkvalid(space, s):
                             space.wrap('?'),
                             space.wrap('exec'))
     except:
-        print '\n' + s
+        print('\n' + s)
         raise
 
 def checkinvalid(space, s):
@@ -260,7 +260,7 @@ def checkinvalid(space, s):
         else:
             raise Exception("Should have raised SyntaxError")
     except:
-        print '\n' + s
+        print('\n' + s)
         raise
 
 
@@ -269,7 +269,7 @@ class AppTestSyntaxError:
     def test_tokenizer_error_location(self):
         line4 = "if ?: pass\n"
         try:
-            exec "print\nprint\nprint\n" + line4
+            exec("print\nprint\nprint\n" + line4)
         except SyntaxError as e:
             assert e.lineno == 4
             assert e.text == line4
@@ -279,12 +279,12 @@ class AppTestSyntaxError:
 
     def test_grammar_error_location(self):
         try:
-            exec """if 1:
+            exec("""if 1:
                 class Foo:
                     bla
                     a b c d e
                     bar
-            """
+            """)
         except SyntaxError as e:
             assert e.lineno == 4
             assert e.text.endswith('a b c d e\n')
@@ -295,7 +295,7 @@ class AppTestSyntaxError:
     def test_astbuilder_error_location(self):
         program = "(1, 2) += (3, 4)\n"
         try:
-            exec program
+            exec(program)
         except SyntaxError as e:
             assert e.lineno == 1
             assert e.text == program
@@ -316,4 +316,4 @@ class AppTestSyntaxError:
 pass
 """
         with raises(SyntaxError):
-            exec program
+            exec(program)

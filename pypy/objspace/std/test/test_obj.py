@@ -105,14 +105,14 @@ class AppTestObject:
         x = 1000000
         assert x + 1 is int(str(x + 1))
         assert 1 is not 1.0
-        assert 1 is not 1l
-        assert 1l is not 1.0
+        assert 1 is not long(1)
+        assert long(1) is not 1.0
         assert 1.1 is 1.1
         assert 0.0 is not -0.0
         for x in range(10):
             assert x + 0.1 is x + 0.1
         for x in range(10):
-            assert x + 1L is x + 1L
+            assert x + long(1) is x + long(1)
         for x in range(10):
             assert x+1j is x+1j
             assert 1+x*1j is 1+x*1j
@@ -157,7 +157,7 @@ class AppTestObject:
     @pytest.mark.pypy_only
     def test_id_on_primitives(self):
         assert id(1) == (1 << 4) + 1
-        assert id(1l) == (1 << 4) + 3
+        assert id(long(1)) == (1 << 4) + 3
         class myint(int):
             pass
         assert id(myint(1)) != id(1)
@@ -249,7 +249,7 @@ class AppTestObject:
                     assert a == b
 
     def test_identity_bug(self):
-        x = 0x4000000000000000L
+        x = long(0x4000000000000000)
         y = 2j
         assert id(x) != id(y)
 

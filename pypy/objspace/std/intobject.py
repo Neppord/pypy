@@ -28,7 +28,7 @@ from pypy.objspace.std.util import (
 
 SENTINEL = object()
 
-MININT = -sys.maxint-1
+MININT = -sys.maxsize-1
 
 class W_AbstractIntObject(W_Root):
     __slots__ = ()
@@ -692,7 +692,7 @@ def _recover_with_smalllong(space):
     does not
     """
     return (space.config.objspace.std.withsmalllong and
-            sys.maxint == 2147483647)
+            sys.maxsize == 2147483647)
 
 
 def _string_to_int_or_long(space, w_source, string, base=10):

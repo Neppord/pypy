@@ -5,6 +5,7 @@ indirection is introduced to make the version tag change less often.
 import weakref
 
 from rpython.rlib import jit, rerased, objectmodel
+from rpython.rlib.objectmodel import iteritems, itervalues, iterkeys
 
 from pypy.interpreter.baseobjspace import W_Root
 from pypy.objspace.std.dictmultiobject import (
@@ -163,10 +164,10 @@ class ModuleDictStrategy(DictStrategy):
         d = self.unerase(w_dict.dstorage)
         strategy = space.fromcache(ObjectDictStrategy)
         d_new = strategy.unerase(strategy.get_empty_storage())
-        for key, cell in d.iteritems():
+        for key, cell in iteritems(d):
             d_new[_wrapkey(space, key)] = unwrap_cell(self.space, cell)
         if self.caches is not None:
-            for cache in self.caches.itervalues():
+            for cache in itervalues(self.caches):
                 cache.cell = None
                 cache.valid = False
             self.caches = None
@@ -174,10 +175,10 @@ class ModuleDictStrategy(DictStrategy):
         w_dict.dstorage = strategy.erase(d_new)
 
     def getiterkeys(self, w_dict):
-        return self.unerase(w_dict.dstorage).iterkeys()
+        return iterkeys(self.unerase(w_dict.dstorage))
 
     def getitervalues(self, w_dict):
-        return self.unerase(w_dict.dstorage).itervalues()
+        return itervalues(self.unerase(w_dict.dstorage))
 
     def getiteritems_with_hash(self, w_dict):
         return objectmodel.iteritems_with_hash(self.unerase(w_dict.dstorage))
@@ -192,7 +193,7 @@ class ModuleDictStrategy(DictStrategy):
         str_dict = strategy.unerase(strategy.get_empty_storage())
 
         d = self.unerase(w_dict.dstorage)
-        for key, cell in d.iteritems():
+        for key, cell in iteritems(d):
             str_dict[key] = unwrap_cell(self.space, cell)
         return W_DictObject(strategy.space, strategy, strategy.erase(str_dict))
 

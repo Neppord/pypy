@@ -194,7 +194,7 @@ class Function(W_Root):
         # code is a PyCode
         new_frame = self.space.createframe(code, self.w_func_globals,
                                                    self)
-        for i in xrange(nargs):
+        for i in range(nargs):
             new_frame.locals_cells_stack_w[i] = frame.peekvalue(nargs-1-i)
 
         frame.dropvalues(dropvalues)
@@ -205,13 +205,13 @@ class Function(W_Root):
         # code is a PyCode
         new_frame = self.space.createframe(code, self.w_func_globals,
                                                    self)
-        for i in xrange(nargs):
+        for i in range(nargs):
             new_frame.locals_cells_stack_w[i] = frame.peekvalue(nargs-1-i)
 
         ndefs = len(self.defs_w)
         start = ndefs - defs_to_load
         i = nargs
-        for j in xrange(start, ndefs):
+        for j in range(start, ndefs):
             new_frame.locals_cells_stack_w[i] = self.defs_w[j]
             i += 1
         frame.dropvalues(dropvalues)

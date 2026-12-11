@@ -1,9 +1,10 @@
+from __future__ import print_function
 import sys
 import opcode
 import dis
 import imp
 import os
-import __builtin__
+from rpython.tool.twothree import builtins as __builtin__
 import time
 
 """
@@ -230,7 +231,7 @@ def process(r, codeob, scope, toplevel=False):
                         process_module(modname, r.system)
                     M = r.system.modules[modname]
                     for d in M.definitions + list(M.toplevelscope.modvars) + \
-                            [a[1] for a in M.toplevelscope.varsources.itervalues()]:
+                            [a[1] for a in M.toplevelscope.varsources.values()]:
                         if d[0] != '_':
                             #print '* got ', d
                             scope.varsources[d] = modname, d
@@ -310,7 +311,7 @@ def find_from_dotted_name(modname):
         try:
             path = [imp.find_module(part, path)[1]]
         except ImportError:
-            print modname
+            print(modname)
             raise
     return path[0]
 
@@ -335,11 +336,11 @@ def process_module(dottedname, system):
         code = compile(open(path, "U").read(), path, 'exec')
         process(r, code, r.toplevelscope, True)
     except (ImportError, SyntaxError) as e:
-        print "failed!", e
+        print("failed!", e)
         #raise
     else:
         if dottedname in system.pendingmodules:
-            print
+            print()
             del system.pendingmodules[dottedname]
 
         system.modules[dottedname] = r
@@ -349,7 +350,7 @@ def process_module(dottedname, system):
 # --- stuff that uses the processed data ---
 
 def report_unused_symbols(system):
-    for name, mod in sorted(system.modules.iteritems()):
+    for name, mod in sorted(system.modules.items()):
         printed = False
         if not 'pypy.' in name or '_cache' in name:
             continue
@@ -358,16 +359,16 @@ def report_unused_symbols(system):
             if n in ('autopath', '__future__'):
                 continue
             usedany = False
-            for field, used in mod._imports[n].iteritems():
+            for field, used in mod._imports[n].items():
                 if n in system.modules:
                     M = system.modules[n]
                     if not M.ispackage and field != '*' and field not in M.definitions \
                            and used != -1:
                         if not printed:
-                            print '*', name
+                            print('*', name)
                             printed = True
                         sourcemod, nam = M.toplevelscope.var_source(field)
-                        print '   ', field, 'used from', n, 'but came from', sourcemod
+                        print('   ', field, 'used from', n, 'but came from', sourcemod)
                 if not used:
                     u.setdefault(n, []).append(field)
                 else:
@@ -379,10 +380,10 @@ def report_unused_symbols(system):
                     u[n] = 'entirely'
         if u:
             if not printed:
-                print '*', name
+                print('*', name)
                 printed = True
-            for k, v in u.iteritems():
-                print '   ', k, v
+            for k, v in u.items():
+                print('   ', k, v)
 
 def find_cycles(system):
     from rpython.tool.algo import graphlib
@@ -394,7 +395,7 @@ def find_cycles(system):
             edges[m].append(graphlib.Edge(m, n))
     cycles = []
     for component in graphlib.strong_components(vertices, edges):
-        random_vertex = component.iterkeys().next()
+        random_vertex = next(iter(component))
         cycles.extend(graphlib.all_cycles(random_vertex, component, edges))
 
     ncycles = []
@@ -409,10 +410,10 @@ def find_cycles(system):
 
     for cycle in cycles:
         l = len(cycle[0].source)
-        print cycle[0].source, '->', cycle[0].target
+        print(cycle[0].source, '->', cycle[0].target)
         for edge in cycle[1:]:
-            print ' '*l, '->', edge.target
-    print len(cycles), 'inter-package cycles'
+            print(' '*l, '->', edge.target)
+    print(len(cycles), 'inter-package cycles')
 
 def summary(system):
     mcount = float(len(system.modules))
@@ -429,38 +430,38 @@ def summary(system):
         for n in m._imports:
             if '*' in m._imports[n]:
                 importstars += 1
-                importstarusage += len([o for (o, v) in m._imports[n].iteritems() if v == True])
-    print
-    print 'the average module'
-    print 'was imported %.2f times'%(importedcount/mcount)
-    print 'imported %.2f other modules'%(importcount/mcount)
-    print 'defined %.2f names'%(defcount/mcount)
-    print
-    print 'there were %d import *s'%(importstars)
-    print 'the average one produced %.2f names that were actually used'\
-          %((1.0*importstarusage)/importstars)
+                importstarusage += len([o for (o, v) in m._imports[n].items() if v == True])
+    print()
+    print('the average module')
+    print('was imported %.2f times'%(importedcount/mcount))
+    print('imported %.2f other modules'%(importcount/mcount))
+    print('defined %.2f names'%(defcount/mcount))
+    print()
+    print('there were %d import *s'%(importstars))
+    print('the average one produced %.2f names that were actually used'\
+          %((1.0*importstarusage)/importstars))
 
 def not_imported(system):
-    for m, M in sorted(system.modules.iteritems()):
+    for m, M in sorted(system.modules.items()):
         if not M.importers and 'test' not in m and '__init__' not in m:
-            print m
+            print(m)
 
 def import_stars(system):
     for m in sorted(system.modules):
         m = system.modules[m]
         for n in sorted(m._imports):
             if '*' in m._imports[n]:
-                print m.name, 'imports * from', n
-                used = [o for (o, v) in m._imports[n].iteritems() if v == True and o != '*']
-                print len(used), 'out of', len(m._imports[n]) - 1, 'names are used'
-                print '    ', ', '.join(sorted(used))
+                print(m.name, 'imports * from', n)
+                used = [o for (o, v) in m._imports[n].items() if v == True and o != '*']
+                print(len(used), 'out of', len(m._imports[n]) - 1, 'names are used')
+                print('    ', ', '.join(sorted(used)))
 
 def find_varargs_users(system):
     for m in sorted(system.modules):
         m = system.modules[m]
         if 'pypy.interpreter.pycode' in m._imports:
             if m._imports['pypy.interpreter.pycode'].get('CO_VARARGS') == True:
-                print m.name
+                print(m.name)
 
 # --- HTML generation stuff ---
 
@@ -577,7 +578,7 @@ def make_html_report(system):
     if os.path.isdir('importfunhtml'):
         os.system('rm -rf importfunhtml')
     os.mkdir('importfunhtml')
-    for m in system.modules.itervalues():
+    for m in system.modules.values():
         html_for_module(m)
 
 # --- the driver stuff! ---
@@ -593,7 +594,7 @@ def main(*paths):
     while system.pendingmodules:
         path, d = system.pendingmodules.popitem()
         if sys.stdout.isatty():
-            print '\r\033[K', len(system.modules), '/', len(system.pendingmodules), path,
+            print('\r\033[K', len(system.modules), '/', len(system.pendingmodules), path, end=' ')
             sys.stdout.flush()
         if '._cache' in path or '/_cache' in path:
             continue
@@ -601,12 +602,12 @@ def main(*paths):
             continue
         process_module(path, system)
 
-    print
-    print 'analysed', len(system.modules), 'modules in %.2f seconds'%(time.time() - T)
-    print '------'
+    print()
+    print('analysed', len(system.modules), 'modules in %.2f seconds'%(time.time() - T))
+    print('------')
 
     # record importer information
-    for name, mod in system.modules.iteritems():
+    for name, mod in system.modules.items():
         for n in mod._imports:
             if n in system.modules:
                 system.modules[n].importers.append(name)

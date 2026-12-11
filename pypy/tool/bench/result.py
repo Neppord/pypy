@@ -228,11 +228,11 @@ class PerfTable:
             revnos = {}
             for result in self.get_results(test_ids=[test_id]): 
                 revnos.setdefault(result.revision, []).append(result)
-            for revno, results in revnos.iteritems():
+            for revno, results in revnos.items():
                 collection = PerfResultCollection(results)
                 l = testid2resultcollections.setdefault(test_id, [])
                 l.append(collection)
         # sort collection list by revision number
-        for collections in testid2resultcollections.itervalues():
+        for collections in testid2resultcollections.values():
             collections.sort(lambda x,y: cmp(x.revision, y.revision))
         return testid2resultcollections

@@ -1,5 +1,6 @@
 from rpython.rlib import rerased
-from rpython.rlib.objectmodel import iteritems_with_hash
+from rpython.rlib.objectmodel import (
+    iteritems_with_hash, iteritems, itervalues, iterkeys)
 
 from pypy.interpreter.error import OperationError, oefmt
 from pypy.objspace.std.dictmultiobject import (
@@ -86,12 +87,12 @@ class ClassDictStrategy(DictStrategy):
 
     def values(self, w_dict):
         return [unwrap_cell(self.space, w_value) for w_value in
-                self.unerase(w_dict.dstorage).dict_w.itervalues()]
+                itervalues(self.unerase(w_dict.dstorage).dict_w)]
 
     def items(self, w_dict):
         space = self.space
         return [space.newtuple2(space.newtext(key), unwrap_cell(self.space, w_value))
-                    for (key, w_value) in self.unerase(w_dict.dstorage).dict_w.iteritems()]
+                    for (key, w_value) in iteritems(self.unerase(w_dict.dstorage).dict_w)]
 
     def clear(self, w_dict):
         space = self.space
@@ -103,10 +104,10 @@ class ClassDictStrategy(DictStrategy):
         w_type.mutated(None)
 
     def getiterkeys(self, w_dict):
-        return self.unerase(w_dict.dstorage).dict_w.iterkeys()
+        return iterkeys(self.unerase(w_dict.dstorage).dict_w)
 
     def getitervalues(self, w_dict):
-        return self.unerase(w_dict.dstorage).dict_w.itervalues()
+        return itervalues(self.unerase(w_dict.dstorage).dict_w)
 
     def getiteritems_with_hash(self, w_dict):
         return iteritems_with_hash(self.unerase(w_dict.dstorage).dict_w)

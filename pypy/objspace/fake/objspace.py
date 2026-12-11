@@ -372,7 +372,7 @@ class FakeObjSpace(ObjSpace):
         config = make_config(None, **kwds)
         if func is not None:
             if argtypes is None:
-                nb_args = func.func_code.co_argcount
+                nb_args = func.__code__.co_argcount
                 argtypes = [W_Root] * nb_args
         #
         t = TranslationContext(config=config)
@@ -423,12 +423,12 @@ class FakeObjSpace(ObjSpace):
                  'w_some_obj': w_some_obj}
             if name in ('get',):
                 params[-1] += '=None'
-            exec compile2("""\
+            exec(compile2("""\
                 def meth(%s):
                     %s
                     return w_some_obj()
             """ % (', '.join(params),
-                   '; '.join(['is_root(%s)' % arg for arg in args]))) in d
+                   '; '.join(['is_root(%s)' % arg for arg in args]))), d)
             meth = func_with_new_name(d['meth'], name)
             setattr(space, name, meth)
         #
@@ -442,8 +442,8 @@ class FakeObjSpace(ObjSpace):
 def see_typedef(space, typedef):
     assert isinstance(typedef, TypeDef)
     if typedef.name not in BUILTIN_TYPES and typedef.name not in INTERP_TYPES:
-        print
-        print '------ seeing typedef %r ------' % (typedef.name,)
+        print("")
+        print('------ seeing typedef %r ------' % (typedef.name,))
         for name, value in typedef.rawdict.items():
             space.wrap(value)
 

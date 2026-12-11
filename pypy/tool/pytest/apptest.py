@@ -52,11 +52,12 @@ class AppTestMethod(py.test.collect.Function):
             if self.config.option.raise_operr:
                 raise
             tb = sys.exc_info()[2]
+            from rpython.tool import twothree
             if e.match(space, space.w_KeyboardInterrupt):
-                raise KeyboardInterrupt, KeyboardInterrupt(), tb
+                twothree.reraise(KeyboardInterrupt, KeyboardInterrupt(), tb)
             appexcinfo = appsupport.AppExceptionInfo(space, e)
             if appexcinfo.traceback:
-                raise AppError, AppError(appexcinfo), tb
+                twothree.reraise(AppError, AppError(appexcinfo), tb)
             raise
 
     def repr_failure(self, excinfo):
@@ -65,7 +66,7 @@ class AppTestMethod(py.test.collect.Function):
         return super(AppTestMethod, self).repr_failure(excinfo)
 
     def _getdynfilename(self, func):
-        code = getattr(func, 'im_func', func).func_code
+        code = getattr(func, '__func__', func).__code__
         return "[%s:%s]" % (code.co_filename, code.co_firstlineno)
 
     def track_allocations_collect(self):

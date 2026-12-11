@@ -19,7 +19,7 @@ class TBRequestHandler(BaseHTTPRequestHandler):
             tp_name = 'traceback'
         else:
             tb_name = parts[0]
-        if not self.views.has_key(tb_name):
+        if tb_name not in self.views:
             self.send_response(404)
             self.send_header("Content-Type", "text/plain")
             self.end_headers()
@@ -56,7 +56,7 @@ def serve():
             break
     global server_port
     server_port = port
-    print "serving on", port
+    print("serving on %s" % (port,))
     server.serve_forever()
 
 def start():
@@ -77,7 +77,7 @@ def stop():
 def wait_until_interrupt():
     if server_thread is None:
         return
-    print "waiting"
+    print("waiting")
     import signal
     try:
         signal.pause()
@@ -89,7 +89,7 @@ def publish_exc(exc):
         return 
     from pypy.tool.tb_server.render import TracebackView
     x = TracebackView(exc)
-    print "traceback is at http://localhost:%d/%s" % (server_port, x.name)
+    print("traceback is at http://localhost:%d/%s" % (server_port, x.name))
 
 if __name__ == "__main__":
     t = start() 

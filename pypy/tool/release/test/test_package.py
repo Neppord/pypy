@@ -42,8 +42,8 @@ class TestPackaging:
             th = tarfile.open(str(builddir.join('%s.tar.gz' % test)))
             syslog = th.getmember('%s/lib_pypy/syslog.py' % (test))
             exe = th.getmember('%s/%s' % (test, self.exe_name_in_archive))
-            assert syslog.mode == 0644
-            assert exe.mode == 0755
+            assert syslog.mode == 0o644
+            assert exe.mode == 0o755
             assert exe.uname == ''
             assert exe.gname == ''
             # The tar program on MacOSX or the FreeBSDs does not support
@@ -63,7 +63,7 @@ class TestPackaging:
                 else:
                     assert th.getmember(member)
             else:
-                print 'include file "%s" not found, are we translated?' % includedir.join(name)
+                print('include file "%s" not found, are we translated?' % includedir.join(name))
         check_include('Python.h')
         check_include('modsupport.h')
         check_include('pypy_decl.h')
@@ -90,7 +90,7 @@ def test_fix_permissions(tmpdir):
     if sys.platform == 'win32':
         py.test.skip('needs to be more general for windows')
     def check(f, mode):
-        assert f.stat().mode & 0777 == mode
+        assert f.stat().mode & 0o777 == mode
     #
     mydir = tmpdir.join('mydir').ensure(dir=True)
     bin   = tmpdir.join('bin')  .ensure(dir=True)
@@ -98,18 +98,18 @@ def test_fix_permissions(tmpdir):
     file2 = mydir .join('file2').ensure(file=True)
     pypy  = bin   .join('pypy') .ensure(file=True)
     #
-    mydir.chmod(0700)
-    bin.chmod(0700)
-    file1.chmod(0600)
-    file2.chmod(0640)
-    pypy.chmod(0700)
+    mydir.chmod(0o700)
+    bin.chmod(0o700)
+    file1.chmod(0o600)
+    file2.chmod(0o640)
+    pypy.chmod(0o700)
     #
     package.fix_permissions(tmpdir)
-    check(mydir, 0755)
-    check(bin,   0755)
-    check(file1, 0644)
-    check(file2, 0644)
-    check(pypy,  0755)
+    check(mydir, 0o755)
+    check(bin,   0o755)
+    check(file1, 0o644)
+    check(file2, 0o644)
+    check(pypy,  0o755)
 
 def test_codesign_macho_files(tmpdir):
     if sys.platform != 'darwin':
