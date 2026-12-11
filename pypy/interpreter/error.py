@@ -416,9 +416,6 @@ class OpErrFmtNoArgs(OperationError):
             return True
         return OperationError.async_(self, space)
 
-# Temporary alias until Wave 2 merges pypy/module/ callers of .async(...)
-setattr(OperationError, 'async', OperationError.async_)
-setattr(OpErrFmtNoArgs, 'async', OpErrFmtNoArgs.async_)
 
 @specialize.memo()
 def get_operr_class(valuefmt):
