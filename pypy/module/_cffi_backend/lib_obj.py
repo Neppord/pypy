@@ -40,7 +40,7 @@ class W_LibObject(W_Root):
                     return mod.lib""")
                 lib1 = space.interp_w(W_LibObject, w_lib1)
             except OperationError as e:
-                if e.async(space):
+                if e.async_(space):
                     raise
                 raise oefmt(space.w_ImportError,
                     "while loading %s: failed to import ffi, lib from %s",

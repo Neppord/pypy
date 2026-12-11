@@ -30,7 +30,7 @@ class MiniBuffer(W_AbstractBuffer):
         try:
             other_buf = space.readbuf_w(w_other)
         except OperationError as e:
-            if e.async(space):
+            if e.async_(space):
                 raise
             return space.w_NotImplemented
         my_buf = self.buf

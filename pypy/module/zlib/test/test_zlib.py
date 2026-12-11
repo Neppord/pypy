@@ -35,10 +35,10 @@ def test_unsigned_to_signed_32bit():
     assert interp_zlib.unsigned_to_signed_32bit(123) == 123
     assert interp_zlib.unsigned_to_signed_32bit(2**31) == -2**31
     assert interp_zlib.unsigned_to_signed_32bit(2**32-1) == -1
-    if sys.maxint > 2**32:
+    if sys.maxsize > 2**32:
         from rpython.rlib.rarithmetic import r_uint
-        assert interp_zlib.unsigned_to_signed_32bit(r_uint(sys.maxint)) == -1
-        assert interp_zlib.unsigned_to_signed_32bit(r_uint(sys.maxint+1)) == 0
+        assert interp_zlib.unsigned_to_signed_32bit(r_uint(sys.maxsize)) == -1
+        assert interp_zlib.unsigned_to_signed_32bit(r_uint(sys.maxsize+1)) == 0
 
 
 class AppTestZlib(object):
@@ -114,7 +114,7 @@ class AppTestZlib(object):
         assert v1 == v2
 
     def test_crc32_negative_long_start(self):
-        v = self.zlib.crc32('', -1L)
+        v = self.zlib.crc32('', -long(1))
         assert v == -1
         assert self.zlib.crc32('foo', -99999999999999999999999) == 1611238463
 

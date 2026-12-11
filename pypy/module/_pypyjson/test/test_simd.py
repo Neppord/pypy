@@ -40,7 +40,7 @@ def ll(callable, string, *args):
         rffi.free_nonmovingbuffer_ll(ll_chars, llobj, flag)
 
 word = strategies.builds(
-    r_uint, strategies.integers(min_value=-sys.maxint-1, max_value=sys.maxint))
+    r_uint, strategies.integers(min_value=-sys.maxsize-1, max_value=sys.maxsize))
 
 def build_string(prefix, content, end, suffix):
     res = prefix + '"' + "".join([chr(x) for x in content]) + end + suffix

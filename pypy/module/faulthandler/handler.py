@@ -43,7 +43,7 @@ class Handler(object):
         try:
             space.call_method(w_file, 'flush')
         except OperationError as e:
-            if e.async(space):
+            if e.async_(space):
                 raise
             pass   # ignore flush() error
         return fd, w_file

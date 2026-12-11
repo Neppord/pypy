@@ -175,7 +175,7 @@ class LeakCheckingTest(object):
         except leakfinder.MallocMismatch as e:
             result = e.args[0]
             filtered_result = {}
-            for obj, value in result.iteritems():
+            for obj, value in result.items():
                 if not is_allowed_to_leak(self.space, obj):
                     filtered_result[obj] = value
             if filtered_result:
@@ -576,15 +576,15 @@ class AppTestCpythonExtension(AppTestCpythonExtensionBase):
         """
         module = self.import_module(name='foo', init=init, body=body)
         assert module.return_pi() == 3.14
-        print "A"
+        print("A")
         module.drop_pi()
-        print "B"
+        print("B")
         module.drop_pi()
-        print "C"
+        print("C")
         assert module.return_pi() == 3.14
-        print "D"
+        print("D")
         assert module.return_pi() == 3.14
-        print "E"
+        print("E")
         module.drop_pi()
         skip("Hmm, how to check for the exception?")
         raises(api.InvalidPointerException, module.return_invalid_pointer)
@@ -869,7 +869,7 @@ class AppTestCpythonExtension(AppTestCpythonExtensionBase):
              ),
             ])
         p = mod.get_programname()
-        print p
+        print(p)
         assert 'py' in p
 
     @pytest.mark.skipif(only_pypy, reason='pypy only test')
@@ -886,7 +886,7 @@ class AppTestCpythonExtension(AppTestCpythonExtensionBase):
              ),
             ])
         p = mod.get_version()
-        print p
+        print(p)
         assert 'PyPy' in p
 
     def test_no_double_imports(self):

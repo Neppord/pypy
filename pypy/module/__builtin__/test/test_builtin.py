@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 
 import pytest
@@ -40,9 +41,9 @@ class AppTestBuiltinApp:
 
     def test_builtin_names(self):
         import __builtin__
-        assert __builtin__.None is None
-        assert __builtin__.False is False
-        assert __builtin__.True is True
+        assert getattr(__builtin__, 'None') is None
+        assert getattr(__builtin__, 'False') is False
+        assert getattr(__builtin__, 'True') is True
 
         assert __builtin__.buffer is buffer
         assert __builtin__.bytes is str
@@ -73,8 +74,8 @@ class AppTestBuiltinApp:
     def test_bin(self):
         assert bin(0) == "0b0"
         assert bin(-1) == "-0b1"
-        assert bin(2L) == "0b10"
-        assert bin(-2L) == "-0b10"
+        assert bin(long(2)) == "0b10"
+        assert bin(-long(2)) == "-0b10"
         raises(TypeError, bin, 0.)
         class C(object):
             def __index__(self):
@@ -115,7 +116,7 @@ class AppTestBuiltinApp:
 
     def test_globals(self):
         d = {"foo":"bar"}
-        exec "def f(): return globals()" in d
+        exec("def f(): return globals()", d)
         d2 = d["f"]()
         assert d2 is d
 
@@ -527,12 +528,12 @@ class AppTestBuiltinApp:
 
     def test_coerce(self):
         assert coerce(1, 2)    == (1, 2)
-        assert coerce(1L, 2L)  == (1L, 2L)
-        assert coerce(1, 2L)   == (1L, 2L)
-        assert coerce(1L, 2)   == (1L, 2L)
+        assert coerce(long(1), long(2))  == (long(1), long(2))
+        assert coerce(1, long(2))   == (long(1), long(2))
+        assert coerce(long(1), 2)   == (long(1), long(2))
         assert coerce(1, 2.0)  == (1.0, 2.0)
-        assert coerce(1.0, 2L) == (1.0, 2.0)
-        assert coerce(1L, 2.0) == (1.0, 2.0)
+        assert coerce(1.0, long(2)) == (1.0, 2.0)
+        assert coerce(long(1), 2.0) == (1.0, 2.0)
         raises(TypeError,coerce, 1    , 'a')
         raises(TypeError,coerce, u'a' , 'a')
 
@@ -773,7 +774,7 @@ class TestInternal:
     def test_execfile(self, space):
         fn = str(udir.join('test_execfile'))
         f = open(fn, 'w')
-        print >>f, "i=42"
+        print("i=42", file=f)
         f.close()
 
         w_execfile = space.builtin.get("execfile")

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import py
 import sys
 import re
@@ -36,7 +37,7 @@ def find_ids(code):
     """
     ids = {}
     ranges = find_ids_range(code)
-    for name, linerange in ranges.iteritems():
+    for name, linerange in ranges.items():
         opcodes = [opcode for opcode in code.opcodes
                    if opcode.lineno in linerange]
         ids[name] = opcodes
@@ -109,7 +110,7 @@ class TraceWithIds(Function):
         # 1. compute the ids of self, i.e. the outer function
         id2opcodes = find_ids(self.code)
         all_my_opcodes = self.get_set_of_opcodes()
-        for id, opcodes in id2opcodes.iteritems():
+        for id, opcodes in id2opcodes.items():
             if not opcodes:
                 continue
             target_opcodes = set(opcodes)
@@ -163,7 +164,7 @@ class TraceWithIds(Function):
         return '\n'.join(map(str, ops))
 
     def print_ops(self, *args, **kwds):
-        print self.format_ops(*args, **kwds)
+        print(self.format_ops(*args, **kwds))
 
     def _ops_by_id(self, id, include_guard_not_invalidated=True, opcode=None):
         opcode_name = opcode
@@ -404,7 +405,8 @@ class OpMatcher(object):
         if not cond:
             raise InvalidMatch(message, frame=sys._getframe(1))
 
-    def match_op(self, op, (exp_opname, exp_res, exp_args, exp_descr, _)):
+    def match_op(self, op, exp_op):
+        exp_opname, exp_res, exp_args, exp_descr, _ = exp_op
         if exp_opname == '--end--':
             self._assert(op == '--end--', 'got more ops than expected')
             return
@@ -526,19 +528,19 @@ class OpMatcher(object):
         try:
             self.match_loop(expected_ops, ignore_ops)
         except InvalidMatch as e:
-            print '@' * 40
-            print "Loops don't match"
-            print "================="
-            print 'loop id = %r' % (self.id,)
-            print e.args
-            print e.msg
-            print
-            print "Ignore ops:", ignore_ops
-            print "Got:"
-            print format(self.src, e.opindex)
-            print
-            print "Expected:"
-            print format(expected_src)
+            print('@' * 40)
+            print("Loops don't match")
+            print("=================")
+            print('loop id = %r' % (self.id,))
+            print(e.args)
+            print(e.msg)
+            print()
+            print("Ignore ops:", ignore_ops)
+            print("Got:")
+            print(format(self.src, e.opindex))
+            print()
+            print("Expected:")
+            print(format(expected_src))
             raise     # always propagate the exception in case of mismatch
         else:
             return True

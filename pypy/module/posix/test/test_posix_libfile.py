@@ -24,7 +24,7 @@ class AppTestPosix:
     def test_fdopen(self):
         path = self.path
         posix = self.posix
-        fd = posix.open(path, posix.O_RDONLY, 0777)
+        fd = posix.open(path, posix.O_RDONLY, 0o777)
         f = posix.fdopen(fd, "r")
         result = f.read()
         assert result == "this is a test"

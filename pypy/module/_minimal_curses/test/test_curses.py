@@ -1,3 +1,4 @@
+from __future__ import print_function
 from pypy import pypydir
 from rpython.tool.udir import udir
 import py
@@ -19,7 +20,7 @@ class TestCurses(object):
     def _spawn(self, *args, **kwds):
         import pexpect
         kwds.setdefault('timeout', 600)
-        print 'SPAWN:', args, kwds
+        print('SPAWN:', args, kwds)
         child = pexpect.spawn(*args, **kwds)
         child.logfile = sys.stdout
         return child

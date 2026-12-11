@@ -456,7 +456,7 @@ class W_Socket(W_Root):
         try:
             optval = space.c_int_w(w_optval)
         except OperationError as e:
-            if e.async(space):
+            if e.async_(space):
                 raise
             optval = space.bufferstr_w(w_optval)
             try:

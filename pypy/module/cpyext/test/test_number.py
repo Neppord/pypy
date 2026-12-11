@@ -18,12 +18,14 @@ from pypy.module.cpyext.object import PyObject_Size
 class TestIterator(BaseApiTest):
     def test_check(self, space):
         assert PyIndex_Check(space, space.wrap(12))
-        assert PyIndex_Check(space, space.wraplong(-12L))
+        from rpython.tool.twothree import long_type
+        assert PyIndex_Check(space, space.wraplong(long_type(-12)))
         assert not PyIndex_Check(space, space.wrap(12.1))
         assert not PyIndex_Check(space, space.wrap('12'))
 
         assert PyNumber_Check(space, space.wrap(12))
-        assert PyNumber_Check(space, space.wraplong(-12L))
+        from rpython.tool.twothree import long_type
+        assert PyNumber_Check(space, space.wraplong(long_type(-12)))
         assert PyNumber_Check(space, space.wrap(12.1))
         assert not PyNumber_Check(space, space.wrap('12'))
         assert PyNumber_Check(space, space.wrap(1 + 3j))
@@ -35,7 +37,8 @@ class TestIterator(BaseApiTest):
         assert PyLong_CheckExact(space, w_l)
 
     def test_number_int(self, space):
-        w_l = PyNumber_Int(space, space.wraplong(123L))
+        from rpython.tool.twothree import long_type
+        w_l = PyNumber_Int(space, space.wraplong(long_type(123)))
         assert PyInt_CheckExact(space, w_l)
         w_l = PyNumber_Int(space, space.wrap(2 << 65))
         assert PyLong_CheckExact(space, w_l)
@@ -45,7 +48,8 @@ class TestIterator(BaseApiTest):
         assert PyInt_CheckExact(space, w_l)
 
     def test_number_index(self, space):
-        w_l = PyNumber_Index(space, space.wraplong(123L))
+        from rpython.tool.twothree import long_type
+        w_l = PyNumber_Index(space, space.wraplong(long_type(123)))
         assert PyLong_CheckExact(space, w_l)
         with pytest.raises(OperationError):
             PyNumber_Index(space, space.wrap(42.3))

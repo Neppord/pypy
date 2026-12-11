@@ -78,7 +78,7 @@ else:
     SEM_FAILED     = config['SEM_FAILED']
     SEM_VALUE_MAX  = config['SEM_VALUE_MAX']
     if SEM_VALUE_MAX is None:      # on Hurd
-        SEM_VALUE_MAX = sys.maxint
+        SEM_VALUE_MAX = sys.maxsize
     SEM_TIMED_WAIT = config['SEM_TIMED_WAIT']
     SEM_T_SIZE = config['SEM_T_SIZE']
     if sys.platform == 'darwin':
@@ -173,7 +173,7 @@ else:
 
                 # calculate how much time is left
                 difference = ((c_tv_sec - now[0]) * 1000000 +
-                                    (c_tv_nsec / 1000 - now[1]))
+                                    (c_tv_nsec // 1000 - now[1]))
 
                 # check delay not too long -- maximum is 20 msecs
                 if delay > 20000:
@@ -183,7 +183,7 @@ else:
                 delay += 1000
 
                 # sleep
-                rffi.setintfield(tvdeadline[0], 'c_tv_sec', delay / 1000000)
+                rffi.setintfield(tvdeadline[0], 'c_tv_sec', delay // 1000000)
                 rffi.setintfield(tvdeadline[0], 'c_tv_usec', delay % 1000000)
                 if _select(0, void, void, void, tvdeadline) < 0:
                     return -1
@@ -335,7 +335,7 @@ if sys.platform == 'win32':
 
 else:
     def create_semaphore(space, name, val, max):
-        sem = sem_open(name, os.O_CREAT | os.O_EXCL, 0600, val)
+        sem = sem_open(name, os.O_CREAT | os.O_EXCL, 0o600, val)
         try:
             sem_unlink(name)
         except OSError:
@@ -363,7 +363,7 @@ else:
             rffi.setintfield(deadline[0], 'c_tv_sec', now_sec + sec)
             rffi.setintfield(deadline[0], 'c_tv_nsec', now_usec * 1000 + nsec)
             val = (rffi.getintfield(deadline[0], 'c_tv_sec') +
-                   rffi.getintfield(deadline[0], 'c_tv_nsec') / 1000000000)
+                   rffi.getintfield(deadline[0], 'c_tv_nsec') // 1000000000)
             rffi.setintfield(deadline[0], 'c_tv_sec', val)
             val = rffi.getintfield(deadline[0], 'c_tv_nsec') % 1000000000
             rffi.setintfield(deadline[0], 'c_tv_nsec', val)
@@ -573,7 +573,7 @@ W_SemLock.typedef = TypeDef(
     _get_value = interp2app(W_SemLock.get_value),
     acquire = interp2app(W_SemLock.acquire),
     release = interp2app(W_SemLock.release),
-    _rebuild = interp2app(W_SemLock.rebuild.im_func, as_classmethod=True),
+    _rebuild = interp2app(getattr(W_SemLock.rebuild, "__func__", W_SemLock.rebuild), as_classmethod=True),
     _after_fork = interp2app(W_SemLock.after_fork),
     __enter__=interp2app(W_SemLock.enter),
     __exit__=interp2app(W_SemLock.exit),

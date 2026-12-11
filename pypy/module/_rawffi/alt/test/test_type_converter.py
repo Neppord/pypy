@@ -42,18 +42,18 @@ class TestFromAppLevel(object):
 
     def test_int(self):
         self.check(app_types.sint, self.space.wrap(42), 42)
-        self.check(app_types.sint, self.space.wrap(sys.maxint+1), -sys.maxint-1)
-        self.check(app_types.sint, self.space.wrap(sys.maxint*2), -2)
+        self.check(app_types.sint, self.space.wrap(sys.maxsize+1), -sys.maxsize-1)
+        self.check(app_types.sint, self.space.wrap(sys.maxsize*2), -2)
 
     def test_unsigned(self):
         space = self.space
         self.check(app_types.uint, space.wrap(42), r_uint(42))
-        self.check(app_types.uint, space.wrap(-1), r_uint(sys.maxint*2 +1))
-        self.check(app_types.uint, space.wrap(sys.maxint*3),
-                   r_uint(sys.maxint - 2))
-        self.check(app_types.ulong, space.wrap(sys.maxint+12),
-                   r_uint(sys.maxint+12))
-        self.check(app_types.ulong, space.wrap(sys.maxint*2+3), r_uint(1))
+        self.check(app_types.uint, space.wrap(-1), r_uint(sys.maxsize*2 +1))
+        self.check(app_types.uint, space.wrap(sys.maxsize*3),
+                   r_uint(sys.maxsize - 2))
+        self.check(app_types.ulong, space.wrap(sys.maxsize+12),
+                   r_uint(sys.maxsize+12))
+        self.check(app_types.ulong, space.wrap(sys.maxsize*2+3), r_uint(1))
 
     def test_char(self):
         space = self.space
@@ -94,11 +94,11 @@ class TestFromAppLevel(object):
         # difference for passing bits around)
         space = self.space
         self.check(app_types.void_p, space.wrap(42), 42)
-        self.check(app_types.void_p, space.wrap(sys.maxint+1), -sys.maxint-1)
+        self.check(app_types.void_p, space.wrap(sys.maxsize+1), -sys.maxsize-1)
         #
         # typed pointers
         w_ptr_sint = descr_new_pointer(space, None, app_types.sint)
-        self.check(w_ptr_sint, space.wrap(sys.maxint+1), -sys.maxint-1)
+        self.check(w_ptr_sint, space.wrap(sys.maxsize+1), -sys.maxsize-1)
 
 
     def test__as_ffi_pointer_(self):
@@ -163,8 +163,8 @@ class TestToAppLevel(object):
 
     def test_int(self):
         self.check(app_types.sint, 42, self.space.wrap(42))
-        self.check(app_types.sint, -sys.maxint-1, self.space.wrap(-sys.maxint-1))
+        self.check(app_types.sint, -sys.maxsize-1, self.space.wrap(-sys.maxsize-1))
 
     def test_uint(self):
         self.check(app_types.uint, 42, self.space.wrap(42))
-        self.check(app_types.uint, r_uint(sys.maxint+1), self.space.wrap(sys.maxint+1))
+        self.check(app_types.uint, r_uint(sys.maxsize+1), self.space.wrap(sys.maxsize+1))

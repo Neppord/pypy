@@ -1529,10 +1529,10 @@ class AppTestRecompiler:
         baz1 = ffi.def_extern()(baz)
         assert baz1 is baz
         seen = []
-        baz(40L, 4L)
-        res = lib.baz(50L, 8L)
+        baz(long(40), long(4))
+        res = lib.baz(long(50), long(8))
         assert res is None
-        assert seen == [("Baz", 40L, 4L), ("Baz", 50, 8)]
+        assert seen == [("Baz", long(40), long(4)), ("Baz", 50, 8)]
         assert type(seen[0][1]) is type(seen[0][2]) is long
         assert type(seen[1][1]) is type(seen[1][2]) is int
 

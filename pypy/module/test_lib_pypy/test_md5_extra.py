@@ -118,12 +118,12 @@ class AppTestMD5Compare:
 
     def w_print_diff(self, message, d1, d2, expectedResult=None):
         """Print different outputs for same message."""
-        print("Message: '%s'" % message)
-        print("Message length: %d" % len(message))
+        print(("Message: '%s'" % message))
+        print(("Message length: %d" % len(message)))
         if expectedResult:
-            print("%-48s (expected)" % self._format(expectedResult))
-        print("%-48s (Std. lib. MD5)" % self._format_hex(d1))
-        print("%-48s (Pure Python MD5)" % self._format_hex(d2))
+            print(("%-48s (expected)" % self._format(expectedResult)))
+        print(("%-48s (Std. lib. MD5)" % self._format_hex(d1)))
+        print(("%-48s (Pure Python MD5)" % self._format_hex(d2)))
         print()
 
     def test_one(self):

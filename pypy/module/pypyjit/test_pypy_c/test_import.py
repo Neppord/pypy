@@ -40,7 +40,7 @@ class TestImport(BaseTestPyPyC):
             assert 'call' not in opname    # no call-like opcode
 
     def test_import_fast_path(self, tmpdir):
-        print tmpdir
+        print(tmpdir)
         pkg = tmpdir.join('mypkg').ensure(dir=True)
         subdir = pkg.join("sub").ensure(dir=True)
         pkg.join('__init__.py').write("")

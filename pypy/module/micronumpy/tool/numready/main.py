@@ -5,6 +5,7 @@
 This should be run under PyPy.
 """
 
+from __future__ import print_function
 import os
 import platform
 import subprocess
@@ -102,8 +103,8 @@ SPECIAL_NAMES = ["ndarray", "dtype", "generic", "flatiter", "ufunc",
 
 def main(argv):
     if 'help' in argv[1]:
-        print '\nusage: python', os.path.dirname(__file__), '<path-to-pypy> [<outfile.html>] [<path-to-cpython-with-numpy>]'
-        print '       path-to-cpython-with-numpy defaults to "/usr/bin/python"\n'
+        print('\nusage: python', os.path.dirname(__file__), '<path-to-pypy> [<outfile.html>] [<path-to-cpython-with-numpy>]')
+        print('       path-to-cpython-with-numpy defaults to "/usr/bin/python"\n')
         return 
     if len(argv) < 4:
         cpython = '/usr/bin/python'
@@ -140,4 +141,4 @@ def main(argv):
     else:
         with tempfile.NamedTemporaryFile(delete=False, suffix=".html") as f:
             f.write(html.encode("utf-8"))
-        print "Saved in: %s" % f.name
+        print("Saved in: %s" % f.name)

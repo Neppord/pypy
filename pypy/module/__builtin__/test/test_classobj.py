@@ -78,7 +78,7 @@ class AppTestOldstyle(object):
 
     def test_class_repr(self):
         d = {}
-        exec "class A: pass" in d    # to have no __module__
+        exec("class A: pass", d)    # to have no __module__
         A = d['A']
         assert repr(A).startswith("<class __builtin__.A at 0x")
         A.__name__ = 'B'
@@ -92,7 +92,7 @@ class AppTestOldstyle(object):
 
     def test_class_str(self):
         d = {}
-        exec "class A: pass" in d    # to have no __module__
+        exec("class A: pass", d)    # to have no __module__
         A = d['A']
         assert str(A) == "__builtin__.A"
         A.__name__ = 'B'
@@ -298,7 +298,7 @@ class AppTestOldstyle(object):
 
     def test_repr(self):
         d = {}
-        exec "class A: pass" in d    # to have no __module__
+        exec("class A: pass", d)    # to have no __module__
         A = d['A']
         a = A()
         assert repr(a).startswith("<__builtin__.A instance at")
@@ -323,10 +323,10 @@ class AppTestOldstyle(object):
 
     def test_str(self):
         d = {}
-        exec '''class A:
+        exec('''class A:
             def __str__(self):
                 return "foo"
-'''         in d    # to have no __module__
+''', d)    # to have no __module__
         A = d['A']
         a = A()
         assert repr(a).startswith("<__builtin__.A instance at")
@@ -510,7 +510,7 @@ class AppTestOldstyle(object):
 
         class A:
             def __cmp__(self, other):
-                return 1L
+                return long(1)
         a = A()
         assert cmp(a, b) == 1
 
@@ -804,16 +804,16 @@ class AppTestOldstyle(object):
     def test_special_method_via_getattr(self):
         class A:
             def __getattr__(self, attr):
-                print 'A getattr:', attr
+                print(('A getattr:', attr))
                 def callable(*args):
-                    print 'A called:', attr + repr(args)
+                    print(('A called:', attr + repr(args)))
                     return attr + repr(args)
                 return callable
         class B:
             def __getattr__(self, attr):
-                print 'B getattr:', attr
+                print(('B getattr:', attr))
                 def callable(*args):
-                    print 'B called:', attr, args
+                    print(('B called:', attr, args))
                     self.called = attr, args
                     if attr == '__coerce__':
                         return self, args[0]

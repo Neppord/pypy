@@ -339,7 +339,7 @@ class TestInstance(BaseTestPyPyC):
             return res
         log = self.run(main, [])
         listcomp, loop, = log.loops_by_filename(self.filepath)
-        if sys.maxint == 2**63 - 1:
+        if sys.maxsize == 2**63 - 1:
             loop.match_by_id('get', """
             p67 = getfield_gc_r(p63, descr=...) # map
             guard_value(p67, ConstPtr(ptr68), descr=...) # promote map
@@ -380,7 +380,7 @@ class TestInstance(BaseTestPyPyC):
                 a.x += 3.4 # ID: set
         log = self.run(main, [])
         listcomp, loop, = log.loops_by_filename(self.filepath)
-        if sys.maxint == 2**63 - 1:
+        if sys.maxsize == 2**63 - 1:
             loop.match_by_id('set', """
             p60 = getfield_gc_r(p56, descr=...) # map
             guard_value(p60, ConstPtr(ptr61), descr=...)

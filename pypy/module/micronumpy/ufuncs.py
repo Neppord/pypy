@@ -804,7 +804,7 @@ class W_UfuncGeneric(W_Ufunc):
         self.match_dtypes = match_dtypes
         self.nargs = nin + max(nout, 1) # ufuncs can always be called with an out=<> kwarg
         if not match_dtypes and (len(dtypes) % len(funcs) != 0 or
-                                  len(dtypes) / len(funcs) != self.nargs):
+                                  len(dtypes) // len(funcs) != self.nargs):
             raise oefmt(space.w_ValueError,
                 "generic ufunc with %d functions, %d arguments, but %d dtypes",
                 len(funcs), self.nargs, len(dtypes))
@@ -1543,8 +1543,8 @@ def frompyfunc(space, w_func, nin, nout, w_dtypes=None, signature='',
 # imports
 Py_ssize_t = lltype.Typedef(rffi.SSIZE_T, 'Py_ssize_t')
 npy_intpp = rffi.CArrayPtr(Py_ssize_t)
-LONG_SIZE = LONG_BIT / 8
-CCHARP_SIZE = _get_bitsize('P') / 8
+LONG_SIZE = LONG_BIT // 8
+CCHARP_SIZE = _get_bitsize('P') // 8
 
 class W_GenericUFuncCaller(W_Root):
     _attrs_ = ['func', 'data', 'dims', 'steps', 'dims_steps_set']

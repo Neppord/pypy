@@ -516,10 +516,10 @@ class AppTestSocket:
             swapped = func(mask)
             assert swapped & mask == mask
             raises(OverflowError, func, -1)
-            raises(OverflowError, func, -1L)
+            raises(OverflowError, func, -long(1))
             if size > 16:    # else, values too large are ignored
                 raises(OverflowError, func, 2 ** size)
-                raises(OverflowError, func, 2L ** size)
+                raises(OverflowError, func, long(2) ** size)
 
     def test_newsocket(self):
         import socket

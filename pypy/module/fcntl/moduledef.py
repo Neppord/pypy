@@ -15,7 +15,7 @@ class Module(MixedModule):
 
     def buildloaders(cls):
         from pypy.module.fcntl import interp_fcntl
-        for constant, value in interp_fcntl.constants.iteritems():
+        for constant, value in interp_fcntl.constants.items():
             value = intmask(value)
             Module.interpleveldefs[constant] = "space.wrap(%r)" % value
         super(Module, cls).buildloaders()

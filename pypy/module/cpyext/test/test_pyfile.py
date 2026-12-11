@@ -150,10 +150,10 @@ class AppTestPyFile(AppTestCpythonExtensionBase):
             assert t_py == 80
             t_c = module.get_c_tell(fid)
             assert t_c == t_py
-            print '-------- tell ',t_c
+            print(('-------- tell ', t_c))
             t_c = module.read_10(fid)
             assert t_c == t_py + 10
-            print '-------- tell ',t_c
+            print(('-------- tell ', t_c))
             t_py = fid.tell()
             assert t_c == t_py, 'after a fread, c level ftell(fp) %d but PyFile.tell() %d' % (t_c, t_py)
 

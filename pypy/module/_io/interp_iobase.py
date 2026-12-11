@@ -372,7 +372,7 @@ def descr_new_rawiobase(space, w_subtype, __args__):
     W_IOBase.__init__(instance, space)
     return instance
 
-assert W_RawIOBase.__init__.im_func is W_IOBase.__init__.im_func
+assert getattr(W_RawIOBase.__init__, "__func__", W_RawIOBase.__init__) is getattr(W_IOBase.__init__, "__func__", W_IOBase.__init__)
 
 W_RawIOBase.typedef = TypeDef(
     '_io._RawIOBase', W_IOBase.typedef,

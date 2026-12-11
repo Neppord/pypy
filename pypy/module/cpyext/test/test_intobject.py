@@ -15,7 +15,7 @@ class TestIntObject(BaseApiTest):
         assert PyInt_Check(space, space.wrap(3))
         assert PyInt_Check(space, space.w_True)
         assert not PyInt_Check(space, space.wrap((1, 2, 3)))
-        for i in [3, -5, -1, -sys.maxint, sys.maxint - 1]:
+        for i in [3, -5, -1, -sys.maxsize, sys.maxsize - 1]:
             x = PyInt_AsLong(space, space.wrap(i))
             y = PyInt_AS_LONG(space, space.wrap(i))
             assert x == i
@@ -31,17 +31,17 @@ class TestIntObject(BaseApiTest):
         with raises_w(space, TypeError):
             PyInt_AsLong(space, None)
 
-        assert PyInt_AsUnsignedLong(space, space.wrap(sys.maxint)) == sys.maxint
+        assert PyInt_AsUnsignedLong(space, space.wrap(sys.maxsize)) == sys.maxsize
         with raises_w(space, ValueError):
             PyInt_AsUnsignedLong(space, space.wrap(-5))
 
-        assert (PyInt_AsUnsignedLongMask(space, space.wrap(sys.maxint))
-                == sys.maxint)
+        assert (PyInt_AsUnsignedLongMask(space, space.wrap(sys.maxsize))
+                == sys.maxsize)
         assert (PyInt_AsUnsignedLongMask(space, space.wrap(10 ** 30))
-                == 10 ** 30 % ((sys.maxint + 1) * 2))
+                == 10 ** 30 % ((sys.maxsize + 1) * 2))
 
-        assert (PyInt_AsUnsignedLongLongMask(space, space.wrap(sys.maxint))
-                == sys.maxint)
+        assert (PyInt_AsUnsignedLongLongMask(space, space.wrap(sys.maxsize))
+                == sys.maxsize)
         assert (PyInt_AsUnsignedLongLongMask(space, space.wrap(10 ** 30))
                 == 10 ** 30 % (2 ** 64))
 

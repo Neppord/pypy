@@ -1,3 +1,4 @@
+from rpython.tool.twothree import int_types
 from pypy.interpreter.mixedmodule import MixedModule
 
 class Module(MixedModule):
@@ -16,8 +17,8 @@ class Module(MixedModule):
 
     def buildloaders(cls):
         from rpython.rlib import rmmap
-        for constant, value in rmmap.constants.iteritems():
-            if isinstance(value, (int, long)):
+        for constant, value in rmmap.constants.items():
+            if isinstance(value, int_types):
                 Module.interpleveldefs[constant] = "space.wrap(%r)" % value
         super(Module, cls).buildloaders()
     buildloaders = classmethod(buildloaders)

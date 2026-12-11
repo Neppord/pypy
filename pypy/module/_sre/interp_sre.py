@@ -116,7 +116,7 @@ class W_SRE_Pattern(W_Root):
         space = self.space
         raise oefmt(space.w_TypeError, "cannot copy this pattern object")
 
-    def make_ctx(self, w_string, pos=0, endpos=sys.maxint):
+    def make_ctx(self, w_string, pos=0, endpos=sys.maxsize):
         """Make a StrMatchContext, BufMatchContext, UnicodeAsciiMatchContext or
         a Utf8MatchContext for searching in the given w_string object."""
         space = self.space
@@ -197,17 +197,17 @@ class W_SRE_Pattern(W_Root):
             return self.space.w_None
 
     @unwrap_spec(pos=int, endpos=int)
-    def match_w(self, w_string, pos=0, endpos=sys.maxint):
+    def match_w(self, w_string, pos=0, endpos=sys.maxsize):
         ctx = self.make_ctx(w_string, pos, endpos)
         return self.getmatch(ctx, matchcontext(self.space, ctx, self.code), w_string)
 
     @unwrap_spec(pos=int, endpos=int)
-    def search_w(self, w_string, pos=0, endpos=sys.maxint):
+    def search_w(self, w_string, pos=0, endpos=sys.maxsize):
         ctx = self.make_ctx(w_string, pos, endpos)
         return self.getmatch(ctx, searchcontext(self.space, ctx, self.code), w_string)
 
     @unwrap_spec(pos=int, endpos=int)
-    def findall_w(self, w_string, pos=0, endpos=sys.maxint):
+    def findall_w(self, w_string, pos=0, endpos=sys.maxsize):
         space = self.space
         matchlist_w = []
         ctx = self.make_ctx(w_string, pos, endpos)
@@ -237,7 +237,7 @@ class W_SRE_Pattern(W_Root):
         return space.newlist(matchlist_w)
 
     @unwrap_spec(pos=int, endpos=int)
-    def finditer_w(self, w_string, pos=0, endpos=sys.maxint):
+    def finditer_w(self, w_string, pos=0, endpos=sys.maxsize):
         # this also works as the implementation of the undocumented
         # scanner() method.
         ctx = self.make_ctx(w_string, pos, endpos)
@@ -308,7 +308,7 @@ class W_SRE_Pattern(W_Root):
                 try:
                     filter_as_string = space.bytes_w(w_ptemplate)
                 except OperationError as e:
-                    if e.async(space):
+                    if e.async_(space):
                         raise
                     literal = False
                 else:

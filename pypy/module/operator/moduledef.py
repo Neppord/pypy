@@ -11,7 +11,7 @@ class Module(MixedModule):
             return lambda space : self.getdictvalue(space, alsoname)
 
         MixedModule.__init__(self, space, w_name)
-        for name, alsoname in self.mapping.iteritems():
+        for name, alsoname in self.mapping.items():
             self.loaders[name] = create_lambda(name, alsoname)
 
     appleveldefs = {}

@@ -30,10 +30,10 @@ class AppTestMagic:
         __pypy__.set_code_callback(callable)
         d = {}
         try:
-            exec """
+            exec("""
 def f():
     pass
-""" in d
+""", d)
         finally:
             __pypy__.set_code_callback(None)
         assert d['f'].__code__ in l

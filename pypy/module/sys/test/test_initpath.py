@@ -40,7 +40,7 @@ def test_pypy_init_home():
     assert p
     s = rffi.charp2str(p)
     pypy_init_free(p)
-    print s
+    print(s)
     assert os.path.exists(s)
 
 def test_compute_stdlib_path(tmpdir):

@@ -60,7 +60,7 @@ class PtrTypeExecutor(Executor):
             from pypy.module._cppyy import interp_cppyy
             return interp_cppyy.get_nullptr(space)
         shape = letter2tp(space, self.typecode)
-        return lowlevelviews.W_LowLevelView(space, shape, sys.maxint/shape.size, ipv)
+        return lowlevelviews.W_LowLevelView(space, shape, sys.maxsize/shape.size, ipv)
 
 
 class VoidExecutor(Executor):

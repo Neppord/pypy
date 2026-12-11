@@ -78,7 +78,7 @@ class AppTestObjectDtypes(BaseNumpyAppTest):
                 return 'an object'
         fiveOs = [O()] * 5
         a = np.array(fiveOs, dtype=object)
-        print np.maximum
+        print(np.maximum)
         b = np.maximum.reduce(a)
         assert b is not None
 

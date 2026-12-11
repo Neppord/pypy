@@ -40,7 +40,7 @@ class AppTestAST:
         assert isinstance(expr.op, ast.Sub)
         co = compile(mod, "<example>", "exec")
         ns = {}
-        exec co in ns
+        exec(co, ns)
         assert ns["x"] == -1
         mod = self.get_ast("4 < 5 < 6", "eval")
         assert isinstance(mod.body, ast.Compare)
@@ -130,7 +130,7 @@ class AppTestAST:
                                    lineno=0, col_offset=0))
         co = compile(mod, "<test>", "exec")
         ns = {}
-        exec co in ns
+        exec(co, ns)
         assert "y" not in ns
         assert ns["x"] == ns["lemon"] == 3
         assert ns["apple"] == 4
@@ -196,7 +196,7 @@ from __future__ import generators""")
         mod = self.get_ast("from __future__ import division\nx = 1/2")
         co = compile(mod, "<test>", "exec")
         ns = {}
-        exec co in ns
+        exec(co, ns)
         assert ns["x"] == .5
 
     def test_field_attr_writable(self):
@@ -215,7 +215,7 @@ from __future__ import generators""")
         mod2 = pickle.loads(s)
         ns = {"y" : 1}
         co2 = compile(mod2, "<example>", "exec")
-        exec co2 in ns
+        exec(co2, ns)
         assert ns["x"] == 4
 
     def test_classattrs(self):
@@ -349,7 +349,7 @@ from __future__ import generators""")
                                    None, [], lineno=4, col_offset=0)],
                 [], lineno=1, col_offset=0)
         ])
-        exec compile(body, '<string>', 'exec')
+        exec(compile(body, '<string>', 'exec'))
 
     def test_empty_set(self):
         import ast

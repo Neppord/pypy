@@ -93,9 +93,9 @@ class AppTestThreads(AppTestCpythonExtensionBase):
              '''),
             ])
         module.double_ensure(0)
-        print '0 ok'
+        print('0 ok')
         module.double_ensure(1)
-        print '1 ok'
+        print('1 ok')
 
 
     def test_thread_state_get(self):
@@ -261,7 +261,7 @@ class AppTestThreads(AppTestCpythonExtensionBase):
                  """),
                 ])
         res = module.test()
-        print "got", res
+        print(("got", res))
         assert res in (0, 1)
 
     def test_thread_interrupt(self):
@@ -290,7 +290,7 @@ class AppTestThreads(AppTestCpythonExtensionBase):
             try:
                 childstarted.append(thread.get_ident())
                 while 1:
-                    print "waiting in child"
+                    print("waiting in child")
                     time.sleep(0.1)
             except KeyError:
                 childstarted.pop()
@@ -299,7 +299,7 @@ class AppTestThreads(AppTestCpythonExtensionBase):
         cancelled_exception = False
 
         for i in range(20):
-            print i
+            print(i)
             # first wait for the child to start
             childstarted = []
             thread.start_new_thread(f, ())
@@ -338,7 +338,7 @@ class AppTestThreads(AppTestCpythonExtensionBase):
         with raises(ValueError):
             res = module.surprise(thread.get_ident(), ValueError)
             while 1:
-                print "sleeping"
+                print("sleeping")
                 time.sleep(0.1)
 
 

@@ -47,7 +47,7 @@ class AppTestTypeObject(AppTestCpythonExtensionBase):
         assert repr(module.fooType.__call__) == "<slot wrapper '__call__' of 'foo.foo' objects>"
         assert obj2(foo=1, bar=2) == dict(foo=1, bar=2)
 
-        print(obj.foo)
+        print((obj.foo))
         assert obj.foo == 42
         assert obj.int_member == obj.foo
 
@@ -148,8 +148,8 @@ class AppTestTypeObject(AppTestCpythonExtensionBase):
         module = self.import_module(name='foo')
 
         # Check that objects are printable
-        print(module.fooType.fake_classmeth)  # bound method on the class
-        print(module.fooType.__dict__['fake_classmeth']) # raw descriptor
+        print((module.fooType.fake_classmeth))  # bound method on the class
+        print((module.fooType.__dict__['fake_classmeth'])) # raw descriptor
 
         assert module.fooType.fake_classmeth() is module.fooType
 
@@ -1320,7 +1320,7 @@ class AppTestSlots(AppTestCpythonExtensionBase):
         except TypeError as e:
             import sys
             if '__pypy__' in sys.builtin_module_names:
-                print(str(e))
+                print((str(e)))
                 assert 'instance layout conflicts in multiple inheritance' in str(e)
 
             else:
@@ -1769,15 +1769,15 @@ class AppTestFlags(AppTestCpythonExtensionBase):
                 return PyLong_FromLong(0);
             '''),])
         # copied from object.h
-        Py_TPFLAGS_INT_SUBCLASS       = (1L<<23) # goes away on py3
-        Py_TPFLAGS_LONG_SUBCLASS      = (1L<<24)
-        Py_TPFLAGS_LIST_SUBCLASS      = (1L<<25)
-        Py_TPFLAGS_TUPLE_SUBCLASS     = (1L<<26)
-        Py_TPFLAGS_STRING_SUBCLASS    = (1L<<27) # rename to BYTES on py3
-        Py_TPFLAGS_UNICODE_SUBCLASS   = (1L<<28)
-        Py_TPFLAGS_DICT_SUBCLASS      = (1L<<29)
-        Py_TPFLAGS_BASE_EXC_SUBCLASS  = (1L<<30)
-        Py_TPFLAGS_TYPE_SUBCLASS      = (1L<<31)
+        Py_TPFLAGS_INT_SUBCLASS       = (long(1)<<23) # goes away on py3
+        Py_TPFLAGS_LONG_SUBCLASS      = (long(1)<<24)
+        Py_TPFLAGS_LIST_SUBCLASS      = (long(1)<<25)
+        Py_TPFLAGS_TUPLE_SUBCLASS     = (long(1)<<26)
+        Py_TPFLAGS_STRING_SUBCLASS    = (long(1)<<27) # rename to BYTES on py3
+        Py_TPFLAGS_UNICODE_SUBCLASS   = (long(1)<<28)
+        Py_TPFLAGS_DICT_SUBCLASS      = (long(1)<<29)
+        Py_TPFLAGS_BASE_EXC_SUBCLASS  = (long(1)<<30)
+        Py_TPFLAGS_TYPE_SUBCLASS      = (long(1)<<31)
         for t,f in ((long, Py_TPFLAGS_LONG_SUBCLASS),
                     (int, Py_TPFLAGS_INT_SUBCLASS),
                     (list, Py_TPFLAGS_LIST_SUBCLASS),

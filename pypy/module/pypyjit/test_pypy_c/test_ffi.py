@@ -205,7 +205,7 @@ class Test__ffi(BaseTestPyPyC):
         log = self.run(main, [])
         assert log.result == 42
         loop, = log.loops_by_filename(self.filepath)
-        if sys.maxint > 2**32:
+        if sys.maxsize > 2**32:
             extra = "i98 = int_signext(i97, 4)"
         else:
             extra = ""

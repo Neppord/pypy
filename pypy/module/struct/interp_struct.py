@@ -148,7 +148,7 @@ class W_Struct(W_Root):
         return unpack_from(space, jit.promote_string(self.format), w_buffer, offset)
 
 W_Struct.typedef = TypeDef("Struct",
-    __new__=interp2app(W_Struct.descr__new__.im_func),
+    __new__=interp2app(getattr(W_Struct.descr__new__, "__func__", W_Struct.descr__new__)),
     __init__=interp2app(W_Struct.descr__init__),
     format=interp_attrproperty("format", cls=W_Struct, wrapfn="newbytes"),
     size=interp_attrproperty("size", cls=W_Struct, wrapfn="newint"),

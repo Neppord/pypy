@@ -22,14 +22,16 @@ class _Mixin_Enum(object):
         if attrchar == 'e':     # elements
             space = self.space
             w_dct = space.newdict()
-            for enumvalue, enumerator in self.enumvalues2erators.iteritems():
+            from rpython.rlib.objectmodel import iteritems
+            for enumvalue, enumerator in iteritems(self.enumvalues2erators):
                 space.setitem(w_dct, space.newint(enumvalue),
                                      space.newtext(enumerator))
             return w_dct
         if attrchar == 'R':     # relements
             space = self.space
             w_dct = space.newdict()
-            for enumerator, enumvalue in self.enumerators2values.iteritems():
+            from rpython.rlib.objectmodel import iteritems
+            for enumerator, enumvalue in iteritems(self.enumerators2values):
                 space.setitem(w_dct, space.newtext(enumerator),
                                      space.newint(enumvalue))
             return w_dct

@@ -63,11 +63,11 @@ i2 = int_lshift(i0, i1)
             i57 = int_and(i56, i37)
             guard_false(i57, descr=...)
             i1 = call_i(_, i48, i3, descr=...)
-        """ % (-sys.maxint-1,))
+        """ % (-sys.maxsize-1,))
         assert loop.match_by_id('shift', """
             i1 = int_rshift(i2, 1)
         """)
-        if sys.maxint > 2**32:
+        if sys.maxsize > 2**32:
             args = (63, -5030930201920786804, 3)
         else:
             args = (31, -1171354717, 3)
@@ -99,11 +99,11 @@ i2 = int_lshift(i0, i1)
             i57 = int_and(i56, i37)
             guard_false(i57, descr=...)
             i1 = call_i(_, i48, i3, descr=...)
-        """ % (-sys.maxint-1,))
+        """ % (-sys.maxsize-1,))
         assert loop.match_by_id('and', """
             i1 = int_and(i2, 1)
         """)
-        if sys.maxint > 2**32:
+        if sys.maxsize > 2**32:
             args = (63, -5030930201920786804, 3)
         else:
             args = (31, -1171354717, 3)

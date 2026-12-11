@@ -68,7 +68,8 @@ class W_CTypeStructOrUnion(W_CType):
                 return space.w_None
             self.force_lazy_struct()
             result = [None] * len(self._fields_list)
-            for fname, field in self._fields_dict.iteritems():
+            from rpython.rlib.objectmodel import iteritems
+            for fname, field in iteritems(self._fields_dict):
                 i = self._fields_list.index(field)
                 result[i] = space.newtuple([space.newtext(fname),
                                             field])

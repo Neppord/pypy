@@ -86,7 +86,7 @@ class AppTestRange:
 
         a = long(10 * sys.maxint)
         assert range(a, a+2) == [a, a+1]
-        assert range(a+2, a, -1L) == [a+2, a+1]
+        assert range(a+2, a, -long(1)) == [a+2, a+1]
         assert range(a+4, a, -2) == [a+4, a+2]
         assert range(a, a*5, a) == [a, 2*a, 3*a, 4*a]
 

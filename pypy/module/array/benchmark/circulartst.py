@@ -20,4 +20,4 @@ def main():
         i += 1
     return sa
 
-print main()
+print((main()))

@@ -197,7 +197,7 @@ class W_RLock(W_Root):
                     w_name = space.getattr(w_owner, space.newtext('name'))
                     owner = space.text_w(space.repr(w_name))
                 except OperationError as e:
-                    if e.async(space):
+                    if e.async_(space):
                         raise
         return space.newtext("<%s owner=%s count=%d>" % (
             classname, owner, self.rlock_count))
@@ -299,7 +299,7 @@ class W_RLock(W_Root):
 
 W_RLock.typedef = TypeDef(
     "thread.RLock",
-    __new__ = interp2app(W_RLock.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_RLock.descr__new__, "__func__", W_RLock.descr__new__)),
     acquire = interp2app(W_RLock.acquire_w),
     release = interp2app(W_RLock.release_w),
     _is_owned = interp2app(W_RLock.is_owned_w),

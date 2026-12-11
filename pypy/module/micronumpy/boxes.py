@@ -666,7 +666,7 @@ class W_ObjectBox(W_GenericBox):
         return space.getattr(self.w_obj, w_key)
 
 W_GenericBox.typedef = TypeDef("numpy.generic",
-    __new__ = interp2app(W_GenericBox.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_GenericBox.descr__new__, "__func__", W_GenericBox.descr__new__)),
 
     __getitem__ = interp2app(W_GenericBox.descr_getitem),
     __iter__ = interp2app(W_GenericBox.descr_iter),
@@ -767,7 +767,7 @@ W_GenericBox.typedef = TypeDef("numpy.generic",
 )
 
 W_BoolBox.typedef = TypeDef("numpy.bool_", W_GenericBox.typedef,
-    __new__ = interp2app(W_BoolBox.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_BoolBox.descr__new__, "__func__", W_BoolBox.descr__new__)),
     __index__ = interp2app(W_BoolBox.descr_index),
     __reduce__ = interp2app(W_BoolBox.descr_reduce),
 )
@@ -785,62 +785,62 @@ W_UnsignedIntegerBox.typedef = TypeDef("numpy.unsignedinteger", W_IntegerBox.typ
 )
 
 W_Int8Box.typedef = TypeDef("numpy.int8", W_SignedIntegerBox.typedef,
-    __new__ = interp2app(W_Int8Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Int8Box.descr__new__, "__func__", W_Int8Box.descr__new__)),
     __index__ = interp2app(W_Int8Box.descr_index),
     __reduce__ = interp2app(W_Int8Box.descr_reduce),
 )
 
 W_UInt8Box.typedef = TypeDef("numpy.uint8", W_UnsignedIntegerBox.typedef,
-    __new__ = interp2app(W_UInt8Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_UInt8Box.descr__new__, "__func__", W_UInt8Box.descr__new__)),
     __index__ = interp2app(W_UInt8Box.descr_index),
     __reduce__ = interp2app(W_UInt8Box.descr_reduce),
 )
 
 W_Int16Box.typedef = TypeDef("numpy.int16", W_SignedIntegerBox.typedef,
-    __new__ = interp2app(W_Int16Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Int16Box.descr__new__, "__func__", W_Int16Box.descr__new__)),
     __index__ = interp2app(W_Int16Box.descr_index),
     __reduce__ = interp2app(W_Int16Box.descr_reduce),
 )
 
 W_UInt16Box.typedef = TypeDef("numpy.uint16", W_UnsignedIntegerBox.typedef,
-    __new__ = interp2app(W_UInt16Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_UInt16Box.descr__new__, "__func__", W_UInt16Box.descr__new__)),
     __index__ = interp2app(W_UInt16Box.descr_index),
     __reduce__ = interp2app(W_UInt16Box.descr_reduce),
 )
 
 W_Int32Box.typedef = TypeDef("numpy.int32", (W_SignedIntegerBox.typedef,) + MIXIN_32,
-    __new__ = interp2app(W_Int32Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Int32Box.descr__new__, "__func__", W_Int32Box.descr__new__)),
     __index__ = interp2app(W_Int32Box.descr_index),
     __reduce__ = interp2app(W_Int32Box.descr_reduce),
 )
 
 W_UInt32Box.typedef = TypeDef("numpy.uint32", W_UnsignedIntegerBox.typedef,
-    __new__ = interp2app(W_UInt32Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_UInt32Box.descr__new__, "__func__", W_UInt32Box.descr__new__)),
     __index__ = interp2app(W_UInt32Box.descr_index),
     __reduce__ = interp2app(W_UInt32Box.descr_reduce),
 )
 
 W_Int64Box.typedef = TypeDef("numpy.int64", (W_SignedIntegerBox.typedef,) + MIXIN_64,
-    __new__ = interp2app(W_Int64Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Int64Box.descr__new__, "__func__", W_Int64Box.descr__new__)),
     __index__ = interp2app(W_Int64Box.descr_index),
     __reduce__ = interp2app(W_Int64Box.descr_reduce),
 )
 
 W_UInt64Box.typedef = TypeDef("numpy.uint64", W_UnsignedIntegerBox.typedef,
-    __new__ = interp2app(W_UInt64Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_UInt64Box.descr__new__, "__func__", W_UInt64Box.descr__new__)),
     __index__ = interp2app(W_UInt64Box.descr_index),
     __reduce__ = interp2app(W_UInt64Box.descr_reduce),
 )
 
 W_LongBox.typedef = TypeDef("numpy.int%d" % LONG_BIT,
     (W_SignedIntegerBox.typedef, W_IntObject.typedef),
-    __new__ = interp2app(W_LongBox.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_LongBox.descr__new__, "__func__", W_LongBox.descr__new__)),
     __index__ = interp2app(W_LongBox.descr_index),
     __reduce__ = interp2app(W_LongBox.descr_reduce),
 )
 
 W_ULongBox.typedef = TypeDef("numpy.uint%d" % LONG_BIT, W_UnsignedIntegerBox.typedef,
-    __new__ = interp2app(W_ULongBox.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_ULongBox.descr__new__, "__func__", W_ULongBox.descr__new__)),
     __index__ = interp2app(W_ULongBox.descr_index),
     __reduce__ = interp2app(W_ULongBox.descr_reduce),
 )
@@ -852,17 +852,17 @@ W_FloatingBox.typedef = TypeDef("numpy.floating", W_InexactBox.typedef,
 )
 
 W_Float16Box.typedef = TypeDef("numpy.float16", W_FloatingBox.typedef,
-    __new__ = interp2app(W_Float16Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Float16Box.descr__new__, "__func__", W_Float16Box.descr__new__)),
     __reduce__ = interp2app(W_Float16Box.descr_reduce),
 )
 
 W_Float32Box.typedef = TypeDef("numpy.float32", W_FloatingBox.typedef,
-    __new__ = interp2app(W_Float32Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Float32Box.descr__new__, "__func__", W_Float32Box.descr__new__)),
     __reduce__ = interp2app(W_Float32Box.descr_reduce),
 )
 
 W_Float64Box.typedef = TypeDef("numpy.float64", (W_FloatingBox.typedef, W_FloatObject.typedef),
-    __new__ = interp2app(W_Float64Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Float64Box.descr__new__, "__func__", W_Float64Box.descr__new__)),
     __reduce__ = interp2app(W_Float64Box.descr_reduce),
     as_integer_ratio = interp2app(W_Float64Box.descr_as_integer_ratio),
 )
@@ -871,24 +871,24 @@ W_ComplexFloatingBox.typedef = TypeDef("numpy.complexfloating", W_InexactBox.typ
 )
 
 W_Complex64Box.typedef = TypeDef("numpy.complex64", (W_ComplexFloatingBox.typedef),
-    __new__ = interp2app(W_Complex64Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Complex64Box.descr__new__, "__func__", W_Complex64Box.descr__new__)),
     __reduce__ = interp2app(W_Complex64Box.descr_reduce),
     __complex__ = interp2app(W_GenericBox.item),
 )
 
 W_Complex128Box.typedef = TypeDef("numpy.complex128", (W_ComplexFloatingBox.typedef, W_ComplexObject.typedef),
-    __new__ = interp2app(W_Complex128Box.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_Complex128Box.descr__new__, "__func__", W_Complex128Box.descr__new__)),
     __reduce__ = interp2app(W_Complex128Box.descr_reduce),
 )
 
 if long_double_size in (8, 12, 16):
     W_FloatLongBox.typedef = TypeDef("numpy.float%d" % (long_double_size * 8), (W_FloatingBox.typedef),
-        __new__ = interp2app(W_FloatLongBox.descr__new__.im_func),
+        __new__ = interp2app(getattr(W_FloatLongBox.descr__new__, "__func__", W_FloatLongBox.descr__new__)),
         __reduce__ = interp2app(W_FloatLongBox.descr_reduce),
     )
 
     W_ComplexLongBox.typedef = TypeDef("numpy.complex%d" % (long_double_size * 16), (W_ComplexFloatingBox.typedef, W_ComplexObject.typedef),
-        __new__ = interp2app(W_ComplexLongBox.descr__new__.im_func),
+        __new__ = interp2app(getattr(W_ComplexLongBox.descr__new__, "__func__", W_ComplexLongBox.descr__new__)),
         __reduce__ = interp2app(W_ComplexLongBox.descr_reduce),
         __complex__ = interp2app(W_GenericBox.item),
     )
@@ -897,7 +897,7 @@ W_FlexibleBox.typedef = TypeDef("numpy.flexible", W_GenericBox.typedef,
 )
 
 W_VoidBox.typedef = TypeDef("numpy.void", W_FlexibleBox.typedef,
-    __new__ = interp2app(W_VoidBox.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_VoidBox.descr__new__, "__func__", W_VoidBox.descr__new__)),
     __getitem__ = interp2app(W_VoidBox.descr_getitem),
     __setitem__ = interp2app(W_VoidBox.descr_setitem),
     __iter__ = interp2app(W_VoidBox.descr_iter),
@@ -907,16 +907,16 @@ W_CharacterBox.typedef = TypeDef("numpy.character", W_FlexibleBox.typedef,
 )
 
 W_StringBox.typedef = TypeDef("numpy.string_", (W_CharacterBox.typedef, W_BytesObject.typedef),
-    __new__ = interp2app(W_StringBox.descr__new__string_box.im_func),
+    __new__ = interp2app(getattr(W_StringBox.descr__new__string_box, "__func__", W_StringBox.descr__new__string_box)),
     __len__ = interp2app(W_StringBox.descr_len),
 )
 
 W_UnicodeBox.typedef = TypeDef("numpy.unicode_", (W_CharacterBox.typedef, W_UnicodeObject.typedef),
-    __new__ = interp2app(W_UnicodeBox.descr__new__unicode_box.im_func),
+    __new__ = interp2app(getattr(W_UnicodeBox.descr__new__unicode_box, "__func__", W_UnicodeBox.descr__new__unicode_box)),
     __len__ = interp2app(W_UnicodeBox.descr_len),
 )
 
 W_ObjectBox.typedef = TypeDef("numpy.object_", W_ObjectBox.typedef,
-    __new__ = interp2app(W_ObjectBox.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_ObjectBox.descr__new__, "__func__", W_ObjectBox.descr__new__)),
     __getattr__ = interp2app(W_ObjectBox.descr__getattr__),
 )

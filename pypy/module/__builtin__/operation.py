@@ -9,7 +9,7 @@ from pypy.interpreter.error import OperationError, oefmt
 from pypy.interpreter.gateway import unwrap_spec, WrappedDefault
 from rpython.rlib.rfloat import isfinite, round_double, round_away
 from rpython.rlib import rfloat, rutf8
-import __builtin__
+from rpython.tool.twothree import builtins
 
 def abs(space, w_val):
     "abs(number) -> number\n\nReturn the absolute value of the argument."
@@ -17,11 +17,10 @@ def abs(space, w_val):
 
 def chr(space, w_ascii):
     "Return a string of one character with the given ascii code."
-    try:
-        char = __builtin__.chr(space.int_w(w_ascii))
-    except ValueError:  # chr(out-of-range)
+    val = space.int_w(w_ascii)
+    if val < 0 or val > 255:
         raise oefmt(space.w_ValueError, "character code not in range(256)")
-    return space.newtext(char)
+    return space.newtext(builtins.chr(val))
 
 @unwrap_spec(code=int)
 def unichr(space, code):

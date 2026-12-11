@@ -25,7 +25,7 @@ class TestCProfile(BaseTestPyPyC):
             ]
         for method in ['append', 'pop']:
             loop, = log.loops_by_id(method)
-            print loop.ops_by_id(method)
+            print(loop.ops_by_id(method))
             # on 32-bit, there is f1=call(read_timestamp); ...;
             # f2=call(read_timestamp); f3=call(llong_sub,f1,f2)
             # but all calls can be special-cased by the backend if
@@ -33,7 +33,7 @@ class TestCProfile(BaseTestPyPyC):
             # read_timestamp.
             r = re.compile(r" call_\w[(]ConstClass[(](.+?)[)]")
             calls = r.findall(repr(loop.ops_by_id(method)))
-            if sys.maxint == 2147483647:
+            if sys.maxsize == 2147483647:
                 assert len(calls) == 6
             else:
                 assert len(calls) == 2

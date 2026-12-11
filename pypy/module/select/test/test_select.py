@@ -289,7 +289,7 @@ class AppTestSelectWithPipes(_AppTestSelect):
             t = thread.start_new_thread(pollster.poll, ())
             try:
                 time.sleep(0.3)
-                for i in range(5): print '',  # to release GIL untranslated
+                for i in range(5): sys.stdout.write('')  # to release GIL untranslated
                 # trigger ufds array reallocation
                 for fd in rfds:
                     pollster.unregister(fd)
@@ -300,7 +300,7 @@ class AppTestSelectWithPipes(_AppTestSelect):
                 # and make the call to poll() from the thread return
                 os.write(w, b'spam')
                 time.sleep(0.3)
-                for i in range(5): print '',  # to release GIL untranslated
+                for i in range(5): sys.stdout.write('')  # to release GIL untranslated
         finally:
             os.close(r)
             os.close(w)
@@ -346,7 +346,7 @@ class AppTestSelectWithSockets(_AppTestSelect):
         self.sock = _socket.socket()
         try_ports = [1023] + list(range(20000, 30000, 437))
         for port in try_ports:
-            print('binding to port %d:' % (port,))
+            print(('binding to port %d:' % (port,)))
             self.sockaddress = ('127.0.0.1', port)
             try:
                 self.sock.bind(self.sockaddress)

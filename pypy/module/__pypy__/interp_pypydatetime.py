@@ -11,7 +11,7 @@ def create_class(name):
 
     W_Class.typedef = TypeDef(name,
         __new__ = interp2app(func_with_new_name(
-                                    W_Class.descr_new__.im_func,
+                                    getattr(W_Class.descr_new__, "__func__", W_Class.descr_new__),
                                     '%s_new' % (name,))),
         )
     W_Class.typedef.acceptable_as_base_class = True

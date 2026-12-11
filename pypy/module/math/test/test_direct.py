@@ -22,7 +22,8 @@ def do_test(fn, fnname, args, expected):
         if not get_tester(expected)(got):
             raise AssertionError("%r: got %s" % (repr, got))
 
-def make_test_case((fnname, args, expected), dict):
+def make_test_case(case, dict):
+    fnname, args, expected = case
     #
     def test_func(self):
         try:

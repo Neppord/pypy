@@ -1,4 +1,5 @@
-import cffi, thread, time, sys
+import cffi, time, sys
+from rpython.tool.twothree import thread
 
 
 ffi = cffi.FFI()
@@ -54,4 +55,5 @@ while len(done) < 2:
 
 for err in done:
     if err is not None:
-        raise err[0], err[1], err[2]
+        from rpython.tool.twothree import reraise
+        reraise(err[0], err[1], err[2])

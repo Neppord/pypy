@@ -51,7 +51,7 @@ class W_Writer(W_Root):
                     space.float_w(w_field)    # is it an int/long/float?
                     quoted = False
                 except OperationError as e:
-                    if e.async(space):
+                    if e.async_(space):
                         raise
                     quoted = True
             elif dialect.quoting == QUOTE_ALL:

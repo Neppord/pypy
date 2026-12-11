@@ -872,7 +872,7 @@ def _make_missing_wrapper(name):
         def call(self, space, w_self, __args__):
             msg = "cpyext: missing slot wrapper %s" %(
                     name)
-            print msg
+            print(msg)
             raise NotImplementedError("Slot wrapper " + name)
     missing_wrapper.__name__ = name
     globals()[name] = missing_wrapper
@@ -1226,4 +1226,4 @@ slotdefs_for_wrappers = unrolling_iterable(
      for x in slotdefs])
 
 if __name__ == "__main__":
-    print slotdefs_str
+    print(slotdefs_str)

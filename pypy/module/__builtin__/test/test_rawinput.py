@@ -14,14 +14,14 @@ class AppTestRawInput():
                 try:
                     sys.stdin = StringIO.StringIO(inputtext)
                     out = sys.stdout = StringIO.StringIO()
-                    print "abc",    # softspace = 1
+                    exec('print "abc",')    # softspace = 1
                     out.write('/')
                     if prompt is Ellipsis:
                         got = inputfn()
                     else:
                         got = inputfn(prompt)
                     out.write('/')
-                    print "ghi"
+                    print("ghi")
                 finally:
                     sys.stdin, sys.stdout = save
                 assert out.getvalue() == expected
@@ -42,7 +42,7 @@ class AppTestRawInput():
         sys.stdin = fin
         sys.stdout = fout
 
-        print "test",
+        exec('print "test",')
         raw_input("test")
 
         sys.stdin = sys_stdin_orig
@@ -66,9 +66,9 @@ class AppTestRawInput():
         sys.stdin = fin
         sys.stdout = fout
 
-        print "test",
+        exec('print "test",')
         raw_input("test")
-        print "test",
+        exec('print "test",')
 
         sys.stdin = sys_stdin_orig
         sys.stdout = sys_stdout_orig

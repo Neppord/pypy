@@ -337,9 +337,9 @@ class AppTestMinMax:
         raises(TypeError, min, 1, 2, key=lambda x: x, bar=2)
         assert type(min(1, 1.0)) is int
         assert type(min(1.0, 1)) is float
-        assert type(min(1, 1.0, 1L)) is int
-        assert type(min(1.0, 1L, 1)) is float
-        assert type(min(1L, 1, 1.0)) is long
+        assert type(min(1, 1.0, long(1))) is int
+        assert type(min(1.0, long(1), 1)) is float
+        assert type(min(long(1), 1, 1.0)) is long
 
     def test_max(self):
         assert max(1, 2) == 2
@@ -349,9 +349,9 @@ class AppTestMinMax:
         raises(TypeError, max, 1, 2, key=lambda x: x, bar=2)
         assert type(max(1, 1.0)) is int
         assert type(max(1.0, 1)) is float
-        assert type(max(1, 1.0, 1L)) is int
-        assert type(max(1.0, 1L, 1)) is float
-        assert type(max(1L, 1, 1.0)) is long
+        assert type(max(1, 1.0, long(1))) is int
+        assert type(max(1.0, long(1), 1)) is float
+        assert type(max(long(1), 1, 1.0)) is long
 
     def test_max_list_and_key(self):
         assert max(["100", "50", "30", "-200"], key=int) == "100"
@@ -365,7 +365,7 @@ except ImportError:
 else:
     @given(lst=strategies.lists(strategies.integers()))
     def test_map_hypothesis(space, lst):
-        print lst
+        print(lst)
         w_lst = space.appexec([space.wrap(lst[:])], """(lst):
             def change(n):
                 if n & 3 == 1:

@@ -8,6 +8,7 @@ from pypy.interpreter.typedef import (TypeDef, GetSetProperty,
 from rpython.annotator.model import SomeChar
 from rpython.rlib import jit
 from rpython.rlib.objectmodel import (
+    iteritems,
         specialize, we_are_translated, enforceargs, dict_to_switch)
 from rpython.rlib.rarithmetic import r_longlong, r_ulonglong, ovfcheck
 from pypy.module.micronumpy import types, boxes, support, constants as NPY
@@ -1431,9 +1432,9 @@ class DtypeCache(object):
             'Floating': boxes.W_FloatingBox
         }
         w_typeinfo = space.newdict()
-        for k, v in typeinfo_partial.iteritems():
+        for k, v in iteritems(typeinfo_partial):
             space.setitem(w_typeinfo, space.newtext(k), space.gettypefor(v))
-        for k, dtype in typeinfo_full.iteritems():
+        for k, dtype in iteritems(typeinfo_full):
             itembits = dtype.elsize * 8
             if k in ('INTP', 'UINTP'):
                 char = getattr(NPY, k + 'LTR')

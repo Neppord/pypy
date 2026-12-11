@@ -1,6 +1,7 @@
 """ This is a set of tools for standalone compiling of numpy expressions.
 It should not be imported by the module itself
 """
+from __future__ import print_function
 import re
 import py
 from pypy.interpreter import special
@@ -617,13 +618,13 @@ class Operator(Node):
             w_res = w_lhs.descr_getitem(interp.space, w_rhs)
             if isinstance(w_rhs, IntObject):
                 if isinstance(w_res, boxes.W_Float64Box):
-                    print "access", w_lhs, "[", w_rhs.intval, "] => ", float(w_res.value)
+                    print("access", w_lhs, "[", w_rhs.intval, "] => ", float(w_res.value))
                 if isinstance(w_res, boxes.W_Float32Box):
-                    print "access", w_lhs, "[", w_rhs.intval, "] => ", float(w_res.value)
+                    print("access", w_lhs, "[", w_rhs.intval, "] => ", float(w_res.value))
                 if isinstance(w_res, boxes.W_Int64Box):
-                    print "access", w_lhs, "[", w_rhs.intval, "] => ", int(w_res.value)
+                    print("access", w_lhs, "[", w_rhs.intval, "] => ", int(w_res.value))
                 if isinstance(w_res, boxes.W_Int32Box):
-                    print "access", w_lhs, "[", w_rhs.intval, "] => ", int(w_res.value)
+                    print("access", w_lhs, "[", w_rhs.intval, "] => ", int(w_res.value))
         else:
             raise NotImplementedError
         if (not isinstance(w_res, W_NDimArray) and

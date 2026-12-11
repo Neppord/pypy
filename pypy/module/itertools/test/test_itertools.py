@@ -561,7 +561,7 @@ class AppTestItertools(object):
         objects = [NeverEqual(), NeverEqual(), NeverEqual()]
         it = itertools.groupby(objects)
         for x in objects:
-            print "Trying", x
+            print(("Trying", x))
             k, g = it.next()
             assert k is x
             assert g.next() is x

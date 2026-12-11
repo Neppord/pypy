@@ -314,7 +314,7 @@ class AppTestObject(AppTestCpythonExtensionBase):
         assert module.typecheck(1, int)
         assert module.typecheck('foo', str)
         assert module.typecheck('foo', object)
-        assert module.typecheck(1L, long)
+        assert module.typecheck(long(1), long)
         assert module.typecheck(True, bool)
         assert module.typecheck(1.2, float)
         assert module.typecheck(int, type)

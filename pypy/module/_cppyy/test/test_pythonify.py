@@ -36,7 +36,7 @@ class AppTestPYTHONIFY:
         res = example01_class.staticAddOneToInt(1)
         assert res == 2
 
-        res = example01_class.staticAddOneToInt(1L)
+        res = example01_class.staticAddOneToInt(long(1))
         assert res == 2
         res = example01_class.staticAddOneToInt(1, 2)
         assert res == 4
@@ -108,7 +108,7 @@ class AppTestPYTHONIFY:
         res = instance.addToStringValue("-12")   # TODO: this leaks
         assert res == "30"
 
-        res = instance.staticAddOneToInt(1L)
+        res = instance.staticAddOneToInt(long(1))
         assert res == 2
 
         instance.__destruct__()

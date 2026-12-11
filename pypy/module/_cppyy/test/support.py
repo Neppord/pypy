@@ -17,7 +17,7 @@ def setup_make(targetname):
 if sys.hexversion >= 0x3000000:
     maxvalue = sys.maxsize
 else:
-    maxvalue = sys.maxint
+    maxvalue = sys.maxsize
 
 IS_WINDOWS = 0
 if 'win32' in sys.platform:

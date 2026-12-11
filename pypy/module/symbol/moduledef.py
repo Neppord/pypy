@@ -16,7 +16,7 @@ class Module(MixedModule):
 
 def _init_symbols():
     sym_name = {}
-    for name, val in pygram.python_grammar.symbol_ids.iteritems():
+    for name, val in pygram.python_grammar.symbol_ids.items():
         Module.interpleveldefs[name] = 'space.wrap(%d)' % val
         sym_name[val] = name
     Module.interpleveldefs['sym_name'] = 'space.wrap(%r)' % (sym_name,)

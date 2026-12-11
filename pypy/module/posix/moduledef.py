@@ -2,7 +2,7 @@ from pypy.interpreter.mixedmodule import MixedModule
 from rpython.rlib import rposix
 
 import os
-exec 'import %s as posix' % os.name
+exec('import %s as posix' % os.name)
 
 class Module(MixedModule):
     """This module provides access to operating system functionality that is

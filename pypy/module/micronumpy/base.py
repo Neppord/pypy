@@ -1,6 +1,7 @@
 from pypy.interpreter.baseobjspace import W_Root
 from pypy.interpreter.error import oefmt
 from rpython.tool.pairtype import extendabletype
+from rpython.tool.twothree import with_metaclass
 from rpython.rlib.rarithmetic import ovfcheck
 from pypy.module.micronumpy import support
 from pypy.module.micronumpy import constants as NPY
@@ -28,8 +29,7 @@ class W_NumpyObject(W_Root):
         return 0
 
 
-class W_NDimArray(W_NumpyObject):
-    __metaclass__ = extendabletype
+class W_NDimArray(with_metaclass(extendabletype, W_NumpyObject)):
 
     def __init__(self, implementation):
         from pypy.module.micronumpy.concrete import BaseConcreteArray

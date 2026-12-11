@@ -197,7 +197,7 @@ class W_Epoll(W_Root):
                     raise exception_from_saved_errno(space, space.w_IOError)
 
                 elist_w = [None] * nfds
-                for i in xrange(nfds):
+                for i in range(nfds):
                     elist_w[i] = space.newtuple2(
 
                         space.newint(intmask(fids[i])), space.newint(events[i])
@@ -206,8 +206,8 @@ class W_Epoll(W_Root):
 
 
 W_Epoll.typedef = TypeDef("select.epoll",
-    __new__ = interp2app(W_Epoll.descr__new__.im_func),
-    fromfd = interp2app(W_Epoll.descr_fromfd.im_func, as_classmethod=True),
+    __new__ = interp2app(getattr(W_Epoll.descr__new__, "__func__", W_Epoll.descr__new__)),
+    fromfd = interp2app(getattr(W_Epoll.descr_fromfd, "__func__", W_Epoll.descr_fromfd), as_classmethod=True),
 
     closed = GetSetProperty(W_Epoll.descr_get_closed),
     fileno = interp2app(W_Epoll.descr_fileno),

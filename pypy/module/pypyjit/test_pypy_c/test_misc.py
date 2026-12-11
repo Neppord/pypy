@@ -60,7 +60,7 @@ class TestMisc(BaseTestPyPyC):
         """)
         #
         log = self.run(fact, [25], threshold=20)
-        assert log.result == 15511210043330985984000000L
+        assert log.result == 15511210043330985984000000
         loop, = log.loops_by_filename(self.filepath)
         assert loop.match("""
             i7 = int_gt(i4, 1)
@@ -336,7 +336,7 @@ class TestMisc(BaseTestPyPyC):
                     return -1
                 return a-b
             #
-            total = sys.maxint - 2147483647
+            total = sys.maxsize - 2147483647
             for i in range(100000):
                 total += f(i, 5)
             #
@@ -397,8 +397,8 @@ class TestMisc(BaseTestPyPyC):
     def test_long_comparison(self):
         def main(n):
             while n:
-                x = 12345L
-                x > 123L  # ID: long_op
+                x = long(12345)
+                x > long(123)  # ID: long_op
                 n -= 1
 
         log = self.run(main, [300])

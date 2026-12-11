@@ -16,7 +16,7 @@ class TestTranslation(test_standalone.StandaloneTests):
             u = c_codecs.decode(c, string)
             lgt = rutf8.codepoints_in_utf8(u)
             r = c_codecs.encode(c, u, lgt)
-            print r
+            print(r)
             return 0
         #
         t, cbuilder = self.compile(entry_point)

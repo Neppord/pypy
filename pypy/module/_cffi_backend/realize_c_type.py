@@ -166,13 +166,13 @@ def realize_global_int(ffi, g, gindex):
     neg = rffi.cast(lltype.Signed, neg)
 
     if neg == 0:     # positive
-        if value <= rffi.cast(rffi.ULONGLONG, sys.maxint):
+        if value <= rffi.cast(rffi.ULONGLONG, sys.maxsize):
             return ffi.space.newint(intmask(value))
         else:
             return ffi.space.newint(value)
     elif neg == 1:   # negative
         value = rffi.cast(rffi.LONGLONG, value)
-        if value >= -sys.maxint-1:
+        if value >= -sys.maxsize-1:
             return ffi.space.newint(intmask(value))
         else:
             return ffi.space.newint(value)

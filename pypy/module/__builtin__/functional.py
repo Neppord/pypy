@@ -471,7 +471,7 @@ def _make_enumerate(space, w_iter_or_list, w_index):
     return W_Enumerate(w_iter_or_list, index, w_index)
 
 W_Enumerate.typedef = TypeDef("enumerate",
-    __new__=interp2app(W_Enumerate.descr___new__.im_func),
+    __new__=interp2app(getattr(W_Enumerate.descr___new__, "__func__", W_Enumerate.descr___new__)),
     __iter__=interp2app(W_Enumerate.descr___iter__),
     next=interp2app(W_Enumerate.descr_next),
     __reduce__=interp2app(W_Enumerate.descr___reduce__),
@@ -637,12 +637,12 @@ class W_XRange(W_Root):
         step = self.step
         last = self.start + (self.len - 1) * step
         if step > 0:
-            return sys.maxint if last > sys.maxint - step else last + step
-        minint = -sys.maxint - 1
+            return sys.maxsize if last > sys.maxsize - step else last + step
+        minint = -sys.maxsize - 1
         return minint if last < minint - step else last + step
 
 W_XRange.typedef = TypeDef("xrange",
-    __new__          = interp2app(W_XRange.descr_new.im_func),
+    __new__          = interp2app(getattr(W_XRange.descr_new, "__func__", W_XRange.descr_new)),
     __repr__         = interp2app(W_XRange.descr_repr),
     __getitem__      = interp2app(W_XRange.descr_getitem),
     __iter__         = interp2app(W_XRange.descr_iter),

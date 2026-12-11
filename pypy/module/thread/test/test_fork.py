@@ -15,7 +15,7 @@ class AppTestFork(GenericTestThread):
             skip("Not reliable before translation")
 
         def busy_thread():
-            print 'sleep'
+            print('sleep')
             while run:
                 time.sleep(0)
             done.append(None)
@@ -24,7 +24,7 @@ class AppTestFork(GenericTestThread):
             run = True
             done = []
             try:
-                print 'sleep'
+                print('sleep')
                 thread.start_new(busy_thread, ())
 
                 pid = os.fork()
@@ -50,7 +50,7 @@ class AppTestFork(GenericTestThread):
         for i in range(10):
             # pre-allocate some locks
             thread.start_new_thread(lambda: None, ())
-            print 'sleep'
+            print('sleep')
 
             pid = os.fork()
             if pid == 0:
@@ -71,7 +71,7 @@ class AppTestFork(GenericTestThread):
         def threadfunction():
             pid = os.fork()
             if pid == 0:
-                print 'in child'
+                print('in child')
                 # signal() only works from the 'main' thread
                 signal.signal(signal.SIGUSR1, signal.SIG_IGN)
                 os._exit(42)

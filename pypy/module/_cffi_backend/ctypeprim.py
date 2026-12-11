@@ -321,7 +321,7 @@ class W_CTypePrimitiveUnsigned(W_CTypePrimitive):
         if self.value_fits_long:
             self.vrangemax = self._compute_vrange_max()
         else:
-            self.vrangemax = r_uint(sys.maxint)
+            self.vrangemax = r_uint(sys.maxsize)
 
     def _compute_vrange_max(self):
         sh = self.size * 8

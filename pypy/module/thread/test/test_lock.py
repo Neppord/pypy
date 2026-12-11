@@ -102,7 +102,7 @@ class AppTestLock(GenericTestThread):
                 lock1.acquire()
                 lock2.release()
         lock2.acquire()
-        print "STARTING"
+        print("STARTING")
         start = time.time()
         thread.start_new_thread(fn, ())
         for i in range(COUNT):

@@ -16,16 +16,16 @@ def test_astcompiler():
 
 def test_pyparser():
     from pypy.interpreter.pyparser import parser
-    assert not pypypolicy.look_inside_function(parser.Grammar.__init__.im_func)
+    assert not pypypolicy.look_inside_function(getattr(parser.Grammar.__init__, "__func__", parser.Grammar.__init__))
 
 def test_property():
     from pypy.module.__builtin__.descriptor import W_Property
-    assert pypypolicy.look_inside_function(W_Property.get.im_func)
+    assert pypypolicy.look_inside_function(getattr(W_Property.get, "__func__", W_Property.get))
 
 def test_thread_local():
     from pypy.module.thread.os_local import Local
     from pypy.module.thread.os_thread import get_ident
-    assert pypypolicy.look_inside_function(Local.getdict.im_func)
+    assert pypypolicy.look_inside_function(getattr(Local.getdict, "__func__", Local.getdict))
     assert pypypolicy.look_inside_function(get_ident)
 
 def test_time():
@@ -34,11 +34,11 @@ def test_time():
 
 def test_io():
     from pypy.module._io.interp_bytesio import W_BytesIO
-    assert pypypolicy.look_inside_function(W_BytesIO.seek_w.im_func)
+    assert pypypolicy.look_inside_function(getattr(W_BytesIO.seek_w, "__func__", W_BytesIO.seek_w))
 
 def test_thread():
     from pypy.module.thread.os_lock import Lock
-    assert pypypolicy.look_inside_function(Lock.descr_lock_acquire.im_func)
+    assert pypypolicy.look_inside_function(getattr(Lock.descr_lock_acquire, "__func__", Lock.descr_lock_acquire))
 
 def test_select():
     from pypy.module.select.interp_select import poll

@@ -129,6 +129,6 @@ print f()
         f = open('failures/%d' % fcnt, "w")
         f.write(rapport)
         f.close()
-        print rapport
+        print(rapport)
         
 

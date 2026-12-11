@@ -113,7 +113,7 @@ class ArrayIter(object):
 
         ndim = len(shape)
         factors = [0] * ndim
-        for i in xrange(ndim):
+        for i in range(ndim):
             if i == 0:
                 factors[ndim-1] = 1
             else:
@@ -139,7 +139,7 @@ class ArrayIter(object):
         else:
             assert state.iterator is self
             indices = state._indices
-            for i in xrange(self.ndim_m1, -1, -1):
+            for i in range(self.ndim_m1, -1, -1):
                 indices[i] = 0
         offset = self.array.start
         if not mutate:
@@ -164,7 +164,7 @@ class ArrayIter(object):
             jit.promote(stride)
             offset += stride
         else:
-            for i in xrange(self.ndim_m1, -1, -1):
+            for i in range(self.ndim_m1, -1, -1):
                 idx = indices[i]
                 if idx < self.shape_m1[i]:
                     indices[i] = idx + 1
@@ -187,7 +187,7 @@ class ArrayIter(object):
             offset += index * self.strides[0]
         else:
             current = index
-            for i in xrange(len(self.shape_m1)):
+            for i in range(len(self.shape_m1)):
                 offset += (current / self.factors[i]) * self.strides[i]
                 current %= self.factors[i]
         return IterState(self, index, None, offset)
@@ -200,7 +200,7 @@ class ArrayIter(object):
         if not (self.contiguous or self.ndim_m1 == 0):
             return indices
         current = state.index
-        for i in xrange(len(self.shape_m1)):
+        for i in range(len(self.shape_m1)):
             if self.factors[i] != 0:
                 indices[i] = current / self.factors[i]
                 current %= self.factors[i]

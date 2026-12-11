@@ -173,7 +173,7 @@ class W_ArrayBase(W_Root):
         else:
             delta_memory_pressure = 0
         if size > 0:
-            if size > self.allocated or size < self.allocated / 2:
+            if size > self.allocated or size < self.allocated // 2:
                 if overallocate:
                     if size < 9:
                         some = 3
@@ -1131,7 +1131,7 @@ def make_array(mytype):
 
         def descr_reverse(self, space):
             b = self.get_buffer()
-            for i in range(self.len / 2):
+            for i in range(self.len // 2):
                 b[i], b[self.len - i - 1] = b[self.len - i - 1], b[i]
             keepalive_until_here(self)
 

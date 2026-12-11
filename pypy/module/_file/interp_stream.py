@@ -106,30 +106,30 @@ class W_Stream(W_AbstractStream):
     # this exists for historical reasons, and kept around in case we want
     # to re-expose the raw stream interface to app-level.
 
-for name, argtypes in streamio.STREAM_METHODS.iteritems():
+for name, argtypes in streamio.STREAM_METHODS.items():
     numargs = len(argtypes)
     argtypes = [typ if typ is not str else 'bytes' for typ in argtypes]
     args = ", ".join(["v%s" % i for i in range(numargs)])
-    exec py.code.Source("""
+    exec(py.code.Source("""
     def %(name)s(self, space, %(args)s):
         acquired = self.try_acquire_lock()
         try:
             try:
                 result = self.stream.%(name)s(%(args)s)
-            except streamio.StreamError, e:
+            except streamio.StreamError as e:
                 raise OperationError(space.w_ValueError,
                                      space.newtext(e.message))
-            except OSError, e:
+            except OSError as e:
                 raise wrap_oserror_as_ioerror(space, e)
         finally:
             if acquired:
                 self.release_lock()
         return space.wrap(result)
     %(name)s.unwrap_spec = [W_Stream, ObjSpace] + argtypes
-    """ % locals()).compile() in globals()
+    """ % locals()).compile(), globals())
 
 W_Stream.typedef = TypeDef("Stream",
     lock   = interp2app(W_Stream.lock),
     unlock = interp2app(W_Stream.unlock),
     **dict([(name, interp2app(globals()[name]))
-                for name, _ in streamio.STREAM_METHODS.iteritems()]))
+                for name, _ in streamio.STREAM_METHODS.items()]))

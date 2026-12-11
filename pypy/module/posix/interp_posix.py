@@ -34,7 +34,7 @@ c_uid_t = 'c_uid_t'
 c_gid_t = 'c_uid_t'
 
 def wrap_uid(space, uid):
-    if uid <= r_uint(sys.maxint):
+    if uid <= r_uint(sys.maxsize):
         return space.newint(intmask(uid))
     else:
         return space.newint(uid)     # an unsigned number
@@ -69,7 +69,7 @@ def dispatch_filename_2(func):
     return dispatch
 
 @unwrap_spec(flag=c_int, mode=c_int)
-def open(space, w_fname, flag, mode=0777):
+def open(space, w_fname, flag, mode=0o777):
     """Open a file (for low level IO).
 Return a file descriptor (a small integer)."""
     from rpython.rlib import rposix
@@ -445,7 +445,7 @@ def chdir(space, w_path):
         raise wrap_oserror2(space, e, w_path)
 
 @unwrap_spec(mode=c_int)
-def mkdir(space, w_path, mode=0777):
+def mkdir(space, w_path, mode=0o777):
     """Create a directory."""
     try:
         dispatch_filename(rposix.mkdir)(space, w_path, mode)
@@ -569,7 +569,7 @@ entries '.' and '..' even if they are present in the directory."""
                                               "decode", w_fs_encoding)
                 except OperationError as e:
                     # fall back to the original byte string
-                    if e.async(space):
+                    if e.async_(space):
                         raise
                     w_res = w_bytes
                 result_w[i] = w_res
@@ -617,7 +617,7 @@ def rename(space, w_old, w_new):
         raise wrap_oserror(space, e)
 
 @unwrap_spec(mode=c_int)
-def mkfifo(space, w_filename, mode=0666):
+def mkfifo(space, w_filename, mode=0o666):
     """Create a FIFO (a POSIX named pipe)."""
     try:
         dispatch_filename(rposix.mkfifo)(space, w_filename, mode)
@@ -625,7 +625,7 @@ def mkfifo(space, w_filename, mode=0666):
         raise wrap_oserror2(space, e, w_filename)
 
 @unwrap_spec(mode=c_int, device=c_int)
-def mknod(space, w_filename, mode=0600, device=0):
+def mknod(space, w_filename, mode=0o600, device=0):
     """Create a filesystem node (file, device special file or named pipe)
 named filename. mode specifies both the permissions to use and the
 type of node to be created, being combined (bitwise OR) with one of

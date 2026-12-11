@@ -376,7 +376,7 @@ class DecodeBuffer(object):
         # Universal newline search. Find any of \r, \r\n, \n
         # The decoder ensures that \r\n are not split in two pieces
         if limit < 0:
-            limit = sys.maxint
+            limit = sys.maxsize
         scanned = 0
         while scanned < limit:
             if self.exhausted():
@@ -401,7 +401,7 @@ class DecodeBuffer(object):
 
     def find_crlf(self, limit):
         if limit < 0:
-            limit = sys.maxint
+            limit = sys.maxsize
         scanned = 0
         while scanned < limit:
             if self.exhausted():
@@ -443,7 +443,7 @@ class DecodeBuffer(object):
                 return False
 
         if limit < 0:
-            limit = sys.maxint
+            limit = sys.maxsize
         # XXX it might be better to search for the marker quickly, then compute
         # the new upos afterwards.
         scanned = 0

@@ -123,6 +123,6 @@ class AppTestThread(AppTestCpythonExtensionBase):
                 result.append(True)
         thread.start_new_thread(in_thread, ())
         while not result:
-            print "."
+            print(".")
             time.sleep(.5)
         assert result == [True]

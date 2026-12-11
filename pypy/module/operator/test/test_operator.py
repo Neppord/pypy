@@ -228,7 +228,7 @@ class AppTestOperator:
         raises(TypeError, operator.irepeat, a, [])
         raises(TypeError, operator.irepeat, a, X())
         raises(TypeError, operator.irepeat, 6, 7)
-        assert operator.irepeat(a, 2L) is a
+        assert operator.irepeat(a, long(2)) is a
         assert a == [0, 1, 2, 0, 1, 2]
         assert operator.irepeat(a, 1) is a
         assert a == [0, 1, 2, 0, 1, 2]

@@ -88,7 +88,7 @@ class Local(W_Root):
 
 Local.typedef = TypeDef("thread._local",
                         __doc__ = "Thread-local data",
-                        __new__ = interp2app(Local.descr_local__new__.im_func),
+                        __new__ = interp2app(getattr(Local.descr_local__new__, "__func__", Local.descr_local__new__)),
                         __dict__ = GetSetProperty(descr_get_dict, cls=Local),
                         __weakref__ = make_weakref_descr(Local),
                         )

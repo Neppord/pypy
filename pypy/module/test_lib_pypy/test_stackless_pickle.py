@@ -17,7 +17,7 @@ class AppTest_Stackless:
         sys.modules['mod'] = mod
         mod.lev = self.lev
         try:
-            exec '''
+            exec('''
 import pickle, sys
 import stackless
 
@@ -49,7 +49,7 @@ tt.insert()
 seen = []
 stackless.run()
 assert seen == range(lev, 0, -1)
-''' in mod.__dict__
+''', mod.__dict__)
         finally:
             del sys.modules['mod']
     
@@ -61,7 +61,7 @@ assert seen == range(lev, 0, -1)
         mod = new.module('mod')
         sys.modules['mod'] = mod
         try:
-            exec '''
+            exec('''
 import pickle, sys
 import stackless
 import socket
@@ -80,6 +80,6 @@ ref_task = stackless.tasklet(task_should_be_picklable)()
 stackless.tasklet(task_socket)()
 stackless.tasklet(task_pickle)(ref_task)
 stackless.run()
-''' in mod.__dict__
+''', mod.__dict__)
         finally:
             del sys.modules['mod']

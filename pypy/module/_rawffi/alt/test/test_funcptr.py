@@ -41,7 +41,7 @@ class BaseAppTestFFI(object):
         space = cls.space
         cls.w_iswin32 = space.wrap(sys.platform == 'win32')
         cls.w_iswin64 = space.wrap(sys.platform == 'win32'
-                                   and sys.maxint == 2**63-1)
+                                   and sys.maxsize == 2**63-1)
         cls.w_libfoo_name = space.wrap(cls.prepare_c_example())
         cls.w_libc_name = space.wrap(get_libc_name())
         libm_name = get_libm_name(sys.platform)

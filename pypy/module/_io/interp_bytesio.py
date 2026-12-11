@@ -95,10 +95,10 @@ class W_BytesIO(W_BufferedIOBase):
             if pos < 0:
                 raise oefmt(space.w_ValueError, "negative seek value")
         elif whence == 1:
-            if pos > sys.maxint - self.tell():
+            if pos > sys.maxsize - self.tell():
                 raise oefmt(space.w_OverflowError, "new position too large")
         elif whence == 2:
-            if pos > sys.maxint - self.getsize():
+            if pos > sys.maxsize - self.getsize():
                 raise oefmt(space.w_OverflowError, "new position too large")
         else:
             raise oefmt(space.w_ValueError,

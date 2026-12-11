@@ -215,7 +215,7 @@ class AppTestUfuncs(BaseNumpyAppTest):
         if '__pypy__' not in sys.builtin_module_names:
             skip('PyPy only frompyfunc extension')
         def _dot(in0, in1, out):
-            print in0, '\nin1',in1,'\nin1.shape', in1.shape, 'in1.strides', in1.strides
+            print((in0, '\nin1', in1, '\nin1.shape', in1.shape, 'in1.strides', in1.strides))
             out[...] = dot(in0, in1)
 
         ufunc_dot = frompyfunc(_dot, 2, 1,
@@ -230,7 +230,7 @@ class AppTestUfuncs(BaseNumpyAppTest):
         b1 = ufunc_dot(a1, a2, sig='dd->d')
         b2 = dot(a1, a2)
         assert (b1==b2).all()
-        print 'xxxxxxxxxxxx'
+        print('xxxxxxxxxxxx')
         b1 = ufunc_dot(a1, a3, sig='dd->d')
         b2 = dot(a1, a3)
         assert (b1==b2).all()
@@ -815,8 +815,8 @@ class AppTestUfuncs(BaseNumpyAppTest):
     def test_floorceiltrunc_nan(self):
         from numpy import floor, ceil, trunc
         import math
-        assert all([math.isnan(f(float("nan"))) for f in floor, ceil, trunc])
-        assert all([math.copysign(1, f(abs(float("nan")))) == 1 for f in floor, ceil, trunc])
+        assert all([math.isnan(f(float("nan"))) for f in (floor, ceil, trunc)])
+        assert all([math.copysign(1, f(abs(float("nan")))) == 1 for f in (floor, ceil, trunc)])
 
     def test_floorceiltrunc_nan_negative(self):
         # self.machine comes from test_base.py
@@ -825,7 +825,7 @@ class AppTestUfuncs(BaseNumpyAppTest):
                          'positive nan')
         from numpy import floor, ceil, trunc
         import math
-        assert all([math.copysign(1, f(-abs(float("nan")))) == -1 for f in floor, ceil, trunc])
+        assert all([math.copysign(1, f(-abs(float("nan")))) == -1 for f in (floor, ceil, trunc)])
 
     def test_round(self):
         from numpy import array, dtype

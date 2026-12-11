@@ -39,7 +39,7 @@ def align_check(input):
 class TestMicroNumPy(BaseTestPyPyC):
 
     def setup_class(cls):
-        BaseTestPyPyC.setup_class.im_func(cls)
+        getattr(BaseTestPyPyC.setup_class, "__func__", BaseTestPyPyC.setup_class)(cls)
         try:
             import _numpypy.multiarray
         except ImportError:
@@ -86,7 +86,9 @@ class TestMicroNumPy(BaseTestPyPyC):
                 c = a {op} b
             return c.sum()
         """.format(op=op, adtype=adtype, bdtype=bdtype, count=count, a=a, b=b)
-        exec py.code.Source(source).compile()
+        ns = {}
+        exec(py.code.Source(source).compile(), ns)
+        main = ns['main']
         vlog = self.run(main, [], vec=1)
         log = self.run(main, [], vec=0)
         assert log.result == vlog.result
@@ -129,7 +131,9 @@ class TestMicroNumPy(BaseTestPyPyC):
             a = np.array([{a}]*{count}, dtype='{dtype}')
             return a.{method}()
         """.format(method=op, dtype=dtype, count=count, a=a)
-        exec py.code.Source(source).compile()
+        ns = {}
+        exec(py.code.Source(source).compile(), ns)
+        main = ns['main']
         log = self.run(main, [], vec=0)
         vlog = self.run(main, [], vec=1)
         assert log.result == vlog.result

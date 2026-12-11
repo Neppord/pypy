@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 import types
 
@@ -36,7 +37,7 @@ def main(argv):
             kind = KINDS["TYPE"]
         else:
             kind = KINDS["UNKNOWN"]
-        print kind, ":", name
+        print(kind, ":", name)
 
 if __name__ == "__main__":
     main(sys.argv)

@@ -25,5 +25,5 @@ def test_timing():
         math.factorial(x)
     t3 = time.time()
     assert r1 == r2
-    print (t2 - t1) / repeat
-    print (t3 - t2) / repeat
+    print((t2 - t1) / repeat)
+    print((t3 - t2) / repeat)

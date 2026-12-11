@@ -241,7 +241,7 @@ class _AppTestThread(GenericTestThread):
     This test is very slow, do not run it by default.
     '''
     def setup_class(cls):
-        GenericTestThread.setup_class.im_func(cls)
+        getattr(GenericTestThread.setup_class, "__func__", GenericTestThread.setup_class)(cls)
         # if we cannot start more than, say, 1000 threads on this OS, then
         # we can check that we get the proper error at app-level
         space = cls.space
@@ -295,7 +295,7 @@ class _AppTestThread(GenericTestThread):
                 lock.release()
                 # wait a bit to allow most threads to finish now
                 while count[0] > 10:
-                    print(count[0])     # <- releases the GIL
+                    print((count[0]))     # <- releases the GIL
                 print("ok.")
         except (_thread.error, MemoryError):
             pass

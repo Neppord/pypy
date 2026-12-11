@@ -208,7 +208,7 @@ class W_Kqueue(W_Root):
                         raise exception_from_saved_errno(space, space.w_OSError)
                     else:
                         elist_w = [None] * nfds
-                        for i in xrange(nfds):
+                        for i in range(nfds):
 
                             evt = eventlist[i]
 
@@ -226,8 +226,8 @@ class W_Kqueue(W_Root):
 
 
 W_Kqueue.typedef = TypeDef("select.kqueue",
-    __new__ = interp2app(W_Kqueue.descr__new__.im_func),
-    fromfd = interp2app(W_Kqueue.descr_fromfd.im_func, as_classmethod=True),
+    __new__ = interp2app(getattr(W_Kqueue.descr__new__, "__func__", W_Kqueue.descr__new__)),
+    fromfd = interp2app(getattr(W_Kqueue.descr_fromfd, "__func__", W_Kqueue.descr_fromfd), as_classmethod=True),
 
     closed = GetSetProperty(W_Kqueue.descr_get_closed),
     fileno = interp2app(W_Kqueue.descr_fileno),

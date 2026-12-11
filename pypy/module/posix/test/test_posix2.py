@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from __future__ import print_function
 import os
 import py
 import pytest
@@ -308,7 +309,7 @@ class AppTestPosix:
         import errno
         path = self.path
         posix = self.posix
-        fd = posix.open(path, posix.O_RDONLY, 0777)
+        fd = posix.open(path, posix.O_RDONLY, 0o777)
         f = posix.fdopen(fd, "r")
         f.close()
 
@@ -330,7 +331,7 @@ class AppTestPosix:
         try:
             path = self.path
             posix = self.posix
-            fd = posix.open(path, posix.O_RDONLY, 0777)
+            fd = posix.open(path, posix.O_RDONLY, 0o777)
             f = posix.fdopen(fd, "r")
             f.close()
         finally:
@@ -569,7 +570,7 @@ class AppTestPosix:
             """ % "\n    ".join(["assert os.%s(%d) == %d" % (name, value,
                              getattr(os, name)(value)) for value in values]))
             d = {}
-            exec code.compile() in d
+            exec(code.compile(), d)
             locals()['test_' + name] = d['test_wstar']
 
     if hasattr(os, 'WIFSIGNALED'):
@@ -660,7 +661,7 @@ class AppTestPosix:
             with raises(OSError):
                 os.setgid(-1)
             with raises(OSError):
-                os.setgid(-1L)
+                os.setgid(-long(1))
             with raises(OSError):
                 os.setgid(2**32-1)
 
@@ -849,23 +850,23 @@ class AppTestPosix:
     def test_largefile(self):
         os = self.posix
         fd = os.open(self.path2 + 'test_largefile',
-                     os.O_RDWR | os.O_CREAT, 0666)
-        os.ftruncate(fd, 10000000000L)
-        res = os.lseek(fd, 9900000000L, 0)
-        assert res == 9900000000L
-        res = os.lseek(fd, -5000000000L, 1)
-        assert res == 4900000000L
-        res = os.lseek(fd, -5200000000L, 2)
-        assert res == 4800000000L
+                     os.O_RDWR | os.O_CREAT, 0o666)
+        os.ftruncate(fd, long(10000000000))
+        res = os.lseek(fd, long(9900000000), 0)
+        assert res == long(9900000000)
+        res = os.lseek(fd, -long(5000000000), 1)
+        assert res == long(4900000000)
+        res = os.lseek(fd, -long(5200000000), 2)
+        assert res == long(4800000000)
         os.close(fd)
 
         st = os.stat(self.path2 + 'test_largefile')
-        assert st.st_size == 10000000000L
+        assert st.st_size == long(10000000000)
     test_largefile.need_sparse_files = True
 
     def test_write_buffer(self):
         os = self.posix
-        fd = os.open(self.path2 + 'test_write_buffer', os.O_RDWR | os.O_CREAT, 0666)
+        fd = os.open(self.path2 + 'test_write_buffer', os.O_RDWR | os.O_CREAT, 0o666)
         def writeall(s):
             while s:
                 count = os.write(fd, s)
@@ -887,7 +888,7 @@ class AppTestPosix:
     def test_write_unicode(self):
         os = self.posix
         fd = os.open(self.path2 + 'test_write_unicode',
-                     os.O_RDWR | os.O_CREAT, 0666)
+                     os.O_RDWR | os.O_CREAT, 0o666)
         os.write(fd, u'X')
         with raises(UnicodeEncodeError):
             os.write(fd, u'\xe9')
@@ -912,7 +913,7 @@ class AppTestPosix:
         os = self.posix
         if not hasattr(os, 'closerange'):
             skip("missing os.closerange()")
-        fds = [os.open(self.path + str(i), os.O_CREAT|os.O_WRONLY, 0777)
+        fds = [os.open(self.path + str(i), os.O_CREAT|os.O_WRONLY, 0o777)
                for i in range(15)]
         fds.sort()
         start = fds.pop()
@@ -961,34 +962,34 @@ class AppTestPosix:
             os = self.posix
             os.unlink(self.path)
             with raises(OSError):
-                os.chmod(self.path, 0600)
+                os.chmod(self.path, 0o600)
             f = open(self.path, "w")
             f.write("this is a test")
             f.close()
             if sys.platform == 'win32':
-                os.chmod(self.path, 0400)
-                assert (os.stat(self.path).st_mode & 0600) == 0400
-                os.chmod(self.path, 0700)
+                os.chmod(self.path, 0o400)
+                assert (os.stat(self.path).st_mode & 0o600) == 0o400
+                os.chmod(self.path, 0o700)
             else:
-                os.chmod(self.path, 0200)
-                assert (os.stat(self.path).st_mode & 0777) == 0200
-                os.chmod(self.path, 0700)
+                os.chmod(self.path, 0o200)
+                assert (os.stat(self.path).st_mode & 0o777) == 0o200
+                os.chmod(self.path, 0o700)
             os.unlink(self.path)
 
     if hasattr(os, 'fchmod'):
         def test_fchmod(self):
             os = self.posix
             f = open(self.path, "w")
-            os.fchmod(f.fileno(), 0200)
-            assert (os.fstat(f.fileno()).st_mode & 0777) == 0200
+            os.fchmod(f.fileno(), 0o200)
+            assert (os.fstat(f.fileno()).st_mode & 0o777) == 0o200
             f.close()
-            assert (os.stat(self.path).st_mode & 0777) == 0200
+            assert (os.stat(self.path).st_mode & 0o777) == 0o200
             os.unlink(self.path)
 
     if hasattr(os, 'mkfifo'):
         def test_mkfifo(self):
             os = self.posix
-            os.mkfifo(self.path2 + 'test_mkfifo', 0666)
+            os.mkfifo(self.path2 + 'test_mkfifo', 0o666)
             st = os.lstat(self.path2 + 'test_mkfifo')
             import stat
             assert stat.S_ISFIFO(st.st_mode)
@@ -1006,7 +1007,7 @@ class AppTestPosix:
             st = os.lstat(self.path2 + 'test_mknod-1')
             assert stat.S_ISREG(st.st_mode)
             # os.mknod() with S_IFIFO
-            os.mknod(self.path2 + 'test_mknod-2', 0600 | stat.S_IFIFO)
+            os.mknod(self.path2 + 'test_mknod-2', 0o600 | stat.S_IFIFO)
             st = os.lstat(self.path2 + 'test_mknod-2')
             assert stat.S_ISFIFO(st.st_mode)
 
@@ -1017,7 +1018,7 @@ class AppTestPosix:
             if hasattr(os.lstat('.'), 'st_rdev'):
                 import stat
                 try:
-                    os.mknod(self.path2 + 'test_mknod-3', 0600 | stat.S_IFCHR,
+                    os.mknod(self.path2 + 'test_mknod-3', 0o600 | stat.S_IFCHR,
                              0x105)
                 except OSError as e:
                     skip("os.mknod() with S_IFCHR: got %r" % (e,))
@@ -1373,7 +1374,7 @@ class TestPexpect(object):
     def _spawn(self, *args, **kwds):
         import pexpect
         kwds.setdefault('timeout', 600)
-        print 'SPAWN:', args, kwds
+        print('SPAWN:', args, kwds)
         child = pexpect.spawn(*args, **kwds)
         child.logfile = sys.stdout
         return child

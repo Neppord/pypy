@@ -62,7 +62,7 @@ non-hashable ones --- but avoid using immutable objects
 like integers: two int objects 42 may or may not be
 internally the same object.
 """,
-    __new__ = interp2app(W_IdentityDict.descr_new.im_func),
+    __new__ = interp2app(getattr(W_IdentityDict.descr_new, "__func__", W_IdentityDict.descr_new)),
     __len__ = interp2app(W_IdentityDict.descr_len),
     __contains__ = interp2app(W_IdentityDict.descr_contains),
     __setitem__ = interp2app(W_IdentityDict.descr_setitem),

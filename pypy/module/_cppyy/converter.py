@@ -134,7 +134,7 @@ class ArrayTypeConverterMixin(object):
 
     def __init__(self, space, array_size):
         if array_size <= 0:
-            self.size = sys.maxint
+            self.size = sys.maxsize
         else:
             self.size = array_size
 
@@ -162,7 +162,7 @@ class PtrTypeConverterMixin(object):
     _immutable_fields_ = ['size']
 
     def __init__(self, space, array_size):
-        self.size = sys.maxint
+        self.size = sys.maxsize
 
     def cffi_type(self, space):
         state = space.fromcache(ffitypes.State)
@@ -481,7 +481,7 @@ class VoidPtrConverter(TypeConverter):
             from pypy.module._cppyy import interp_cppyy
             return interp_cppyy.get_nullptr(space)
         shape = letter2tp(space, 'P')
-        return lowlevelviews.W_LowLevelView(space, shape, sys.maxint/shape.size, ipv)
+        return lowlevelviews.W_LowLevelView(space, shape, sys.maxsize/shape.size, ipv)
 
     def to_memory(self, space, w_obj, w_value, offset):
         address = rffi.cast(rffi.VOIDPP, self._get_raw_address(space, w_obj, offset))
@@ -675,7 +675,7 @@ class InstanceArrayConverter(InstancePtrConverter):
     def __init__(self, space, clsdecl, array_size, dimensions):
         InstancePtrConverter.__init__(self, space, clsdecl)
         if array_size <= 0 or array_size == 2**31-1:   # cling's code for "unknown" (?)
-            self.size = sys.maxint
+            self.size = sys.maxsize
         else:
             self.size = array_size
         # peel one off as that should be the same as the array size

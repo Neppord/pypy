@@ -61,7 +61,7 @@ PyInt_Check, PyInt_CheckExact = build_type_checkers_flags("Int")
 def PyInt_GetMax(space):
     """Return the system's idea of the largest integer it can handle (LONG_MAX,
     as defined in the system header files)."""
-    return sys.maxint
+    return sys.maxsize
 
 
 @cpython_api([PyObject], lltype.Signed, error=-1)

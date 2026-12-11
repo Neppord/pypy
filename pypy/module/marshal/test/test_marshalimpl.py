@@ -8,7 +8,7 @@ class AppTestMarshalMore:
 
     def test_long_0(self):
         import marshal
-        z = 0L
+        z = long(0)
         z1 = marshal.loads(marshal.dumps(z))
         assert z == z1
         assert type(z1) is long
@@ -87,7 +87,8 @@ def test_long_more(space):
         w_long = u.load_w_obj()
         assert space.eq_w(w_long, w_obj)
 
-    for sign in [1L, -1L]:
+    from rpython.tool.twothree import long_type
+    for sign in [long_type(1), long_type(-1)]:
         for i in range(100):
-            _marshal_check(sign * ((1L << i) - 1L))
-            _marshal_check(sign * (1L << i))
+            _marshal_check(sign * ((long_type(1) << i) - long_type(1)))
+            _marshal_check(sign * (long_type(1) << i))

@@ -213,7 +213,7 @@ def show_warning(space, w_filename, lineno, w_text, w_category,
                                        space.text_w(w_name),
                                        space.text_w(w_text))
     except OperationError as e:
-        if e.async(space):
+        if e.async_(space):
             raise
         message = "%s:%d: %s: %s\n" % (space.utf8_w(w_filename), lineno,
                                         space.utf8_w(w_name),

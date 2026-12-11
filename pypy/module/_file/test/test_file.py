@@ -111,7 +111,7 @@ class AppTestFile(object):
             f.write("foo")
         finally:
             f.close()
-        assert oct(os.stat(self.temppath).st_mode & 0777) == oct(0666 & ~umask)
+        assert oct(os.stat(self.temppath).st_mode & 0o777) == oct(0o666 & ~umask)
 
     def test_newlines(self):
         import os
@@ -186,12 +186,12 @@ Delivered-To: gkj@sundance.gregorykjohnson.com'''
         f.write(s)
         f.close()
         f = self.file(self.temppath, "r")
-        f.seek(0L)
+        f.seek(long(0))
         f.readline()
         pos = f.tell()
-        assert f.read(12L) == 'From: foo\n\n0'
+        assert f.read(long(12)) == 'From: foo\n\n0'
         f.seek(pos)
-        assert f.read(12L) == 'From: foo\n\n0'
+        assert f.read(long(12)) == 'From: foo\n\n0'
         f.close()
 
     def test_invalid_modes(self):
@@ -201,9 +201,9 @@ Delivered-To: gkj@sundance.gregorykjohnson.com'''
 
     def test_write_resets_softspace(self):
         f = self.file(self.temppath, "w")
-        print >> f, '.',
+        exec("print >> f, '.',")
         f.write(',')
-        print >> f, '.',
+        exec("print >> f, '.',")
         f.close()
         f = self.file(self.temppath, "r")
         res = f.read()
@@ -331,7 +331,7 @@ Delivered-To: gkj@sundance.gregorykjohnson.com'''
             # recurively open a file, causing an infinite recursion. For the
             # purpose of this test, it is enough that it actually finishes
             # without errors
-            exec co
+            exec(co)
         finally:
             sys.pypy_set_track_resources(False)
 
@@ -483,9 +483,9 @@ class AppTestConcurrency(object):
         def writer():
             f = 0.1
             while run:
-                print >> fwrite, f,
+                fwrite.write('%s ' % f)
                 f = 4*f - 3*f*f
-            print >> fwrite, "X"
+            fwrite.write("X\n")
             fwrite.flush()
             sys.stdout.write('writer ends\n')
 
@@ -504,10 +504,10 @@ class AppTestConcurrency(object):
 
         import time
         t = time.time() + 5
-        print "start of test"
+        print("start of test")
         while time.time() < t:
             time.sleep(1)
-        print "end of test"
+        print("end of test")
 
         assert readers_done[0] == 0
         run = False    # end the writers
@@ -517,10 +517,10 @@ class AppTestConcurrency(object):
             x = readers_done[0]
             if x == 3:
                 break
-            print 'readers_done == %d, still waiting...' % (x,)
+            print('readers_done == %d, still waiting...' % (x,))
         else:
             raise Exception("time out")
-        print 'Passed.'
+        print('Passed.')
 
     def test_seek_from_cur_backwards_off_end(self):
         import os

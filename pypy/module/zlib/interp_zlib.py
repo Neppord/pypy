@@ -302,7 +302,7 @@ class Decompress(ZLibObject):
         unconsumed_tail attribute.
         """
         if max_length == 0:
-            max_length = sys.maxint
+            max_length = sys.maxsize
         elif max_length < 0:
             raise oefmt(space.w_ValueError,
                         "max_length must be greater than zero")

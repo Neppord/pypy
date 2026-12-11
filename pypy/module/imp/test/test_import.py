@@ -1,3 +1,4 @@
+from __future__ import print_function
 import py
 from pypy.interpreter.module import Module
 from pypy.interpreter import gateway
@@ -21,12 +22,12 @@ def setuppkg(pkgname, **entries):
         p = p.join(*pkgname.split('.'))
     p.ensure(dir=1)
     with p.join("__init__.py").open('w') as f:
-        print >> f, "# package"
+        print("# package", file=f)
     for filename, content in entries.items():
         filename += '.py'
         with p.join(filename).open('w') as f:
-            print >> f, '#', filename
-            print >> f, content
+            print('#', filename, file=f)
+            print(content, file=f)
     return p
 
 def setup_directory_structure(space):
@@ -416,13 +417,13 @@ class AppTestImport:
         import sys, os
         p = os.path.join(sys.path[0], 'readonly')
         try:
-            os.chmod(p, 0555)
+            os.chmod(p, 0o555)
         except:
             skip("cannot chmod() the test directory to read-only")
         try:
             import readonly.x    # cannot write x.pyc, but should not crash
         finally:
-            os.chmod(p, 0775)
+            os.chmod(p, 0o775)
 
     def test__import__empty_string(self):
         raises(ValueError, __import__, "")
@@ -438,7 +439,7 @@ class AppTestImport:
 
     def test_invalid__name__(self):
         glob = {}
-        exec "__name__ = None; import sys" in glob
+        exec("__name__ = None; import sys", glob)
         import sys
         assert glob['sys'] is sys
 
@@ -483,16 +484,18 @@ class AppTestImport:
         assert pkg.pkg1.__package__ == 'pkg.pkg1'
 
     def test_future_relative_import_error_when_in_non_package(self):
-        exec """def imp():
+        d = {}
+        exec("""def imp():
                     from .string import inpackage
-        """.rstrip()
-        raises(ValueError, imp)
+        """.rstrip(), d)
+        raises(ValueError, d['imp'])
 
     def test_future_relative_import_error_when_in_non_package2(self):
-        exec """def imp():
+        d = {}
+        exec("""def imp():
                     from .. import inpackage
-        """.rstrip()
-        raises(ValueError, imp)
+        """.rstrip(), d)
+        raises(ValueError, d['imp'])
 
     def test_relative_import_with___name__(self):
         import sys
@@ -521,9 +524,9 @@ class AppTestImport:
     def test__package__(self):
         # Regression test for http://bugs.python.org/issue3221.
         def check_absolute():
-            exec "from os import path" in ns
+            exec("from os import path", ns)
         def check_relative():
-            exec "from . import a" in ns
+            exec("from . import a", ns)
 
         # Check both OK with __package__ and __name__ correct
         ns = dict(__package__='pkg', __name__='pkg.notarealmodule')
@@ -751,31 +754,31 @@ class AppTestImport:
     def test_import_star_finds_submodules_with___all__(self):
         for case in ["not-imported-yet", "already-imported"]:
             d = {}
-            exec "from pkg.withall import *" in d
+            exec("from pkg.withall import *", d)
             assert d["foobar"].found == 123
             assert d["barbaz"].other == 543
 
     def test_import_star_does_not_find_submodules_without___all__(self):
         for case in ["not-imported-yet", "already-imported"]:
             d = {}
-            exec "from pkg.withoutall import *" in d
+            exec("from pkg.withoutall import *", d)
             assert "foobar" not in d
         import pkg.withoutall.foobar     # <- import it here only
         for case in ["not-imported-yet", "already-imported"]:
             d = {}
-            exec "from pkg.withoutall import *" in d
+            exec("from pkg.withoutall import *", d)
             assert d["foobar"].found == 123
 
     def test_import_star_empty_string(self):
         for case in ["not-imported-yet", "already-imported"]:
             d = {}
-            exec "from pkg.withoutall import *" in d
+            exec("from pkg.withoutall import *", d)
             assert "" in d
 
     def test_import_star_with_bogus___all__(self):
         for case in ["not-imported-yet", "already-imported"]:
             try:
-                exec "from pkg.bogusall import *" in {}
+                exec("from pkg.bogusall import *", {})
             except TypeError:
                 pass    # 'int' object does not support indexing
             else:
@@ -1112,7 +1115,7 @@ class TestPycStuff:
     def test_write_compiled_module(self):
         space = self.space
         pathname = _testfilesource()
-        os.chmod(pathname, 0777)
+        os.chmod(pathname, 0o777)
         stream = streamio.open_file_as_stream(pathname, "r")
         try:
             w_ret = importing.parse_source_module(space,
@@ -1124,7 +1127,7 @@ class TestPycStuff:
         assert type(pycode) is pypy.interpreter.pycode.PyCode
 
         cpathname = str(udir.join('cpathname.pyc'))
-        mode = 0777
+        mode = 0o777
         mtime = 12345
         importing.write_compiled_module(space,
                                         pycode,
@@ -1140,7 +1143,7 @@ class TestPycStuff:
         ret.close()
 
         # Check that the executable bit was removed
-        assert os.stat(cpathname).st_mode & 0111 == 0
+        assert os.stat(cpathname).st_mode & 0o111 == 0
 
         # read compiled module
         stream = streamio.open_file_as_stream(cpathname, "rb")
@@ -1430,7 +1433,7 @@ class AppTestImportHooks(object):
         import sys, new
         sys.meta_path.append(ImportHook())
         try:
-            exec "from meta_path_2_pseudo_module import *" in {}
+            exec("from meta_path_2_pseudo_module import *", {})
         finally:
             sys.meta_path.pop()
 

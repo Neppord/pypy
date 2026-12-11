@@ -137,7 +137,7 @@ def size_alignment_pos(fields, is_union=False, pack=0):
                 # offset is already updated for the NEXT field
                 pos.append(size - fieldsize)
             elif field_type == EXPAND_BITFIELD:
-                size += fieldsize - last_size / 8
+                size += fieldsize - last_size // 8
                 last_size = fieldsize * 8
                 if IS_BIG_ENDIAN:
                     off = last_size - bitoffset - bitsize

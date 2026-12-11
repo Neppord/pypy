@@ -370,9 +370,9 @@ for opname, _, arity, special_methods in ObjSpace.MethodTable:
     for i in range(forcing_count):
         code += "    w_obj%s = force(space, w_obj%s)\n" % (i, i)
     code += "    return space.%s(%s)" % (opname, nonspaceargs)
-    exec py.code.Source(code).compile()
+    exec(py.code.Source(code).compile())
 
-    func.func_name = opname
+    func.__name__ = opname
     if len(special_methods) == 2 and special_methods[1].startswith("__r"):
         proxy_typedef_dict[special_methods[0]] = interp2app(func)
         callable_proxy_typedef_dict[special_methods[0]] = interp2app(func)
@@ -382,8 +382,8 @@ for opname, _, arity, special_methods in ObjSpace.MethodTable:
         code = code.replace("(w_obj0, w_obj1)", "(w_obj1, w_obj0)")
         code = code.replace("func", "rfunc")
 
-        exec py.code.Source(code).compile()
-        rfunc.func_name = special_methods[1][2:-2]
+        exec(py.code.Source(code).compile())
+        rfunc.__name__ = special_methods[1][2:-2]
 
         proxy_typedef_dict[special_methods[1]] = interp2app(rfunc)
         callable_proxy_typedef_dict[special_methods[1]] = interp2app(rfunc)

@@ -22,7 +22,7 @@ def main(n, r):
         #z = numpy.dot(x, y)  # uses numpy possibly-blas-lib dot
         z = numpy.core.multiarray.dot(x, y)  # uses strictly numpy C dot
     b = time.time()
-    print '%d runs, %.2f seconds' % (r, b-a)
+    print('%d runs, %.2f seconds' % (r, b-a))
 
 n = int(sys.argv[1])
 try:

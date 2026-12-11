@@ -28,7 +28,7 @@ class TestImport(BaseApiTest):
 
         with rffi.scoped_str2charp(testmod) as modname:
             w_module = PyImport_ImportModule(space, modname)
-            print w_module
+            print(w_module)
             assert w_module
 
         w_dict = PyImport_GetModuleDict(space, )

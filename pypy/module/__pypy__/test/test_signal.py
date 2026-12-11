@@ -38,7 +38,7 @@ class AppTestThreadSignal(GenericTestThread):
             except BaseException as e:
                 interrupted.append(e)
             finally:
-                print('subthread stops, interrupted=%r' % (interrupted,))
+                print(('subthread stops, interrupted=%r' % (interrupted,)))
                 done.append(None)
 
         # This is normally called by app_main.py

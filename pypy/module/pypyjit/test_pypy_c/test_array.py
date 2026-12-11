@@ -68,7 +68,7 @@ class TestArray(BaseTestPyPyC):
         assert log.result == 73574560
         loop, = log.loops_by_filename(self.filepath)
 
-        if sys.maxint == 2 ** 31 - 1:
+        if sys.maxsize == 2 ** 31 - 1:
             assert loop.match("""
                 i13 = int_lt(i8, 307200)
                 guard_true(i13, descr=...)
@@ -87,7 +87,7 @@ class TestArray(BaseTestPyPyC):
                 --TICK--
                 jump(..., descr=...)
             """)
-        elif sys.maxint == 2 ** 63 - 1:
+        elif sys.maxsize == 2 ** 63 - 1:
             assert loop.match("""
                 i13 = int_lt(i8, 307200)
                 guard_true(i13, descr=...)

@@ -64,7 +64,7 @@ def p_recursive_isinstance_w(space, w_inst, w_cls):
     try:
         w_abstractclass = space.getattr(w_inst, space.newtext('__class__'))
     except OperationError as e:
-        if e.async(space):      # ignore most exceptions
+        if e.async_(space):      # ignore most exceptions
             raise
         return False
     else:
@@ -79,7 +79,7 @@ def p_recursive_isinstance_type_w(space, w_inst, w_type):
     try:
         w_abstractclass = space.getattr(w_inst, space.newtext('__class__'))
     except OperationError as e:
-        if e.async(space):      # ignore most exceptions
+        if e.async_(space):      # ignore most exceptions
             raise
     else:
         if w_abstractclass is not space.type(w_inst):
@@ -235,7 +235,7 @@ def exception_issubclass_w(space, w_cls1, w_cls2):
     try:
         return abstract_issubclass_w(space, w_cls1, w_cls2, True)
     except OperationError as e:
-        if e.async(space):
+        if e.async_(space):
             raise
         return False
 

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import ctypes
 import sys, os
 from collections import defaultdict
@@ -160,7 +161,7 @@ def _copy_header_files(headers, dstdir):
         except py.error.EACCES:
             target.remove()   # maybe it was a read-only file
             header.copy(dstdir)
-        target.chmod(0444) # make the file read-only, to make sure that nobody
+        target.chmod(0o444) # make the file read-only, to make sure that nobody
                            # edits it by mistake
 
 def copy_header_files(cts, dstdir, copy_numpy_headers):
@@ -322,7 +323,7 @@ class ApiFunction(BaseApiFunction):
         self.cdecl = cdecl
 
         # extract the signature from the (CPython-level) code object
-        sig = cpython_code_signature(callable.func_code)
+        sig = cpython_code_signature(callable.__code__)
         assert sig.argnames[0] == 'space'
         self.argnames = sig.argnames[1:]
         if gil == 'pygilstate_ensure':
@@ -789,7 +790,7 @@ INTP_real = rffi.CArrayPtr(rffi.INT_real)
 
 def configure_types():
     for config in (CConfig, CConfig2):
-        for name, TYPE in rffi_platform.configure(config).iteritems():
+        for name, TYPE in rffi_platform.configure(config).items():
             if name in TYPES:
                 TYPES[name].become(TYPE)
 
@@ -926,15 +927,15 @@ def no_gil_error(funcname):
 @dont_inline
 def not_supposed_to_fail(funcname):
     funcname = _unpack_name(funcname)
-    print "Error in cpyext, CPython compatibility layer:"
-    print "The function", funcname, "was not supposed to fail"
+    print("Error in cpyext, CPython compatibility layer:")
+    print("The function", funcname, "was not supposed to fail")
     raise SystemError
 
 @dont_inline
 def unexpected_exception(funcname, e, tb):
     funcname = _unpack_name(funcname)
-    print 'Fatal error in cpyext, CPython compatibility layer, calling',funcname
-    print 'Either report a bug or consider not using this particular extension'
+    print('Fatal error in cpyext, CPython compatibility layer, calling', funcname)
+    print('Either report a bug or consider not using this particular extension')
     if not we_are_translated():
         if tb is None:
             tb = sys.exc_info()[2]
@@ -944,7 +945,7 @@ def unexpected_exception(funcname, e, tb):
             import pdb; pdb.post_mortem(tb)
         # we can't do much here, since we're in ctypes, swallow
     else:
-        print str(e)
+        print(str(e))
         pypy_debug_catch_fatal_exception()
         assert False
 
@@ -1030,7 +1031,7 @@ def make_wrapper_second_level(space, argtypesw, restype,
         state = space.fromcache(State)
         try:
             if not we_are_translated() and DEBUG_WRAPPER:
-                print >>sys.stderr, callable,
+                print(callable, end=' ', file=sys.stderr)
             assert len(args) == expected_nb_args
             for i, (typ, is_wrapped) in argtypes_enum_ui:
                 arg = args[i]
@@ -1049,7 +1050,7 @@ def make_wrapper_second_level(space, argtypesw, restype,
             try:
                 result = callable(space, *boxed_args)
                 if not we_are_translated() and DEBUG_WRAPPER:
-                    print >>sys.stderr, " DONE"
+                    print(" DONE", file=sys.stderr)
             except OperationError as e:
                 failed = True
                 state.set_exception(e)
@@ -1266,8 +1267,8 @@ def build_bridge(space):
     functions = []
     members = []
     structindex = {}
-    for header, header_functions in FUNCTIONS_BY_HEADER.iteritems():
-        for name, func in header_functions.iteritems():
+    for header, header_functions in FUNCTIONS_BY_HEADER.items():
+        for name, func in header_functions.items():
             functions.append(func.get_ctypes_impl(name, db))
             members.append(func.get_ptr_decl(name, db))
             structindex[name] = len(structindex)
@@ -1305,7 +1306,7 @@ def build_bridge(space):
 
     # populate static data
     builder = space.fromcache(State).builder = TestingObjBuilder()
-    for name, (typ, expr) in GLOBALS.iteritems():
+    for name, (typ, expr) in GLOBALS.items():
         if '#' in name:
             name, header = name.split('#')
             assert typ in ('PyObject*', 'PyTypeObject*', 'PyIntObject*')
@@ -1342,8 +1343,8 @@ def build_bridge(space):
     pypyAPI = ctypes.POINTER(ctypes.c_void_p).in_dll(bridge, 'pypyAPI')
 
     # implement structure initialization code
-    for header, header_functions in FUNCTIONS_BY_HEADER.iteritems():
-        for name, func in header_functions.iteritems():
+    for header, header_functions in FUNCTIONS_BY_HEADER.items():
+        for name, func in header_functions.items():
             pypyAPI[structindex[name]] = ctypes.cast(
                 ll2ctypes.lltype2ctypes(func.get_llhelper(space)),
                 ctypes.c_void_p)
@@ -1505,14 +1506,14 @@ static int PySlice_GetIndicesEx(PySliceObject *arg0, Py_ssize_t arg1,
                 arg4, arg5);
 }""" % ((mangle_name(prefix, 'PySlice_GetIndicesEx'),)*2))
 
-    for header_name, header_functions in FUNCTIONS_BY_HEADER.iteritems():
+    for header_name, header_functions in FUNCTIONS_BY_HEADER.items():
         header = decls[header_name]
-        for name, func in sorted(header_functions.iteritems()):
+        for name, func in sorted(header_functions.items()):
             _name = mangle_name(prefix, name)
             header.append("#define %s %s" % (name, _name))
             header.append(func.get_api_decl(name, db))
 
-    for name, (typ, expr) in GLOBALS.iteritems():
+    for name, (typ, expr) in GLOBALS.items():
         if '#' in name:
             name, header = name.split("#")
             typ = typ.replace("*", "")
@@ -1522,7 +1523,7 @@ static int PySlice_GetIndicesEx(PySliceObject *arg0, Py_ssize_t arg1,
         decls[header].append('#define %s %s' % (name, mangle_name(prefix, name)))
         decls[header].append('PyAPI_DATA(%s) %s;' % (typ, name))
 
-    for header_name, header_decls in decls.iteritems():
+    for header_name, header_decls in decls.items():
         write_header(header_name, header_decls)
 
 separate_module_files = [source_dir / "varargwrapper.c",
@@ -1581,7 +1582,7 @@ def build_eci(code, use_micronumpy=False, translating=False):
     structs = ["#include <Python.h>"]
     if use_micronumpy:
         structs.append('#include <pypy_numpy.h> /* api.py line 1223 */')
-    for name, (typ, expr) in GLOBALS.iteritems():
+    for name, (typ, expr) in GLOBALS.items():
         if '#' in name:
             structs.append('%s %s;' % (typ[:-1], name.split('#')[0]))
         elif name.startswith('PyExc_'):
@@ -1688,8 +1689,8 @@ def setup_library(space):
         PyObjectP, 'pypy_static_pyobjs', eci2, c_type='PyObject **',
         getter_only=True, declare_as_extern=False)
 
-    for header, header_functions in FUNCTIONS_BY_HEADER.iteritems():
-        for name, func in header_functions.iteritems():
+    for header, header_functions in FUNCTIONS_BY_HEADER.items():
+        for name, func in header_functions.items():
             newname = mangle_name(prefix, name)
             deco = entrypoint_lowlevel("cpyext", func.argtypes, newname,
                                         relax=True)
@@ -1812,7 +1813,7 @@ def make_generic_cpy_call(FT, expect_null):
     """ % locals())
     miniglobals = {'__name__':    __name__, # for module name propagation
                    }
-    exec source.compile() in miniglobals
+    exec(source.compile(), miniglobals)
     call_external_function = specialize.ll()(miniglobals['cpy_call_external'])
     call_external_function._dont_inline_ = True
     call_external_function._gctransformer_hint_close_stack_ = True

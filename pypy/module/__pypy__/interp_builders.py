@@ -43,7 +43,7 @@ class W_BytesBuilder(W_Root):
 
 W_BytesBuilder.typedef = TypeDef("StringBuilder",
     __new__ = interp2app(func_with_new_name(
-                                W_BytesBuilder.descr__new__.im_func,
+                                getattr(W_BytesBuilder.descr__new__, "__func__", W_BytesBuilder.descr__new__),
                                 'BytesBuilder_new')),
     append = interp2app(W_BytesBuilder.descr_append),
     append_slice = interp2app(W_BytesBuilder.descr_append_slice),
@@ -92,7 +92,7 @@ class W_UnicodeBuilder(W_Root):
 
 W_UnicodeBuilder.typedef = TypeDef("UnicodeBuilder",
     __new__ = interp2app(func_with_new_name(
-                                W_UnicodeBuilder.descr__new__.im_func,
+                                getattr(W_UnicodeBuilder.descr__new__, "__func__", W_UnicodeBuilder.descr__new__),
                                 'UnicodeBuilder_new')),
     append = interp2app(W_UnicodeBuilder.descr_append),
     append_slice = interp2app(W_UnicodeBuilder.descr_append_slice),

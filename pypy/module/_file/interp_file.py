@@ -339,9 +339,9 @@ class W_File(W_AbstractStream):
         # the result, conversion of stream errors to OperationErrors,
         # and has the specified docstring and unwrap_spec.
         direct_fn = class_scope['direct_' + name]
-        co = direct_fn.func_code
+        co = direct_fn.__code__
         argnames = co.co_varnames[:co.co_argcount]
-        defaults = direct_fn.func_defaults or ()
+        defaults = direct_fn.__defaults__ or ()
         unwrap_spec = getattr(direct_fn, 'unwrap_spec', None)
 
         args = []
@@ -364,13 +364,13 @@ class W_File(W_AbstractStream):
                 try:
                     try:
                         result = self.direct_%(name)s(%(callsig)s)
-                    except StreamErrors, e:
+                    except StreamErrors as e:
                         raise wrap_streamerror(space, e, self.w_name)
                 finally:
                     self.unlock()
                 return %(wrapresult)s
         """ % locals())
-        exec str(src) in globals(), class_scope
+        exec(str(src), globals(), class_scope)
         if unwrap_spec is not None:
             class_scope['file_' + name].unwrap_spec = unwrap_spec
         if exposed:

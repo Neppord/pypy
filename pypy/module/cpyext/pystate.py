@@ -199,9 +199,9 @@ def PyThreadState_Swap(space, tstate):
         old_tstate = lltype.nullptr(PyThreadState.TO)
     if tstate:
         if tstate != state.get_thread_state(space):
-            print "Error in cpyext, CPython compatibility layer:"
-            print "PyThreadState_Swap() cannot be used to switch to another"
-            print "different PyThreadState right now"
+            print("Error in cpyext, CPython compatibility layer:")
+            print("PyThreadState_Swap() cannot be used to switch to another")
+            print("different PyThreadState right now")
             raise AssertionError
         ec.cpyext_threadstate_is_current = True
     else:

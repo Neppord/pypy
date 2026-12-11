@@ -105,7 +105,7 @@ class W_FlagsObject(W_Root):
         return space.newtext(s.build())
 
 W_FlagsObject.typedef = TypeDef("numpy.flagsobj",
-    __new__ = interp2app(W_FlagsObject.descr__new__.im_func),
+    __new__ = interp2app(getattr(W_FlagsObject.descr__new__, "__func__", W_FlagsObject.descr__new__)),
 
     __getitem__ = interp2app(W_FlagsObject.descr_getitem),
     __setitem__ = interp2app(W_FlagsObject.descr_setitem),

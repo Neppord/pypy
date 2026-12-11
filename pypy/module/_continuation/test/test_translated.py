@@ -112,14 +112,14 @@ class AppTestWrapper:
         c = _continuation.continulet(switch_forever)
         for i in range(10**7):
             if i % 100000 == 0:
-                print i
+                print(i)
             c.switch()
         _vmprof.disable()
         f.close()
 
     def test_thread_switch_to_sub(self):
         try:
-            import thread, time
+            from rpython.tool.twothree import thread, time
         except ImportError:
             py.test.skip("no threads")
         c_list = []
@@ -146,7 +146,7 @@ class AppTestWrapper:
 
     def test_thread_switch_to_sub_nonstarted(self):
         try:
-            import thread, time
+            from rpython.tool.twothree import thread, time
         except ImportError:
             py.test.skip("no threads")
         c_list = []
@@ -172,7 +172,7 @@ class AppTestWrapper:
 
     def test_thread_switch_to_main(self):
         try:
-            import thread, time
+            from rpython.tool.twothree import thread, time
         except ImportError:
             py.test.skip("no threads")
         c_list = []
@@ -227,7 +227,7 @@ class ThreadTest(object):
 
 def multithreaded_test():
     try:
-        import thread
+        from rpython.tool.twothree import thread
     except ImportError:
         py.test.skip("no threads")
     ts = [ThreadTest(thread.allocate_lock()) for i in range(5)]

@@ -25,21 +25,21 @@ def _fixup_ulcase(space):
                       space.newtext('__import__')), space.newtext('string'))
     # create uppercase map string
     ul = []
-    for c in xrange(256):
+    for c in range(256):
         if rlocale.isupper(c):
             ul.append(chr(c))
     space.setattr(stringmod, space.newtext('uppercase'), space.newbytes(''.join(ul)))
 
     # create lowercase string
     ul = []
-    for c in xrange(256):
+    for c in range(256):
         if rlocale.islower(c):
             ul.append(chr(c))
     space.setattr(stringmod, space.newtext('lowercase'), space.newbytes(''.join(ul)))
 
     # create letters string
     ul = []
-    for c in xrange(256):
+    for c in range(256):
         if rlocale.isalpha(c):
             ul.append(chr(c))
     space.setattr(stringmod, space.newtext('letters'), space.newbytes(''.join(ul)))

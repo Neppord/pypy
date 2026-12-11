@@ -4,7 +4,7 @@ import py, os
 import time
 import struct
 from pypy.module.imp.importing import get_pyc_magic, _w_long
-from StringIO import StringIO
+from rpython.tool.twothree import BytesIO as StringIO
 
 from rpython.tool.udir import udir
 from zipfile import ZIP_STORED
@@ -28,7 +28,7 @@ class AppTestZipimport:
             if mtime < 0x7fffffff:
                 mtime = int(mtime)
             else:
-                mtime = int(-0x100000000L + long(mtime))
+                mtime = int(-long(0x100000000) + long(mtime))
         s = StringIO()
         try:
             _w_long(s, get_pyc_magic(space))

@@ -400,15 +400,15 @@ class AppTestPartialEvaluation:
         assert test.decode('string_escape') =='a\n\\b\x00c\td\u2045'
         assert '\\077'.decode('string_escape') == '?'
         assert '\\100'.decode('string_escape') == '@'
-        assert '\\253'.decode('string_escape') == chr(0253)
-        assert '\\312'.decode('string_escape') == chr(0312)
+        assert '\\253'.decode('string_escape') == chr(0o253)
+        assert '\\312'.decode('string_escape') == chr(0o312)
 
     def test_escape_decode_wrap_around(self):
         assert '\\400'.decode('string_escape') == chr(0)
 
     def test_escape_decode_ignore_invalid(self):
         assert '\\9'.decode('string_escape') == '\\9'
-        assert '\\01'.decode('string_escape') == chr(01)
+        assert '\\01'.decode('string_escape') == chr(0o1)
         assert '\\0f'.decode('string_escape') == chr(0) + 'f'
         assert '\\08'.decode('string_escape') == chr(0) + '8'
 

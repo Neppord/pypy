@@ -70,7 +70,7 @@ to see what constants are used, and where."""
         'DeleteKeyEx': 'interp_winreg.DeleteKeyEx',
     }
 
-    for name, value in constants.iteritems():
+    for name, value in constants.items():
         interpleveldefs[name] = "space.wrap(%s)" % (value,)
 
     import pypy.module.sys.version

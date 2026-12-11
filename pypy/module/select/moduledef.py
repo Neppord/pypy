@@ -21,7 +21,7 @@ class Module(MixedModule):
     if sys.platform.startswith('linux'):
         interpleveldefs['epoll'] = 'interp_epoll.W_Epoll'
         from pypy.module.select.interp_epoll import public_symbols
-        for symbol, value in public_symbols.iteritems():
+        for symbol, value in public_symbols.items():
             if value is not None:
                 interpleveldefs[symbol] = "space.wrap(%r)" % value
 

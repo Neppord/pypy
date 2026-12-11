@@ -364,7 +364,7 @@ class AppTestSupport(BaseNumpyAppTest):
                 return ret
 
             def __array_finalize__(self, obj):
-                print('matrix __array_finalize__',obj)
+                print(('matrix __array_finalize__',obj))
                 self._getitem = False
                 if (isinstance(obj, matrix) and obj._getitem): return
                 ndim = self.ndim
@@ -387,7 +387,7 @@ class AppTestSupport(BaseNumpyAppTest):
                 return
 
             def __getitem__(self, index):
-                print('matrix __getitem__',index)
+                print(('matrix __getitem__',index))
                 self._getitem = True
 
                 try:
@@ -670,7 +670,7 @@ class AppTestSupport(BaseNumpyAppTest):
                 self.output += 'In __array_finalize__:'
                 self.output += '   self is %s' % repr(self)
                 self.output += '   obj is %s\n' % repr(obj)
-                print self.output
+                print(self.output)
                 if obj is None: return
                 self.info = getattr(obj, 'info', None)
 
@@ -681,26 +681,26 @@ class AppTestSupport(BaseNumpyAppTest):
                 self.output += '   context is %r\n' % (context,)
                 # then just call the parent
                 ret = np.ndarray.__array_wrap__(self, out_arr, context)
-                print 'wrap',self.output
+                print(('wrap', self.output))
                 return ret 
 
         obj = MySubClass(np.arange(5), info='spam')
         assert obj.output.startswith('In __array_finalize')
         obj.output = ''
-        print 'np.arange(5) + 1'
+        print('np.arange(5) + 1')
         arr2 = np.arange(5) + 1
         assert len(obj.output) < 1
-        print 'np.add(arr2, obj)'
+        print('np.add(arr2, obj)')
         ret = np.add(arr2, obj)
         assert obj.output.startswith('In __array_wrap')
         assert 'finalize' not in obj.output
         assert ret.info == 'spam'
-        print 'np.negative(obj)'
+        print('np.negative(obj)')
         ret = np.negative(obj)
         assert ret.info == 'spam'
-        print 'obj.sum()'
+        print('obj.sum()')
         ret = obj.sum()
-        print type(ret)
+        print(type(ret))
         assert ret.info == 'spam'
 
     def test_ndarray_subclass_assigns_base(self):

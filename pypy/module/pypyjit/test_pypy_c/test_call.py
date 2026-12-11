@@ -245,10 +245,10 @@ class TestCall(BaseTestPyPyC):
         log = self.run(main, [1000])
         assert log.result == 50500
         loop, = log.loops_by_id('call')
-        print loop.ops_by_id('call')
+        print(loop.ops_by_id('call'))
         ops = log.opnames(loop.ops_by_id('call'))
         guards = [ops for ops in ops if ops.startswith('guard')]
-        print guards
+        print(guards)
         assert len(guards) <= 20
 
 

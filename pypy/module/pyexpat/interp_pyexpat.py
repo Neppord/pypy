@@ -318,7 +318,7 @@ for index, (name, params) in enumerate(HANDLERS.items()):
             %(pre_code)s
             w_result = space.call_function(handler, %(wargs)s)
             %(post_code)s
-        except OperationError, e:
+        except OperationError as e:
             if not parser._exc_info: # don't override an existing exception
                  parser._exc_info = e
             XML_StopParser(parser.itself, XML_FALSE)
@@ -327,7 +327,7 @@ for index, (name, params) in enumerate(HANDLERS.items()):
     callback = %(name)s_callback
     """ % locals())
 
-    exec src.compile()
+    exec(src.compile())
 
     c_name = 'XML_Set' + name
     callback_type = lltype.Ptr(lltype.FuncType(
@@ -418,9 +418,9 @@ XML_ExpatVersion = expat_external(
 @specialize.argtype(1)
 def newint64(space, value):
     if isinstance(value, r_ulonglong):
-        if value <= r_ulonglong(sys.maxint):
+        if value <= r_ulonglong(sys.maxsize):
             return space.newint(intmask(value))
-    elif -sys.maxint - 1 <= value <= sys.maxint:
+    elif -sys.maxsize - 1 <= value <= sys.maxsize:
         return space.newint(intmask(value))
     return space.newlong_from_rarith_int(value)
 

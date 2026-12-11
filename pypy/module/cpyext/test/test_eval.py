@@ -201,7 +201,7 @@ class TestEval(BaseApiTest):
         assert pi[0] == 123
 
         assert _PyEval_SliceIndex(space, space.wrap(1 << 66), pi) == 1
-        assert pi[0] == sys.maxint
+        assert pi[0] == sys.maxsize
 
         lltype.free(pi, flavor='raw')
 
@@ -306,15 +306,15 @@ class AppTestCall(AppTestCpythonExtensionBase):
         mod = module.exec_code(code)
         assert mod.__name__ == "cpyext_test_modname"
         assert mod.__file__ == "someFile"
-        print dir(mod)
-        print mod.__dict__
+        print(dir(mod))
+        print(mod.__dict__)
         assert mod.f(42) == 47
 
         mod = module.exec_code_ex(code)
         assert mod.__name__ == "cpyext_test_modname"
         assert mod.__file__ == "otherFile"
-        print dir(mod)
-        print mod.__dict__
+        print(dir(mod))
+        print(mod.__dict__)
         assert mod.f(42) == 47
 
         # Clean-up
@@ -334,9 +334,9 @@ class AppTestCall(AppTestCpythonExtensionBase):
         assert module.get_flags() == (0, 0)
 
         ns = {'module': module}
-        exec """from __future__ import division    \nif 1:
+        exec("""from __future__ import division    \nif 1:
                 def nested_flags():
-                    return module.get_flags()""" in ns
+                    return module.get_flags()""", ns)
         assert ns['nested_flags']() == (1, 0x2000)  # CO_FUTURE_DIVISION
 
     def test_recursive_function(self):

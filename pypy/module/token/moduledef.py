@@ -16,7 +16,7 @@ class Module(MixedModule):
 
 def _init_tokens():
     tok_name = {}
-    for tok, id in pytoken.python_tokens.iteritems():
+    for tok, id in pytoken.python_tokens.items():
         Module.interpleveldefs[tok] = "space.wrap(%d)" % (id,)
         tok_name[id] = tok
     Module.interpleveldefs["tok_name"] = "space.wrap(%r)" % (tok_name,)

@@ -39,7 +39,7 @@ class Module(MixedModule):
             }
 
     def buildloaders(cls):
-        for constant, value in rlocale.constants.iteritems():
+        for constant, value in rlocale.constants.items():
             Module.interpleveldefs[constant] = "space.wrap(%r)" % value
         super(Module, cls).buildloaders()
     buildloaders = classmethod(buildloaders)

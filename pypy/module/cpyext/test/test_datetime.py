@@ -11,7 +11,7 @@ import datetime
 class TestDatetime(BaseApiTest):
     def test_date(self, space):
         date_api = _PyDateTime_Import(space)
-        w_date = _PyDate_FromDate(space, 2010, 06, 03, date_api.c_DateType)
+        w_date = _PyDate_FromDate(space, 2010, 0o6, 0o3, date_api.c_DateType)
         assert space.unwrap(space.str(w_date)) == '2010-06-03'
 
         assert PyDate_Check(space, w_date)
@@ -38,7 +38,7 @@ class TestDatetime(BaseApiTest):
     def test_datetime(self, space):
         date_api = _PyDateTime_Import(space)
         w_date = _PyDateTime_FromDateAndTime(
-            space, 2010, 06, 03, 23, 15, 40, 123456, space.w_None,
+            space, 2010, 0o6, 0o3, 23, 15, 40, 123456, space.w_None,
             date_api.c_DateTimeType)
         assert space.unwrap(space.str(w_date)) == '2010-06-03 23:15:40.123456'
 

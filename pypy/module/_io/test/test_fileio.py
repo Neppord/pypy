@@ -44,7 +44,7 @@ class AppTestFileIO:
     def test_open_fd(self):
         import _io
         os = self.posix
-        fd = os.open(self.tmpfile, os.O_RDONLY, 0666)
+        fd = os.open(self.tmpfile, os.O_RDONLY, 0o666)
         f = _io.FileIO(fd, "rb", closefd=False)
         assert f.fileno() == fd
         assert f.closefd is False
@@ -223,7 +223,7 @@ class AppTestFileIO:
         # Test that the file is closed despite failed flush
         # and that flush() is called before file closed.
         import _io, os
-        fd = os.open(self.tmpfile, os.O_RDONLY, 0666)
+        fd = os.open(self.tmpfile, os.O_RDONLY, 0o666)
         f = _io.FileIO(fd, 'r', closefd=False)
         closed = []
         def bad_flush():

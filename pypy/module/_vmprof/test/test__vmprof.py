@@ -48,7 +48,7 @@ class AppTestVMProf(object):
                     count += 1
                     i += 2 * WORD + size
                 elif s[i] == '\x06':
-                    print(s[i:i+24])
+                    print((s[i:i+24]))
                     i += 1+8+8+8
                 elif s[i] == '\x07':
                     i += 1
@@ -72,17 +72,17 @@ class AppTestVMProf(object):
         assert no_of_codes > 10
         d = {}
 
-        exec """def foo():
+        exec("""def foo():
             pass
-        """ in d
+        """, d)
 
         gc.collect()
         gc.collect()
         _vmprof.enable(tmpfileno2, 0.01, 0, 0, 0, 0)
 
-        exec """def foo2():
+        exec("""def foo2():
             pass
-        """ in d
+        """, d)
 
         _vmprof.disable()
         s = open(self.tmpfilename2, 'rb').read()

@@ -256,7 +256,7 @@ class AppTestAbstractInst:
                 def __subclasscheck__(cls1, cls2):
                     return True
         try:
-            raise Special, ValueError()
+            exec("raise Special, ValueError()", {'Special': Special, 'ValueError': ValueError})
         except ValueError:
             pass
 

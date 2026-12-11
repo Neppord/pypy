@@ -1674,7 +1674,7 @@ class AppTestNumArray(BaseNumpyAppTest):
         assert array([True, False]).dtype is dtype(bool)
         assert array([True, 1]).dtype is dtype(int)
         assert array([1, 2, 3]).dtype is dtype(int)
-        assert array([1L, 2, 3]).dtype is dtype('q')
+        assert array([long(1), 2, 3]).dtype is dtype('q')
         assert array([1.2, True]).dtype is dtype(float)
         assert array([1.2, 5]).dtype is dtype(float)
         assert array([]).dtype is dtype(float)
@@ -1688,9 +1688,9 @@ class AppTestNumArray(BaseNumpyAppTest):
         assert array(sys.maxint + 42).dtype is dtype('Q')
         assert array([sys.maxint + 42] * 2).dtype is dtype('Q')
         assert array([sys.maxint + 42, 123]).dtype is dtype(float)
-        assert array([sys.maxint + 42, 123L]).dtype is dtype(float)
+        assert array([sys.maxint + 42, long(123)]).dtype is dtype(float)
         assert array([1+2j, 123]).dtype is dtype(complex)
-        assert array([1+2j, 123L]).dtype is dtype(complex)
+        assert array([1+2j, long(123)]).dtype is dtype(complex)
 
     def test_comparison(self):
         import operator
@@ -3846,7 +3846,7 @@ class AppTestSupport(BaseNumpyAppTest):
         k = fromstring(self.float16val, dtype='float16')
         assert k[0] == dtype('float16').type(5.)
         dt =  array([5], dtype='longfloat').dtype
-        print(dt.itemsize)
+        print((dt.itemsize))
         if dt.itemsize == 8:
             import sys
             if sys.byteorder == 'big':

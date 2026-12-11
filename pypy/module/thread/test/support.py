@@ -1,6 +1,6 @@
 import gc
 import time
-import thread
+from rpython.tool.twothree import thread
 import os
 import errno
 
@@ -22,7 +22,7 @@ def waitfor(space, w_condition, delay=1):
         if space.is_true(space.call_function(w_condition)):
             return
         adaptivedelay *= 1.05
-    print '*** timed out ***'
+    print('*** timed out ***')
 
 
 def timeout_killer(pid, delay):
@@ -36,7 +36,7 @@ def timeout_killer(pid, delay):
                     return
                 raise
         os.kill(pid, 9)
-        print "process %s killed!" % (pid,)
+        print("process %s killed!" % (pid,))
     thread.start_new_thread(kill, ())
 
 
@@ -55,7 +55,7 @@ class GenericTestThread:
                     if condition():
                         return
                     adaptivedelay *= 1.05
-                print '*** timed out ***'
+                print('*** timed out ***')
             cls.w_waitfor = plain_waitfor
 
             def py_timeout_killer(self, *args, **kwargs):
@@ -72,7 +72,7 @@ class GenericTestThread:
                 args = map(space.unwrap, args_w)
                 kwargs = dict([
                     (k, space.unwrap(v))
-                    for k, v in kwargs_w.iteritems()
+                    for k, v in kwargs_w.items()
                 ])
                 timeout_killer(*args, **kwargs)
             cls.w_timeout_killer = cls.space.wrap(interp2app(py_timeout_killer))

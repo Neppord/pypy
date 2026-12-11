@@ -48,7 +48,7 @@ class TestNumpyJit(LLJitMixin):
         d = {}
         p = Parser()
         allcodes = [p.parse(default)]
-        for name, meth in cls.__dict__.iteritems():
+        for name, meth in cls.__dict__.items():
             if name.startswith("define_"):
                 code = meth()
                 d[name[len("define_"):]] = len(allcodes)
@@ -95,7 +95,7 @@ class TestNumpyJit(LLJitMixin):
                 return float(w_res.value)
             elif isinstance(w_res, boxes.W_BoolBox):
                 return float(w_res.value)
-            print "ERROR: did not implement return type for interpreter"
+            print("ERROR: did not implement return type for interpreter")
             raise TypeError(w_res)
 
         if self.graph is None:

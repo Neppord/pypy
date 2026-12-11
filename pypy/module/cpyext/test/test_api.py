@@ -57,7 +57,7 @@ class BaseApiTest(LeakCheckingTest):
         try:
             state.check_and_raise_exception()
         except OperationError as e:
-            print e.errorstr(self.space)
+            print(e.errorstr(self.space))
             raise
         self.cleanup()
 

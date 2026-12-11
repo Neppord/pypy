@@ -54,7 +54,8 @@ class W_ZipCache(W_Root):
             raise OperationError(space.w_KeyError, space.newtext(name))
         assert isinstance(w_zipimporter, W_ZipImporter)
         w_d = space.newdict()
-        for key, info in w_zipimporter.zip_file.NameToInfo.iteritems():
+        from rpython.rlib.objectmodel import iteritems
+        for key, info in iteritems(w_zipimporter.zip_file.NameToInfo):
             if ZIPSEP != os.path.sep:
                 key = key.replace(ZIPSEP, os.path.sep)
             space.setitem(w_d, space.newtext(key), space.newtuple([

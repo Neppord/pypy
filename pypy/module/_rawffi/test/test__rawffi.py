@@ -274,7 +274,7 @@ class AppTestFfi(object):
         try:
             _rawffi.CDLL("xxxxx_this_name_does_not_exist_xxxxx")
         except OSError as e:
-            print e
+            print(e)
             assert str(e).startswith(
                 "Cannot load library xxxxx_this_name_does_not_exist_xxxxx: ")
         else:
@@ -819,7 +819,7 @@ class AppTestFfi(object):
             val = err.getvalue()
             assert 'ZeroDivisionError' in val
             assert 'callback' in val
-            assert res[0] == 0L
+            assert res[0] == long(0)
         finally:
             sys.stderr = orig
 
@@ -942,7 +942,7 @@ class AppTestFfi(object):
                 assert b[0:5] == b'x\x00\x00\x00y'
         else:
             # UCS2 build
-            print(b[0:4])
+            print((b[0:4]))
             assert b[0:4] == b'x\x00y\x00'
         a.free()
 
@@ -951,7 +951,7 @@ class AppTestFfi(object):
         a = _rawffi.Array('b')(1)
         a[0] = -5
         assert a[0] == -5
-        a[0] = 123L
+        a[0] = long(123)
         assert a[0] == 123
         a[0] = 0x97817182ab128111111111111171817d042
         assert a[0] == 0x42
@@ -964,7 +964,7 @@ class AppTestFfi(object):
         a.free()
 
         a = _rawffi.Array('B')(1)
-        a[0] = 123L
+        a[0] = long(123)
         assert a[0] == 123
         a[0] = 0x18329b1718b97d89b7198db817d042
         assert a[0] == 0x42
@@ -977,7 +977,7 @@ class AppTestFfi(object):
         a.free()
 
         a = _rawffi.Array('h')(1)
-        a[0] = 123L
+        a[0] = long(123)
         assert a[0] == 123
         a[0] = 0x9112cbc91bd91db19aaaaaaaaaaaaaa8170d42
         assert a[0] == 0x0d42
@@ -990,7 +990,7 @@ class AppTestFfi(object):
         a.free()
 
         a = _rawffi.Array('H')(1)
-        a[0] = 123L
+        a[0] = long(123)
         assert a[0] == 123
         a[0] = 0xeeeeeeeeeeeeeeeeeeeeeeeeeeeee817d042
         assert a[0] == 0xd042
@@ -1000,7 +1000,7 @@ class AppTestFfi(object):
 
         maxptr = (256 ** struct.calcsize("P")) - 1
         a = _rawffi.Array('P')(1)
-        a[0] = 123L
+        a[0] = long(123)
         assert a[0] == 123
         a[0] = 0xeeeeeeeeeeeeeeeeeeeeeeeeeeeee817d042
         assert a[0] == 0xeeeeeeeeeeeeeeeeeeeeeeeeeeeee817d042 & maxptr

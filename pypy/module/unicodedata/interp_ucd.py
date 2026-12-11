@@ -166,7 +166,7 @@ class UCD(W_Root):
             raise oefmt(space.w_ValueError, "invalid normalization form")
 
         strlen = space.len_w(w_unistr)
-        result = [0] * (strlen + strlen / 10 + 10)
+        result = [0] * (strlen + strlen // 10 + 10)
         j = 0
         resultlen = len(result)
         # Expand the character

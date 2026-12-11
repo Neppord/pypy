@@ -261,7 +261,7 @@ class AppTestSysModulePortedFromCPython:
                 eh(*sys.exc_info())
 
             sys.stderr = savestderr
-            print repr(err.getvalue())
+            print((repr(err.getvalue())))
             assert err.getvalue().endswith("ValueError: %s\n" % expectedoutput)
 
     def test_excepthook_flushes_stdout(self):
@@ -275,12 +275,12 @@ class AppTestSysModulePortedFromCPython:
         try:
             raise ValueError(42)
         except ValueError as exc:
-            print "hello"     # with end-of-line
+            print("hello")     # with end-of-line
             eh(*sys.exc_info())
         try:
             raise ValueError(42)
         except ValueError as exc:
-            print 123, 456,     # no end-of-line here
+            exec('print 123, 456,')     # no end-of-line here
             assert sys.stdout.softspace
             eh(*sys.exc_info())
             assert not sys.stdout.softspace
@@ -618,7 +618,7 @@ class AppTestSysModulePortedFromCPython:
         import sys
         found = []
         def do_tracing(f, *args):
-            print f.f_code.co_filename, f.f_lineno, args
+            print((f.f_code.co_filename, f.f_lineno, args))
             if f.f_code.co_filename == 'foobar':
                 found.append(args[0])
             return do_tracing
@@ -626,7 +626,7 @@ class AppTestSysModulePortedFromCPython:
                      'foobar', 'exec')
         sys.settrace(do_tracing)
         try:
-            exec co in {}
+            exec(co, {})
         except IOError:
             pass
         sys.settrace(None)

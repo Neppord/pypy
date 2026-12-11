@@ -77,8 +77,8 @@ class AppTestMarshal:
         self.marshal_check(case)
 
     def test_long(self):
-        self.marshal_check(42L)
-        case = -1234567890123456789012345678901234567890L
+        self.marshal_check(long(42))
+        case = -1234567890123456789012345678901234567890
         self.marshal_check(case)
 
     def test_hello_____not_interned(self):
@@ -208,7 +208,7 @@ class AppTestSmallLong(AppTestMarshal):
 
     def test_smalllong(self):
         import __pypy__
-        x = -123456789012345L
+        x = -long(123456789012345)
         assert 'SmallLong' in __pypy__.internal_repr(x)
         y = self.marshal_check(x)
         assert y == x

@@ -24,13 +24,13 @@ class TestJitTraceInteraction(object):
 
         f(10)
         sys.settrace(None)
-        print printed
+        print(printed)
         assert l == [('g', 'call'), ('g', 'line'), ('g', 'line'), ('g', 'line'), ('g', 'return')] * 4
         l1 = l
         l = []
         printed = []
         f(10000)
         sys.settrace(None)
-        print printed
+        print(printed)
 
         assert l == l1

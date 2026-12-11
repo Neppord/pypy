@@ -1,4 +1,5 @@
-import new
+import types
+from rpython.tool.twothree import PY2
 from pypy.interpreter.error import OperationError, oefmt
 from pypy.interpreter.executioncontext import report_error
 from pypy.interpreter.gateway import interp2app, unwrap_spec
@@ -672,14 +673,16 @@ class W_InstanceObject(W_Root):
 
 rawdict = {}
 
+def _make_unbound_method(func):
+    if PY2:
+        return types.MethodType(func, None, W_InstanceObject)
+    return func
+
 # unary operations
 for op in "neg pos abs invert trunc float oct hex enter reversed".split():
     specialname = "__%s__" % (op, )
     # fool the gateway logic by giving it a real unbound method
-    meth = new.instancemethod(
-        make_unary_instance_method(specialname),
-        None,
-        W_InstanceObject)
+    meth = _make_unbound_method(make_unary_instance_method(specialname))
     rawdict[specialname] = interp2app(meth)
 
 # binary operations that return NotImplemented if they fail
@@ -687,10 +690,8 @@ for op in "neg pos abs invert trunc float oct hex enter reversed".split():
 for op in 'eq ne gt lt ge le coerce imod iand ipow itruediv ilshift ixor irshift ifloordiv idiv isub imul iadd ior'.split():
     specialname = "__%s__" % (op, )
     # fool the gateway logic by giving it a real unbound method
-    meth = new.instancemethod(
-        make_binary_returning_notimplemented_instance_method(specialname),
-        None,
-        W_InstanceObject)
+    meth = _make_unbound_method(
+        make_binary_returning_notimplemented_instance_method(specialname))
     rawdict[specialname] = interp2app(meth)
 
 for op in "or and xor lshift rshift add sub mul div mod divmod floordiv truediv".split():
@@ -698,9 +699,9 @@ for op in "or and xor lshift rshift add sub mul div mod divmod floordiv truediv"
     rspecialname = "__r%s__" % (op, )
     func, rfunc = make_binary_instance_method(op)
     # fool the gateway logic by giving it a real unbound method
-    meth = new.instancemethod(func, None, W_InstanceObject)
+    meth = _make_unbound_method(func)
     rawdict[specialname] = interp2app(meth)
-    rmeth = new.instancemethod(rfunc, None, W_InstanceObject)
+    rmeth = _make_unbound_method(rfunc)
     rawdict[rspecialname] = interp2app(rmeth)
 
 

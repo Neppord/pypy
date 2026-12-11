@@ -169,7 +169,7 @@ class W_FileIO(W_RawIOBase):
                 from pypy.module.posix.interp_posix import dispatch_filename
                 try:
                     self.fd = dispatch_filename(open)(
-                        space, w_name, flags, 0666)
+                        space, w_name, flags, 0o666)
                 except OSError as e:
                     raise wrap_oserror2(space, e, w_name,
                                         w_exception_class=space.w_IOError)
@@ -456,7 +456,7 @@ class W_FileIO(W_RawIOBase):
 
 W_FileIO.typedef = TypeDef(
     '_io.FileIO', W_RawIOBase.typedef,
-    __new__  = interp2app(W_FileIO.descr_new.im_func),
+    __new__  = interp2app(getattr(W_FileIO.descr_new, "__func__", W_FileIO.descr_new)),
     __init__  = interp2app(W_FileIO.descr_init),
     __repr__ = interp2app(W_FileIO.repr_w),
 

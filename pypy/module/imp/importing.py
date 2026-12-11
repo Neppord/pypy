@@ -1114,7 +1114,7 @@ def write_compiled_module(space, co, cpathname, src_mode, src_mtime):
                                   space.newint(MARSHAL_VERSION_FOR_PYC))
         strbuf = space.text_w(w_str)
     except OperationError as e:
-        if e.async(space):
+        if e.async_(space):
             raise
         #print "Problem while marshalling %s, skipping" % cpathname
         return
@@ -1122,7 +1122,7 @@ def write_compiled_module(space, co, cpathname, src_mode, src_mtime):
     # Careful here: we must not crash nor leave behind something that looks
     # too much like a valid pyc file but really isn't one.
     #
-    mode = src_mode & ~0111
+    mode = src_mode & ~0o111
     try:
         stream = open_exclusive(space, cpathname, mode)
     except (OSError, StreamErrors):

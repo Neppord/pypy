@@ -1,3 +1,4 @@
+from __future__ import print_function
 from rpython.rlib.objectmodel import we_are_translated, specialize
 from rpython.rtyper.lltypesystem import rffi, lltype
 from pypy.interpreter.error import OperationError, oefmt
@@ -85,14 +86,14 @@ class State:
         if not self.space.config.translating:
             def dealloc_trigger():
                 from pypy.module.cpyext.pyobject import PyObject, decref
-                print 'dealloc_trigger...'
+                print('dealloc_trigger...')
                 while True:
                     ob = rawrefcount.next_dead(PyObject)
                     if not ob:
                         break
-                    print 'deallocating PyObject', ob
+                    print('deallocating PyObject', ob)
                     decref(space, ob)
-                print 'dealloc_trigger DONE'
+                print('dealloc_trigger DONE')
                 return "RETRY"
             rawrefcount.init(dealloc_trigger)
         else:

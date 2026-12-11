@@ -12,8 +12,8 @@ from pypy.interpreter.gateway import (
 from pypy.interpreter.typedef import GetSetProperty, TypeDef
 
 READABLE, WRITABLE = range(1, 3)
-PY_SSIZE_T_MAX = sys.maxint
-PY_SSIZE_T_MIN = -sys.maxint - 1
+PY_SSIZE_T_MAX = sys.maxsize
+PY_SSIZE_T_MIN = -sys.maxsize - 1
 
 class State(object):
     def __init__(self, space):
@@ -358,7 +358,7 @@ class W_FileConnection(W_BaseConnection):
 
 W_FileConnection.typedef = TypeDef(
     '_multiprocessing.Connection', W_BaseConnection.typedef,
-    __new__ = interp2app(W_FileConnection.descr_new_file.im_func),
+    __new__ = interp2app(getattr(W_FileConnection.descr_new_file, "__func__", W_FileConnection.descr_new_file)),
     fileno = interp2app(W_FileConnection.fileno),
 )
 
@@ -538,6 +538,6 @@ class W_PipeConnection(W_BaseConnection):
 if sys.platform == 'win32':
     W_PipeConnection.typedef = TypeDef(
         '_multiprocessing.PipeConnection', W_BaseConnection.typedef,
-        __new__ = interp2app(W_PipeConnection.descr_new_pipe.im_func),
+        __new__ = interp2app(getattr(W_PipeConnection.descr_new_pipe, "__func__", W_PipeConnection.descr_new_pipe)),
         fileno = interp2app(W_PipeConnection.fileno),
     )

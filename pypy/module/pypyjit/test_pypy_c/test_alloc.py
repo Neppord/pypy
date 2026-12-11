@@ -1,3 +1,4 @@
+from __future__ import print_function
 import py, sys
 from pypy.module.pypyjit.test_pypy_c.test_00_model import BaseTestPyPyC
 
@@ -11,7 +12,7 @@ class TestAlloc(BaseTestPyPyC):
             yield self.newstr_constant_size, size
 
     def newstr_constant_size(self, size):
-        print 'size =', size
+        print('size =', size)
         src = """if 1:
                     N = %(size)d
                     part_a = 'a' * N

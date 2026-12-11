@@ -97,9 +97,9 @@ def ldexp(space, w_x,  w_i):
             if not e.match(space, space.w_OverflowError):
                 raise
             if space.is_true(space.lt(w_i, space.newint(0))):
-                exp = -sys.maxint
+                exp = -sys.maxsize
             else:
-                exp = sys.maxint
+                exp = sys.maxsize
     else:
         raise oefmt(space.w_TypeError, "integer required for second argument")
     try:

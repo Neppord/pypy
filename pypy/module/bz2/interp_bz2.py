@@ -115,7 +115,7 @@ if BZ_CONFIG_ERROR:
         # callers wouldn't be able to handle it anyway
         def _bzs_total_out(bzs):
             if rffi.getintfield(bzs, 'c_total_out_hi32') != 0 or \
-                   rffi.getintfield(bzs, 'c_total_out_lo32') > sys.maxint:
+                   rffi.getintfield(bzs, 'c_total_out_lo32') > sys.maxsize:
                 raise MemoryError
             return rffi.getintfield(bzs, 'c_total_out_lo32')
 else:
@@ -292,7 +292,7 @@ class W_BZ2File(W_File):
         self.fdopenstream(stream, fd, mode, w_name)
 
     _exposed_method_names = []
-    W_File._decl.im_func(locals(), "bz2__init__",
+    getattr(W_File._decl, "__func__", W_File._decl)(locals(), "bz2__init__",
                          """Opens a BZ2-compressed file.""",
                          wrapresult="space.w_None")
     # XXX ^^^ hacking hacking... can't just use the name "__init__" again
@@ -760,7 +760,7 @@ def compress(space, data, compresslevel=9):
             # conforming to bz2 manual, this is large enough to fit compressed
             # data in one shot. We will check it later anyway.
             with OutBuffer(bzs,
-                           in_bufsize + (in_bufsize / 100 + 1) + 600) as out:
+                           in_bufsize + (in_bufsize // 100 + 1) + 600) as out:
 
                 bzerror = BZ2_bzCompressInit(bzs, compresslevel, 0, 0)
                 if bzerror != BZ_OK:

@@ -86,8 +86,8 @@ class AppTestRandom:
     def test_seedargs(self):
         import _random
         rnd = _random.Random()
-        for arg in [None, 0, 0L, 1, 1L, -1, -1L, 10**20, -(10**20),
-                    3.14, 1+2j, 'a', tuple('abc'), 0xffffffffffL]:
+        for arg in [None, 0, long(0), 1, long(1), -1, -long(1), 10**20, -(10**20),
+                    3.14, 1+2j, 'a', tuple('abc'), long(0xffffffffff)]:
             rnd.seed(arg)
         for arg in [range(3), dict(one=1)]:
             raises(TypeError, rnd.seed, arg)

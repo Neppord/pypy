@@ -1,4 +1,5 @@
 from __future__ import with_statement
+from __future__ import print_function
 """
 This file is OBSCURE.  Really.  The purpose is to avoid copying and changing
 'test_c.py' from cffi/c/ in the original CFFI repository:
@@ -124,23 +125,23 @@ tmpdir = udir.join('test_c').ensure(dir=1)
 
 tmpname = tmpdir.join('_test_c.py')
 with tmpname.open('w') as f:
-    print >> f, "import pytest"
+    print("import pytest", file=f)
     for func in lst:
-        print >> f, 'def %s(self):' % (func,)
-        print >> f, '    import _all_test_c'
-        print >> f, '    _all_test_c.%s()' % (func,)
+        print('def %s(self):' % (func,), file=f)
+        print('    import _all_test_c', file=f)
+        print('    _all_test_c.%s()' % (func,), file=f)
 
 tmpname2 = tmpdir.join('_all_test_c.py')
 with tmpname2.open('w') as f:
-    print >> f, 'import sys'
-    print >> f, 'from _cffi_backend import %s' % all_names
-    print >> f, 'is_musl = False'
-    print >> f, 'class py:'
-    print >> f, '    class test:'
-    print >> f, '        raises = staticmethod(raises)'
-    print >> f, '        skip = staticmethod(skip)'
-    print >> f, 'pytest = py.test'
-    print >> f, backend_test_c.read()
+    print('import sys', file=f)
+    print('from _cffi_backend import %s' % all_names, file=f)
+    print('is_musl = False', file=f)
+    print('class py:', file=f)
+    print('    class test:', file=f)
+    print('        raises = staticmethod(raises)', file=f)
+    print('        skip = staticmethod(skip)', file=f)
+    print('pytest = py.test', file=f)
+    print(backend_test_c.read(), file=f)
 
 
 mod = tmpname.pyimport()

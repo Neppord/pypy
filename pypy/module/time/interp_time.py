@@ -262,7 +262,7 @@ def _init_timezone(space):
                 janname = _time_zones[janzone - 12]
             janzone = janzone * 3600
             # about July 11th
-            tt = t + YEAR / 2
+            tt = t + YEAR // 2
             t_ref[0] = rffi.cast(rffi.TIME_T, tt)
             p = c_localtime(t_ref)
             q = c_gmtime(t_ref)
@@ -299,7 +299,7 @@ def _init_timezone(space):
             janzone = -p.c_tm_gmtoff
             tm_zone = rffi.charp2str(p.c_tm_zone)
             janname = ["   ", tm_zone][bool(tm_zone)]
-            tt = t + YEAR / 2
+            tt = t + YEAR // 2
             t_ref[0] = rffi.cast(rffi.TIME_T, tt)
             p = c_localtime(t_ref)
             lltype.free(t_ref, flavor='raw')
@@ -366,7 +366,7 @@ else:
         # interrupted.
         main_thread = space.fromcache(State).main_thread
         interruptible = (main_thread == thread.get_ident())
-        MAX = sys.maxint / 1000.0 # > 24 days
+        MAX = sys.maxsize / 1000.0 # > 24 days
         while secs > MAX:
             _simple_sleep(space, MAX, interruptible)
             secs -= MAX

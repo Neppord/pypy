@@ -12,7 +12,7 @@ from rpython.rtyper.lltypesystem import rffi, lltype, llmemory
 
 from rpython.rlib import jit, rdynload, rweakref, rgc
 from rpython.rlib import jit_libffi, clibffi
-from rpython.rlib.objectmodel import we_are_translated, keepalive_until_here
+from rpython.rlib.objectmodel import we_are_translated, keepalive_until_here, iteritems
 
 from pypy.module._cffi_backend import ctypefunc
 from pypy.module._cppyy import converter, executor, ffitypes, helper
@@ -506,7 +506,7 @@ MethodWithProps.typedef = TypeDef(
     __doc__ = """cpp_instancemethod(function, instance, class)
 
 Create an instance method object.""",
-    __new__          = interp2app(MethodWithProps.descr_method__new__.im_func),
+    __new__          = interp2app(getattr(MethodWithProps.descr_method__new__, "__func__", MethodWithProps.descr_method__new__)),
     __call__         = interp2app(MethodWithProps.descr_method_call),
     __get__          = interp2app(MethodWithProps.descr_method_get),
     im_func          = interp_attrproperty_w('w_function', cls=MethodWithProps),
@@ -1361,7 +1361,7 @@ class W_CPPClassDecl(W_CPPScopeDecl):
                 pass          # just means there's no __setitem__ either
 
         # create the overloads from the method sets
-        for pyname, methods in methods_tmp.iteritems():
+        for pyname, methods in iteritems(methods_tmp):
             ftype = ftype_tmp[pyname]
             CPPMethodSort(methods).sort()
             if ftype & FUNCTION_IS_CONSTRUCTOR:

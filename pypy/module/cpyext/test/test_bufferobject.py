@@ -119,5 +119,5 @@ class AppTestBufferObject(AppTestCpythonExtensionBase):
             try:
                 module.test_mod(block)
             except ValueError as e:
-                print("%s at it=%d" % (e, j))
+                print(("%s at it=%d" % (e, j)))
                 assert False

@@ -1,5 +1,6 @@
 import functools
 import math
+from rpython.tool.twothree import unichr
 from rpython.rlib.unroll import unrolling_iterable
 from rpython.rlib.rutf8 import Utf8StringIterator, codepoints_in_utf8, Utf8StringBuilder
 from pypy.interpreter.error import OperationError, oefmt
@@ -231,7 +232,7 @@ class Primitive(object):
 
     def fill(self, storage, width, native, box, start, stop, offset, gcstruct):
         value = self.unbox(box)
-        for i in xrange(start, stop, width):
+        for i in range(start, stop, width):
             self._write(storage, i, offset, value, native)
 
     def runpack_str(self, space, s, native):
@@ -590,7 +591,7 @@ class Integer(Primitive):
         if decimals < 0:
             # No ** in rpython
             factor = 1
-            for i in xrange(-decimals):
+            for i in range(-decimals):
                 factor *=10
             #int does floor division, we want toward zero
             if raw < 0:
@@ -1298,7 +1299,7 @@ class ComplexFloating(object):
 
     def fill(self, storage, width, native, box, start, stop, offset, gcstruct):
         value = self.unbox(box)
-        for i in xrange(start, stop, width):
+        for i in range(start, stop, width):
             self._write(storage, i, offset, value, native)
 
     @complex_binary_op
@@ -1890,7 +1891,7 @@ class ObjectType(Primitive, BaseType):
 
     def fill(self, storage, width, native, box, start, stop, offset, gcstruct):
         value = self.unbox(box)
-        for i in xrange(start, stop, width):
+        for i in range(start, stop, width):
             self._write(storage, i, offset, value, gcstruct)
 
     def unbox(self, box):
@@ -2255,7 +2256,7 @@ class StringType(FlexibleType):
         return bool(self.to_str(v))
 
     def fill(self, storage, width, native, box, start, stop, offset, gcstruct):
-        for i in xrange(start, stop, width):
+        for i in range(start, stop, width):
             self._store(storage, i, offset, box, width)
 
 class UnicodeType(FlexibleType):
@@ -2389,7 +2390,7 @@ class UnicodeType(FlexibleType):
 
     def fill(self, storage, width, native, box, start, stop, offset, gcstruct):
         assert isinstance(box, boxes.W_UnicodeBox)
-        for i in xrange(start, stop, width):
+        for i in range(start, stop, width):
             self._store(storage, i, offset, box, width)
 
 
@@ -2557,7 +2558,7 @@ class RecordType(FlexibleType):
     def fill(self, storage, width, native, box, start, stop, offset, gcstruct):
         assert isinstance(box, boxes.W_VoidBox)
         assert width == box.dtype.elsize
-        for i in xrange(start, stop, width):
+        for i in range(start, stop, width):
             self._store(storage, i, offset, box, width)
 
     def byteswap(self, w_v):

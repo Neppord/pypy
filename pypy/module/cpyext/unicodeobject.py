@@ -1,4 +1,5 @@
 from rpython.rtyper.lltypesystem import rffi, lltype
+from rpython.tool.twothree import unichr
 from rpython.rlib import rstring
 from rpython.rlib.rarithmetic import widen
 from rpython.tool.sourcetools import func_renamer

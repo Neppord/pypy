@@ -4,7 +4,7 @@ from pypy.interpreter.gateway import interp2app
 
 class BaseAppTestDtypes(BaseNumpyAppTest):
     def setup_class(cls):
-        BaseNumpyAppTest.setup_class.im_func(cls)
+        getattr(BaseNumpyAppTest.setup_class, "__func__", BaseNumpyAppTest.setup_class)(cls)
         if option.runappdirect:
             import platform
             bits, linkage = platform.architecture()
@@ -25,8 +25,8 @@ class AppTestDtypes(BaseAppTestDtypes):
             # running on dummy module
             from numpy import typeinfo
         assert typeinfo['Number'] == np.number
-        assert typeinfo['LONGLONG'] == ('q', 9, 64, 8, 9223372036854775807L,
-                                        -9223372036854775808L, np.longlong)
+        assert typeinfo['LONGLONG'] == ('q', 9, 64, 8, long(9223372036854775807),
+                                        -9223372036854775808, np.longlong)
         assert typeinfo['VOID'] == ('V', 20, 0, 1, np.void)
         assert typeinfo['BOOL'] == ('?', 0, 8, 1, 1, 0, np.bool_)
         assert typeinfo['CFLOAT'] == ('F', 14, 64, 8, np.complex64)
@@ -705,7 +705,7 @@ class AppTestTypes(BaseAppTestDtypes):
         assert numpy.int64(9223372036854775807) == 9223372036854775807
         assert numpy.int64(-9223372036854775807) == -9223372036854775807
         raises(OverflowError, numpy.int64, 9223372036854775808)
-        raises(OverflowError, numpy.int64, 9223372036854775808L)
+        raises(OverflowError, numpy.int64, 9223372036854775808)
 
     def test_uint64(self):
         import numpy

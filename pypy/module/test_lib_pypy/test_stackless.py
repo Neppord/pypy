@@ -18,7 +18,7 @@ SHOW_STRANGE = False
 
 def dprint(txt):
     if SHOW_STRANGE:
-        print txt
+        print(txt)
 
 class Test_Stackless:
 

@@ -434,7 +434,7 @@ class W_Profiler(W_Root):
         elif self.time_unit > 0.0:
             factor = self.time_unit
         else:
-            factor = 1.0 / sys.maxint
+            factor = 1.0 / sys.maxsize
         return stats(space, self.data.values() + self.builtin_data.values(),
                      factor)
 

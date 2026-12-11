@@ -377,7 +377,7 @@ class W_ISlice(W_Root):
         try:
             result = space.int_w(space.int(w_obj))    # CPython allows floats as parameters
         except OperationError as e:
-            if e.async(space):
+            if e.async_(space):
                 raise
             result = -1
         if result < minimum:
@@ -1208,7 +1208,7 @@ class W_Combinations(W_Root):
         if self.last_result_w is None:
             # On the first pass, initialize result tuple using the indices
             result_w = [None] * self.r
-            for i in xrange(self.r):
+            for i in range(self.r):
                 index = self.indices[i]
                 result_w[i] = self.pool_w[index]
         else:
@@ -1230,12 +1230,12 @@ class W_Combinations(W_Root):
             # Then move back to the right setting each index to its lowest
             # possible value
             self.indices[i] += 1
-            for j in xrange(i + 1, self.r):
+            for j in range(i + 1, self.r):
                 self.indices[j] = self.max_index(j)
 
             # Update the result for the new indices starting with i, the
             # leftmost index that changed
-            for i in xrange(i, self.r):
+            for i in range(i, self.r):
                 index = self.indices[i]
                 w_elem = self.pool_w[index]
                 result_w[i] = w_elem

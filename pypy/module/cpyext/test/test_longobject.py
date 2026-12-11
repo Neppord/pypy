@@ -16,25 +16,25 @@ class TestLongObject(BaseApiTest):
         assert isinstance(w_value, W_LongObject)
         assert space.unwrap(w_value) == 3
 
-        w_value = api.PyLong_FromLong(sys.maxint)
+        w_value = api.PyLong_FromLong(sys.maxsize)
         assert isinstance(w_value, W_LongObject)
-        assert space.unwrap(w_value) == sys.maxint
+        assert space.unwrap(w_value) == sys.maxsize
 
     def test_aslong(self, space):
-        w_value = PyLong_FromLong(space, (sys.maxint - 1) / 2)
+        w_value = PyLong_FromLong(space, (sys.maxsize - 1) / 2)
         assert isinstance(w_value, W_LongObject)
 
         w_value = space.mul(w_value, space.wrap(2))
         assert isinstance(w_value, W_LongObject)
         value = PyLong_AsLong(space, w_value)
-        assert value == (sys.maxint - 1)
+        assert value == (sys.maxsize - 1)
 
         w_value = space.mul(w_value, space.wrap(2))
         with pytest.raises(OperationError) as excinfo:
             PyLong_AsLong(space, w_value)
         assert excinfo.value.w_type is space.w_OverflowError
         value = PyLong_AsUnsignedLong(space, w_value)
-        assert value == (sys.maxint - 1) * 2
+        assert value == (sys.maxsize - 1) * 2
 
         with pytest.raises(OperationError) as excinfo:
             PyLong_AsUnsignedLong(space, space.newint(-1))
@@ -56,11 +56,11 @@ class TestLongObject(BaseApiTest):
         assert api.PyLong_AsDouble(w_value) == -12
 
     def test_type_check(self, space, api):
-        w_l = space.wrap(sys.maxint + 1)
+        w_l = space.wrap(sys.maxsize + 1)
         assert PyLong_Check(space, w_l)
         assert PyLong_CheckExact(space, w_l)
 
-        w_i = space.wrap(sys.maxint)
+        w_i = space.wrap(sys.maxsize)
         assert not PyLong_Check(space, w_i)
         assert not PyLong_CheckExact(space, w_i)
 
@@ -103,9 +103,9 @@ class TestLongObject(BaseApiTest):
     def test_as_long_and_overflow(self, space, api):
         overflow = lltype.malloc(rffi.CArrayPtr(rffi.INT_real).TO, 1, flavor='raw')
         assert api.PyLong_AsLongAndOverflow(
-            space.wrap(sys.maxint), overflow) == sys.maxint
+            space.wrap(sys.maxsize), overflow) == sys.maxsize
         assert api.PyLong_AsLongAndOverflow(
-            space.wrap(-sys.maxint - 2), overflow) == -1
+            space.wrap(-sys.maxsize - 2), overflow) == -1
         assert not api.PyErr_Occurred()
         assert overflow[0] == -1
         lltype.free(overflow, flavor='raw')
@@ -147,9 +147,10 @@ class TestLongObject(BaseApiTest):
         assert api.PyLong_AsVoidPtr(w_l) == p
 
     def test_sign_and_bits(self, space, api):
-        assert api._PyLong_Sign(space.wraplong(0L)) == 0
-        assert api._PyLong_Sign(space.wraplong(2L)) == 1
-        assert api._PyLong_Sign(space.wraplong(-2L)) == -1
+        from rpython.tool.twothree import long_type
+        assert api._PyLong_Sign(space.wraplong(long_type(0))) == 0
+        assert api._PyLong_Sign(space.wraplong(long_type(2))) == 1
+        assert api._PyLong_Sign(space.wraplong(long_type(-2))) == -1
 
         assert api._PyLong_NumBits(space.wrap(0)) == 0
         assert api._PyLong_NumBits(space.wrap(1)) == 1
@@ -290,24 +291,24 @@ class AppTestLongObject(AppTestCpythonExtensionBase):
                  return result;
              """),
             ])
-        s = module.as_bytearray(0x41BC9AL, 4, True, False)
+        s = module.as_bytearray(long(0x41BC9A), 4, True, False)
         assert s == "\x9A\xBC\x41\x00"
-        s = module.as_bytearray(0x41BC9AL, 4, False, False)
+        s = module.as_bytearray(long(0x41BC9A), 4, False, False)
         assert s == "\x00\x41\xBC\x9A"
-        s = module.as_bytearray(0x41BC9AL, 3, True, False)
+        s = module.as_bytearray(long(0x41BC9A), 3, True, False)
         assert s == "\x9A\xBC\x41"
-        s = module.as_bytearray(0x41BC9AL, 3, True, True)
+        s = module.as_bytearray(long(0x41BC9A), 3, True, True)
         assert s == "\x9A\xBC\x41"
-        s = module.as_bytearray(0x9876L, 2, True, False)
+        s = module.as_bytearray(long(0x9876), 2, True, False)
         assert s == "\x76\x98"
-        s = module.as_bytearray(0x9876L - 0x10000L, 2, True, True)
+        s = module.as_bytearray(long(0x9876) - long(0x10000), 2, True, True)
         assert s == "\x76\x98"
         raises(OverflowError, module.as_bytearray,
-                              0x9876L, 2, False, True)
+                              long(0x9876), 2, False, True)
         raises(OverflowError, module.as_bytearray,
-                              -1L, 2, True, False)
+                              -long(1), 2, True, False)
         raises(OverflowError, module.as_bytearray,
-                              0x1234567L, 3, True, False)
+                              long(0x1234567), 3, True, False)
 
     def test_fromunicode(self):
         module = self.import_extension('foo', [

@@ -33,7 +33,8 @@ def gethostbyname(space, host):
         raise converted_error(space, e)
     return space.newtext(ip)
 
-def common_wrapgethost(space, (name, aliases, address_list)):
+def common_wrapgethost(space, hostinfo):
+    name, aliases, address_list = hostinfo
     aliases = [space.newtext(alias) for alias in aliases]
     address_list = [space.newtext(addr.get_host()) for addr in address_list]
     return space.newtuple([space.newtext(name),

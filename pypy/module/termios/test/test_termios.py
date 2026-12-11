@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 import sys
 import py
@@ -24,7 +25,7 @@ class TestTermios(object):
         cls.pexpect = pexpect
 
     def _spawn(self, *args, **kwds):
-        print 'SPAWN:', args, kwds
+        print('SPAWN:', args, kwds)
         kwds.setdefault('timeout', 600)
         child = self.pexpect.spawn(*args, **kwds)
         child.logfile = sys.stdout

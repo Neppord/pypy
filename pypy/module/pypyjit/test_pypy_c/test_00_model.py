@@ -1,4 +1,5 @@
 from __future__ import with_statement
+from __future__ import print_function
 import sys, os
 import types
 import subprocess
@@ -23,7 +24,7 @@ class BaseTestPyPyC(object):
         cls.tmpdir.ensure(dir=True)
 
     def setup_method(self, meth):
-        self.filepath = self.tmpdir.join(meth.im_func.func_name + '.py')
+        self.filepath = self.tmpdir.join(getattr(meth, "__func__", meth).func_name + '.py')
 
     def run(self, func_or_src, args=[], import_site=False,
             discard_stdout_before_last_line=False, **jitopts):
@@ -75,8 +76,8 @@ class BaseTestPyPyC(object):
         #    stderr = ''
         #assert not stderr
         if stderr:
-            print '*** stderr of the subprocess: ***'
-            print stderr
+            print('*** stderr of the subprocess: ***')
+            print(stderr)
         #
         if discard_stdout_before_last_line:
             stdout = stdout.splitlines(True)[-1]
@@ -111,7 +112,7 @@ class TestLog(object):
             a = 0 # ID: myline
             return a
         #
-        start_lineno = f.func_code.co_firstlineno
+        start_lineno = f.__code__.co_firstlineno
         code = disassembler.dis(f)
         ids = find_ids_range(code)
         assert len(ids) == 1
@@ -433,7 +434,7 @@ class TestRunPyPyC(BaseTestPyPyC):
         import pytest
         def f():
             import sys
-            print >> sys.stderr, 'SKIP: foobar'
+            print('SKIP: foobar', file=sys.stderr)
         #
         raises(pytest.skip.Exception, "self.run(f, [])")
 

@@ -172,7 +172,7 @@ class AppTestImpModule:
         with open(file_name, "wb") as f:
             f.write(code)
         compiled_name = file_name + ("c" if __debug__ else "o")
-        chmod(file_name, 0777)
+        chmod(file_name, 0o777)
 
         # Setup
         sys_path = path[:]

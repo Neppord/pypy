@@ -40,7 +40,7 @@ from pypy.interpreter.error import OperationError, oefmt
 # other.
 
 BLOCKLEN = 62
-CENTER   = ((BLOCKLEN - 1) / 2)
+CENTER   = ((BLOCKLEN - 1) // 2)
 
 class Block(object):
     __slots__ = ('leftlink', 'rightlink', 'data')
@@ -87,7 +87,7 @@ extend_jmp = jit.JitDriver(
 class W_Deque(W_Root):
     def __init__(self, space):
         self.space = space
-        self.maxlen = sys.maxint
+        self.maxlen = sys.maxsize
         self.clear()
         check_nonneg(self.leftindex)
         check_nonneg(self.rightindex)
@@ -115,7 +115,7 @@ class W_Deque(W_Root):
     def init(self, w_iterable=None, w_maxlen=None):
         space = self.space
         if space.is_none(w_maxlen):
-            maxlen = sys.maxint
+            maxlen = sys.maxsize
         else:
             maxlen = space.gateway_nonnegint_w(w_maxlen)
         self.maxlen = maxlen
@@ -414,7 +414,7 @@ class W_Deque(W_Root):
     def copy(self):
         "Return a shallow copy of a deque."
         space = self.space
-        if self.maxlen == sys.maxint:
+        if self.maxlen == sys.maxsize:
             return space.call_function(space.type(self), self)
         else:
             return space.call_function(space.type(self), self,
@@ -427,14 +427,14 @@ class W_Deque(W_Root):
         w_dict = space.findattr(self, space.newtext('__dict__'))
         w_list = space.call_function(space.w_list, self)
         if w_dict is None:
-            if self.maxlen == sys.maxint:
+            if self.maxlen == sys.maxsize:
                 result = [
                     w_type, space.newtuple([w_list])]
             else:
                 result = [
                     w_type, space.newtuple2(w_list, space.newint(self.maxlen))]
         else:
-            if self.maxlen == sys.maxint:
+            if self.maxlen == sys.maxsize:
                 w_len = space.w_None
             else:
                 w_len = space.newint(self.maxlen)
@@ -443,7 +443,7 @@ class W_Deque(W_Root):
         return space.newtuple(result)
 
     def get_maxlen(space, self):
-        if self.maxlen == sys.maxint:
+        if self.maxlen == sys.maxsize:
             return self.space.w_None
         else:
             return self.space.newint(self.maxlen)

@@ -58,10 +58,10 @@ class W_GetSetPropertyEx(GetSetProperty):
             # XXX dead code?
             doc = rffi.charp2str(getset.c_doc)
         if getset.c_get:
-            fget = GettersAndSetters.getter.im_func
+            fget = getattr(GettersAndSetters.getter, "__func__", GettersAndSetters.getter)
         if getset.c_set:
-            fset = GettersAndSetters.setter.im_func
-            fdel = GettersAndSetters.deleter.im_func
+            fset = getattr(GettersAndSetters.setter, "__func__", GettersAndSetters.setter)
+            fdel = getattr(GettersAndSetters.deleter, "__func__", GettersAndSetters.deleter)
         GetSetProperty.__init__(self, fget, fset, fdel, doc,
                                 cls=None, use_closure=True,
                                 tag="cpyext_1")
@@ -104,10 +104,10 @@ class W_MemberDescr(GetSetProperty):
         doc = set = None
         if member.c_doc:
             doc = rffi.charp2str(member.c_doc)
-        get = GettersAndSetters.member_getter.im_func
-        del_ = GettersAndSetters.member_delete.im_func
+        get = getattr(GettersAndSetters.member_getter, "__func__", GettersAndSetters.member_getter)
+        del_ = getattr(GettersAndSetters.member_delete, "__func__", GettersAndSetters.member_delete)
         if not (flags & structmemberdefs.READONLY):
-            set = GettersAndSetters.member_setter.im_func
+            set = getattr(GettersAndSetters.member_setter, "__func__", GettersAndSetters.member_setter)
         GetSetProperty.__init__(self, get, set, del_, doc,
                                 cls=None, use_closure=True,
                                 tag="cpyext_2")
@@ -303,8 +303,8 @@ def warn_missing_slot(space, method_name, slot_name, w_type):
     if WARN_MISSING_SLOTS and not we_are_translated():
         if slot_name not in missing_slots:
             missing_slots[slot_name] = w_type.getname(space)
-            print "missing slot %r/%r, discovered on %r" % (
-                method_name, slot_name, w_type.getname(space))
+            print(("missing slot %r/%r, discovered on %r" % (
+                method_name, slot_name, w_type.getname(space))))
 
 def update_all_slots(space, w_type, pto):
     # fill slots in pto

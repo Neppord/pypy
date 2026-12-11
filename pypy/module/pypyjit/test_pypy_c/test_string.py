@@ -44,7 +44,7 @@ class TestString(BaseTestPyPyC):
             i104 = int_add(i6, 1)
             --TICK--
             jump(..., descr=...)
-        """ % (-sys.maxint-1,))
+        """ % (-sys.maxsize-1,))
 
     def test_long(self):
         def main(n):
@@ -57,7 +57,7 @@ class TestString(BaseTestPyPyC):
         log = self.run(main, [1100], import_site=True)
         assert log.result == main(1100)
         loop, = log.loops_by_filename(self.filepath)
-        if sys.maxint > 2**32:
+        if sys.maxsize > 2**32:
             args = (63, -3689348814741910323, 3)
         else:
             args = (31, -858993459, 3)
@@ -87,7 +87,7 @@ class TestString(BaseTestPyPyC):
             guard_no_overflow(descr=...)
             --TICK--
             jump(..., descr=...)
-        """ % ((-sys.maxint-1,)+args))
+        """ % ((-sys.maxsize-1,)+args))
 
     def test_str_mod(self):
         def main(n):

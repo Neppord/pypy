@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 import py
 ROOT = py.path.local(__file__).dirpath('..', '..', '..')
@@ -125,11 +126,11 @@ def bench(title, N, fn, arg):
     for i in range(N):
         res = fn(arg)
     b = time.clock()
-    print title, (b-a) / N * 1000
+    print(title, (b-a) / N * 1000)
 
 def entry_point(argv):
     if len(argv) != 3:
-        print 'Usage: %s FILE n' % argv[0]
+        print('Usage: %s FILE n' % argv[0])
         return 1
     filename = argv[1]
     N = int(argv[2])
@@ -139,7 +140,7 @@ def entry_point(argv):
     try:
         bench('loads     ', N, myloads,  msg)
     except OperationError as e:
-        print 'Error', e._compute_value(fakespace)
+        print('Error', e._compute_value(fakespace))
 
     return 0
 
