@@ -6,7 +6,7 @@ from rpython.rlib import rutf8
 from rpython.rlib.rarithmetic import intmask
 from rpython.rlib.rstring import StringBuilder
 
-UNICODE_REPLACEMENT_CHARACTER = u'\uFFFD'.encode("utf8")
+UNICODE_REPLACEMENT_CHARACTER = '\xef\xbf\xbd'
 
 
 class EncodeDecodeError(Exception):

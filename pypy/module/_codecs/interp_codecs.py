@@ -193,7 +193,7 @@ def ignore_errors(space, w_exc):
     w_end = space.getattr(w_exc, space.newtext('end'))
     return space.newtuple2(space.newutf8('', 0), w_end)
 
-REPLACEMENT = u'\ufffd'.encode('utf8')
+REPLACEMENT = '\xef\xbf\xbd'
 
 def replace_errors(space, w_exc):
     check_exception(space, w_exc)
