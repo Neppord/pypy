@@ -2,6 +2,7 @@
 import sys
 import py
 
+from rpython.tool import twothree
 from pypy.objspace.std.dictmultiobject import (W_DictMultiObject,
     W_DictObject, BytesDictStrategy, ObjectDictStrategy, EmptyDictStrategy,
     update1_dict_dict)
@@ -146,8 +147,9 @@ class TestW_DictObject(object):
     @py.test.mark.skip("possible re-enable later?")
     def test_listview_unicode_dict(self):
         w = self.space.wrap
+        wu = self.space.newutf8
         w_d = self.space.newdict()
-        w_d.initialize_content([(w(u"a"), w(1)), (w(u"b"), w(2))])
+        w_d.initialize_content([(wu("a", 1), w(1)), (wu("b", 1), w(2))])
         assert self.space.listview_ascii(w_d) == ["a", "b"]
 
     def test_listview_int_dict(self):
@@ -1288,7 +1290,7 @@ class FakeWrapper(object):
 class FakeString(FakeWrapper, str):
     pass
 
-class FakeUnicode(FakeWrapper, unicode):
+class FakeUnicode(FakeWrapper, twothree.unicode_type):
     pass
 
 # the minimal 'space' needed to use a W_DictMultiObject
@@ -1501,7 +1503,7 @@ class BaseTestRDictImplementation:
         self.fill_impl()
         items = self.impl.items()
         items.sort()
-        assert items == zip([self.string, self.string2], [1000, 2000])
+        assert items == list(zip([self.string, self.string2], [1000, 2000]))
         self.check_not_devolved()
 
     def test_iter(self):
@@ -1514,12 +1516,12 @@ class BaseTestRDictImplementation:
                 break
             items.append(item)
         items.sort()
-        assert items == zip([self.string, self.string2], [1000, 2000])
+        assert items == list(zip([self.string, self.string2], [1000, 2000]))
         self.check_not_devolved()
 
     def test_devolve(self):
         impl = self.impl
-        for x in xrange(100):
+        for x in range(100):
             impl.setitem(self.fakespace.str_w(str(x)), x)
             impl.setitem(x, x)
         assert type(impl.get_strategy()) is ObjectDictStrategy

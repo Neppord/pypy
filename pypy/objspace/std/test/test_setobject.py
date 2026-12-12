@@ -102,7 +102,8 @@ class TestW_SetObject:
         assert w_set.strategy is self.space.fromcache(BytesSetStrategy)
         assert w_set.strategy.unerase(w_set.sstorage) == {"1":None, "2":None, "3":None}
 
-        w_list = self.space.iter(W_ListObject(self.space, [w(u"1"), w(u"2"), w(u"3")]))
+        wu = self.space.newutf8
+        w_list = self.space.iter(W_ListObject(self.space, [wu("1", 1), wu("2", 1), wu("3", 1)]))
         w_set = W_SetObject(self.space)
         _initialize_set(self.space, w_set, w_list)
 

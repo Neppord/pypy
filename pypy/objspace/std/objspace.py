@@ -630,7 +630,7 @@ class StdObjSpace(ObjSpace):
         # from the default __getattribute__ and the getattr() method...
         name = self.text_w(w_name)
         w_descr = w_type.lookup(name)
-        e = None
+        err = None
         if w_descr is not None:
             w_get = None
             is_data = self.is_data_descr(w_descr)
@@ -651,6 +651,7 @@ class StdObjSpace(ObjSpace):
                 except OperationError as e:
                     if not e.match(self, self.w_AttributeError):
                         raise
+                    err = e
             else:
                 return w_descr
         else:
@@ -661,8 +662,8 @@ class StdObjSpace(ObjSpace):
         w_descr = self.lookup(w_obj, '__getattr__')
         if w_descr is not None:
             return self.get_and_call_function(w_descr, w_obj, w_name)
-        elif e is not None:
-            raise e
+        elif err is not None:
+            raise err
         else:
             raiseattrerror(self, w_obj, name)
 

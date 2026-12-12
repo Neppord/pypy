@@ -5,13 +5,14 @@ from pypy.interpreter.error import OperationError
 from pypy.objspace.std import intobject as iobj
 from rpython.rlib.rarithmetic import r_uint, is_valid_int, intmask
 from rpython.rlib.rbigint import rbigint, LONG_BIT, SUPPORT_INT128
+from rpython.tool import twothree
 
 
 class TestW_IntObject:
     def _longshiftresult(self, x):
         """ calculate an overflowing shift """
         n = 1
-        l = long(x)
+        l = twothree.long_type(x)
         while 1:
             ires = x << n
             lres = l << n
@@ -159,7 +160,7 @@ class TestW_IntObject:
         f2 = iobj.W_IntObject(y)
         v = f1.descr_div(space, f2)
         assert space.isinstance_w(v, space.w_long)
-        assert space.bigint_w(v).eq(rbigint.fromlong(x / y))
+        assert space.bigint_w(v).eq(rbigint.fromlong(x // y))
 
     def test_mod(self):
         x = 1

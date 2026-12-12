@@ -1451,7 +1451,7 @@ class AppTestWithMapDictAndCounters(object):
         #
         def check(space, w_func, name):
             w_code = space.getattr(w_func, space.wrap('func_code'))
-            nameindex = map(space.str_w, w_code.co_names_w).index(name)
+            nameindex = list(map(space.str_w, w_code.co_names_w)).index(name)
             entry = w_code._mapdict_caches[nameindex]
             entry.failure_counter = 0
             entry.success_counter = 0

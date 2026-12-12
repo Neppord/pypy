@@ -8,6 +8,7 @@ except ImportError:
     HAS_HYPOTHESIS = False
     
 from rpython.rlib import rutf8
+from rpython.tool import twothree
 from pypy.interpreter.error import OperationError
 
 
@@ -43,7 +44,7 @@ class TestUnicodeObject:
 
     def test_fast_iter(self):
         space = self.space
-        w_uni = space.newutf8(u"aä".encode("utf-8"), 2)
+        w_uni = space.newutf8(twothree.bytes2str(u"aä".encode("utf-8")), 2)
         old_index_storage = w_uni._index_storage
         w_iter = space.iter(w_uni)
         w_char1 = w_iter.descr_next(space)
@@ -62,8 +63,8 @@ class TestUnicodeObject:
                 return   # skip this case
             v = u[start : start + len1]
             space = self.space
-            w_u = space.newutf8(u.encode('utf8'), len(u))
-            w_v = space.newutf8(v.encode('utf8'), len(v))
+            w_u = space.newutf8(twothree.bytes2str(u.encode('utf8')), len(u))
+            w_v = space.newutf8(twothree.bytes2str(v.encode('utf8')), len(v))
             expected = u.find(v, start, start + len1)
             try:
                 w_index = space.call_method(w_u, 'index', w_v,
@@ -191,9 +192,9 @@ class TestUnicodeObject:
         # test it directly, to prevent only seeing bugs in jitted code
         space = self.space
         u = u"äöabc"
-        w_u = self.space.wrap(u)
+        w_u = space.newutf8(twothree.bytes2str(u.encode("utf-8")), len(u))
         for i in range(-len(u), len(u)):
-            assert w_u._getitem_result_constant_index_jit(space, i)._utf8 == u[i].encode("utf-8")
+            assert w_u._getitem_result_constant_index_jit(space, i)._utf8 == twothree.bytes2str(u[i].encode("utf-8"))
         with py.test.raises(OperationError):
             w_u._getitem_result_constant_index_jit(space, len(u))
         with py.test.raises(OperationError):
@@ -202,10 +203,10 @@ class TestUnicodeObject:
     def test_getslice_constant_index_jit(self):
         space = self.space
         u = u"äöabcéééß"
-        w_u = self.space.wrap(u)
+        w_u = space.newutf8(twothree.bytes2str(u.encode("utf-8")), len(u))
         for start in range(0, 4):
             for end in range(start, len(u)):
-                assert w_u._unicode_sliced_constant_index_jit(space, start, end)._utf8 == u[start: end].encode("utf-8")
+                assert w_u._unicode_sliced_constant_index_jit(space, start, end)._utf8 == twothree.bytes2str(u[start: end].encode("utf-8"))
 
     def test_lower_upper_ascii(self):
         from pypy.module.unicodedata.interp_ucd import unicodedb

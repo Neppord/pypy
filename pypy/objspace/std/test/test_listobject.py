@@ -93,8 +93,8 @@ class TestW_ListObject(object):
     def test_random_getitem(self):
         w = self.space.wrap
         s = list('qedx387tn3uixhvt 7fh387fymh3dh238 dwd-wq.dwq9')
-        w_list = W_ListObject(self.space, map(w, s))
-        keys = range(-len(s)-5, len(s)+5)
+        w_list = W_ListObject(self.space, list(map(w, s)))
+        keys = list(range(-len(s)-5, len(s)+5))
         choices = keys + [None]*12
         stepchoices = [None, None, None, 1, 1, -1, -1, 2, -2,
                        len(s)-1, len(s), len(s)+1,
@@ -226,10 +226,10 @@ class TestW_ListObject(object):
 
     def test_random_setitem_delitem(self):
         w = self.space.wrap
-        s = range(39)
-        w_list = W_ListObject(self.space, map(w, s))
+        s = list(range(39))
+        w_list = W_ListObject(self.space, list(map(w, s)))
         expected = list(s)
-        keys = range(-len(s)-5, len(s)+5)
+        keys = list(range(-len(s)-5, len(s)+5))
         choices = keys + [None]*12
         stepchoices = [None, None, None, 1, 1, -1, -1, 2, -2,
                        len(s)-1, len(s), len(s)+1,
@@ -243,7 +243,7 @@ class TestW_ListObject(object):
         for key in keys:
             if random.random() < 0.15:
                 random.shuffle(s)
-                w_list = W_ListObject(self.space, map(w, s))
+                w_list = W_ListObject(self.space, list(map(w, s)))
                 expected = list(s)
             try:
                 value = expected[key]
@@ -265,12 +265,12 @@ class TestW_ListObject(object):
                         self.space.delitem(w_list, w(key))
                         del expected[key]
                     elif mode == 'samesize':
-                        newvalue = range(n, n+len(value))
+                        newvalue = list(range(n, n+len(value)))
                         self.space.setitem(w_list, w(key), w(newvalue))
                         expected[key] = newvalue
                         n += len(newvalue)
                     elif mode == 'resize' and key.step is None:
-                        newvalue = range(n, n+random.randrange(0, 20))
+                        newvalue = list(range(n, n+random.randrange(0, 20)))
                         self.space.setitem(w_list, w(key), w(newvalue))
                         expected[key] = newvalue
                         n += len(newvalue)
@@ -477,7 +477,7 @@ class TestW_ListObject(object):
 
     def test_byteslist_to_object_too_much_wrapping(self):
         w = self.space.wrap
-        w_list = W_ListObject(self.space, [self.space.newbytes(b"abc")] * 100)
+        w_list = W_ListObject(self.space, [self.space.newbytes("abc")] * 100)
         assert isinstance(w_list.strategy, BytesListStrategy)
         w_list.setitem(0, self.space.w_None)
         assert isinstance(w_list.strategy, ObjectListStrategy)
@@ -487,7 +487,7 @@ class TestW_ListObject(object):
 
     def test_asciilist_to_object_too_much_wrapping(self):
         w = self.space.wrap
-        w_list = W_ListObject(self.space, [self.space.newutf8(b"abc", 3)] * 100)
+        w_list = W_ListObject(self.space, [self.space.newutf8("abc", 3)] * 100)
         assert isinstance(w_list.strategy, AsciiListStrategy)
         w_list.setitem(0, self.space.w_None)
         assert isinstance(w_list.strategy, ObjectListStrategy)

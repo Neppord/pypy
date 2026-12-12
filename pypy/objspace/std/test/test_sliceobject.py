@@ -63,8 +63,8 @@ class TestW_SliceObject:
 
         for step in [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, None]:
             for length in range(5):
-                for start in range(-2*length-2, 2*length+3) + [None]:
-                    for stop in range(-2*length-2, 2*length+3) + [None]:
+                for start in list(range(-2*length-2, 2*length+3)) + [None]:
+                    for stop in list(range(-2*length-2, 2*length+3)) + [None]:
                         sl = space.newslice(w(start), w(stop), w(step))
                         mystart, mystop, mystep, slicelength = sl.indices4(space, length)
                         assert len(range(length)[start:stop:step]) == slicelength
