@@ -17,8 +17,7 @@ def is_whitespace(ch):
 
 # precomputing negative powers of 10 is MUCH faster than using e.g. math.pow
 # at runtime
-NEG_POW_10 = [10.0**-i for i in range(16)]
-del i
+NEG_POW_10 = list(10.0**-i for i in range(16))
 
 def neg_pow_10(x, exp):
     if exp >= len(NEG_POW_10):
