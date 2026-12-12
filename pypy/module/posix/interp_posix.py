@@ -107,7 +107,7 @@ slave end of a terminal."""
 def read(space, fd, buffersize):
     """Read data from a file descriptor."""
     try:
-        s = os.read(fd, buffersize)
+        s = rposix.read(fd, buffersize)
     except OSError as e:
         raise wrap_oserror(space, e)
     else:
@@ -119,7 +119,7 @@ def write(space, fd, w_data):
 actually written, which may be smaller than len(data)."""
     data = space.getarg_w('s*', w_data)
     try:
-        res = os.write(fd, data.as_str())
+        res = rposix.write(fd, data.as_str())
     except OSError as e:
         raise wrap_oserror(space, e)
     else:

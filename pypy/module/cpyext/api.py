@@ -168,7 +168,7 @@ def copy_header_files(cts, dstdir, copy_numpy_headers):
     # XXX: 20 lines of code to recursively copy a directory, really??
     assert dstdir.check(dir=True)
     headers = include_dir.listdir('*.h') + include_dir.listdir('*.inl')
-    for name in ["pypy_macros.h"] + FUNCTIONS_BY_HEADER.keys():
+    for name in ["pypy_macros.h"] + list(FUNCTIONS_BY_HEADER.keys()):
         headers.append(udir.join(name))
     for path in cts.parsed_headers:
         headers.append(path)

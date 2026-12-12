@@ -1,7 +1,7 @@
 import os
 from rpython.rlib.objectmodel import specialize, instantiate
 from rpython.rlib.rarithmetic import intmask
-from rpython.rlib import jit
+from rpython.rlib import jit, rposix
 from rpython.rtyper.lltypesystem import lltype, rffi
 from rpython.rtyper.lltypesystem.lloperation import llop
 from rpython.rtyper.annlowlevel import llhelper
@@ -55,7 +55,7 @@ def _cffi_call_python(ll_externpy, ll_args):
             msg = ("extern \"Python\": function %s() called, but no code was "
                    "attached to it yet with @ffi.def_extern().  "
                    "Returning 0.\n" % (funcname,))
-            os.write(STDERR, msg)
+            rposix.write(STDERR, msg)
         except:
             pass
         for i in range(intmask(ll_externpy.c_size_of_result)):

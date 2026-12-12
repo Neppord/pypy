@@ -3,7 +3,7 @@ Thread support based on OS-level threads.
 """
 
 import os
-from rpython.rlib import rthread
+from rpython.rlib import rposix, rthread
 from pypy.module.thread.error import wrap_thread_error
 from pypy.interpreter.error import OperationError, oefmt
 from pypy.interpreter.gateway import unwrap_spec, Arguments
@@ -97,9 +97,9 @@ class Bootstrapper(object):
             # oups! last-level attempt to recover.
             try:
                 STDERR = 2
-                os.write(STDERR, "Thread exited with ")
-                os.write(STDERR, str(e))
-                os.write(STDERR, "\n")
+                rposix.write(STDERR, "Thread exited with ")
+                rposix.write(STDERR, str(e))
+                rposix.write(STDERR, "\n")
             except OSError:
                 pass
         bootstrapper.nbthreads -= 1

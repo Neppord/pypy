@@ -16,7 +16,7 @@ class Module(MixedModule):
         from pypy.module._file.interp_file import getopenstreams, StreamErrors
         openstreams = getopenstreams(space)
         while openstreams:
-            for stream in openstreams.keys():
+            for stream in list(openstreams.keys()):
                 try:
                     del openstreams[stream]
                 except KeyError:

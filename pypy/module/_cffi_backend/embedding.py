@@ -1,5 +1,5 @@
 import os
-from rpython.rlib import entrypoint
+from rpython.rlib import entrypoint, rposix
 from rpython.rtyper.lltypesystem import lltype, rffi
 from rpython.translator.tool.cbuild import ExternalCompilationInfo
 
@@ -80,11 +80,11 @@ def pypy_init_embedded_cffi_module(version, init_struct):
     except Exception as e:
         # oups! last-level attempt to recover.
         try:
-            os.write(STDERR, "From initialization of '")
-            os.write(STDERR, name)
-            os.write(STDERR, "':\n")
-            os.write(STDERR, str(e))
-            os.write(STDERR, "\n")
+            rposix.write(STDERR, "From initialization of '")
+            rposix.write(STDERR, name)
+            rposix.write(STDERR, "':\n")
+            rposix.write(STDERR, str(e))
+            rposix.write(STDERR, "\n")
         except:
             pass
         res = -1

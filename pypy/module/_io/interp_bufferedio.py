@@ -979,12 +979,11 @@ class W_BufferedRWPair(W_BufferedIOBase):
             raise oefmt(space.w_ValueError,
                         "I/O operation on uninitialized object")
         w_meth = space.getattr(self.w_writer, space.newtext("close"))
+        saved_exc = None
         try:
             space.call_args(w_meth, __args__)
         except OperationError as e:
-            pass
-        else:
-            e = None
+            saved_exc = e
 
         if self.w_reader is None:
             raise oefmt(space.w_ValueError,
@@ -992,8 +991,8 @@ class W_BufferedRWPair(W_BufferedIOBase):
         w_meth = space.getattr(self.w_reader, space.newtext("close"))
         space.call_args(w_meth, __args__)
 
-        if e:
-            raise e
+        if saved_exc:
+            raise saved_exc
 
     def isatty_w(self, space):
         if space.is_true(space.call_method(self.w_writer, "isatty")):

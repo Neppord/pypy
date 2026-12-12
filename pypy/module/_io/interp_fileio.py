@@ -4,6 +4,7 @@ from pypy.interpreter.error import (
     OperationError, oefmt, wrap_oserror, wrap_oserror2)
 from rpython.rlib.objectmodel import keepalive_until_here
 from rpython.rlib.rarithmetic import r_longlong
+from rpython.rlib import rposix
 from rpython.rlib.rposix import c_read, get_saved_errno, open
 from rpython.rlib.rstring import StringBuilder
 from rpython.rtyper.lltypesystem import lltype, rffi
@@ -338,7 +339,7 @@ class W_FileIO(W_RawIOBase):
         data = space.getarg_w('s*', w_data).as_str()
 
         try:
-            n = os.write(self.fd, data)
+            n = rposix.write(self.fd, data)
         except OSError as e:
             if e.errno == errno.EAGAIN:
                 return space.w_None
@@ -356,7 +357,7 @@ class W_FileIO(W_RawIOBase):
             return self.readall_w(space)
 
         try:
-            s = os.read(self.fd, size)
+            s = rposix.read(self.fd, size)
         except OSError as e:
             if e.errno == errno.EAGAIN:
                 return space.w_None
@@ -381,7 +382,7 @@ class W_FileIO(W_RawIOBase):
         if not target_address:
             # unoptimized case
             try:
-                buf = os.read(self.fd, length)
+                buf = rposix.read(self.fd, length)
             except OSError as e:
                 if e.errno == errno.EAGAIN:
                     return space.w_None
@@ -414,7 +415,7 @@ class W_FileIO(W_RawIOBase):
             newsize = int(new_buffersize(self.fd, total))
 
             try:
-                chunk = os.read(self.fd, newsize - total)
+                chunk = rposix.read(self.fd, newsize - total)
             except OSError as e:
                 if e.errno == errno.EINTR:
                     space.getexecutioncontext().checksignals()
