@@ -133,7 +133,8 @@ class W_Ufunc(W_Root):
             raise oefmt(space.w_NotImplementedError, "parameter subok unsupported")
         if kwds_w:
             # numpy compatible, raise with only the first of maybe many keys
-            kw  = kwds_w.keys()[0]
+            for kw in kwds_w:
+                break
             raise oefmt(space.w_TypeError,
                 "'%s' is an invalid keyword to ufunc '%s'", kw, self.name)
         if len(args_w) < self.nin:

@@ -3,7 +3,7 @@ import sys
 import types
 
 # Evil implicit relative import.
-from kinds import KINDS
+from pypy.module.micronumpy.tool.numready.kinds import KINDS
 
 
 def main(argv):

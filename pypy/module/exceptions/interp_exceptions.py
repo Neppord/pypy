@@ -203,7 +203,7 @@ def _new(cls, basecls=None):
         exc = space.allocate_instance(cls, w_subtype)
         basecls.__init__(exc, space)
         return exc
-    descr_new_base_exception.func_name = 'descr_new_' + cls.__name__
+    descr_new_base_exception.__name__ = 'descr_new_' + cls.__name__
     return interp2app(descr_new_base_exception)
 
 W_BaseException.typedef = TypeDef(

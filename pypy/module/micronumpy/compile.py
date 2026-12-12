@@ -541,6 +541,8 @@ class Node(object):
     def __ne__(self, other):
         return not self == other
 
+    __hash__ = object.__hash__
+
     def wrap(self, space):
         raise NotImplementedError
 

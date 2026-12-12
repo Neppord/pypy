@@ -435,8 +435,8 @@ class W_Profiler(W_Root):
             factor = self.time_unit
         else:
             factor = 1.0 / sys.maxsize
-        return stats(space, self.data.values() + self.builtin_data.values(),
-                     factor)
+        return stats(space, list(self.data.values()) +
+                     list(self.builtin_data.values()), factor)
 
 @unwrap_spec(time_unit=float, subcalls=bool, builtins=bool)
 def descr_new_profile(space, w_type, w_callable=None, time_unit=0.0,

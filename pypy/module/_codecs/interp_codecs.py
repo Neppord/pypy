@@ -400,7 +400,7 @@ def make_encoder_wrapper(name):
         # XXX deal with func() returning length or not
         result = func(w_arg._utf8, errors, state.encode_error_handler)
         return space.newtuple2(space.newbytes(result), space.newint(utf8len))
-    wrap_encoder.func_name = rname
+    wrap_encoder.__name__ = rname
     globals()[name] = wrap_encoder
 
 def make_decoder_wrapper(name):
@@ -417,7 +417,7 @@ def make_decoder_wrapper(name):
                                               final, state.decode_error_handler)
         return space.newtuple2(space.newutf8(result, length),
                                space.newint(consumed))
-    wrap_decoder.func_name = rname
+    wrap_decoder.__name__ = rname
     globals()[name] = wrap_decoder
 
 for encoder in [

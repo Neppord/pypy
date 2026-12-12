@@ -25,9 +25,9 @@ def unaryfn(c_func):
         resx, resy = call_c_func(c_func, space, x, y)
         return space.newcomplex(resx, resy)
     #
-    name = c_func.func_name
+    name = c_func.__name__
     assert name.startswith('c_')
-    wrapper.func_doc = names_and_docstrings[name[2:]]
+    wrapper.__doc__ = names_and_docstrings[name[2:]]
     fnname = 'wrapped_' + name[2:]
     globals()[fnname] = func_with_new_name(wrapper, fnname)
     return c_func
@@ -78,7 +78,7 @@ def wrapped_log(space, w_z, w_base=None):
         return space.truediv(w_logz, w_logbase)
     else:
         return w_logz
-wrapped_log.func_doc = _inner_wrapped_log.func_doc
+wrapped_log.__doc__ = _inner_wrapped_log.__doc__
 
 
 @unaryfn
@@ -121,7 +121,7 @@ def wrapped_rect(space, w_x, w_y):
     y = space.float_w(w_y)
     resx, resy = call_c_func(c_rect, space, x, y)
     return space.newcomplex(resx, resy)
-wrapped_rect.func_doc = names_and_docstrings['rect']
+wrapped_rect.__doc__ = names_and_docstrings['rect']
 
 
 def c_phase(x, y):
@@ -131,7 +131,7 @@ def wrapped_phase(space, w_z):
     x, y = space.unpackcomplex(w_z)
     result = call_c_func(c_phase, space, x, y)
     return space.newfloat(result)
-wrapped_phase.func_doc = names_and_docstrings['phase']
+wrapped_phase.__doc__ = names_and_docstrings['phase']
 
 
 def c_abs(x, y):
@@ -144,7 +144,7 @@ def wrapped_polar(space, w_z):
     x, y = space.unpackcomplex(w_z)
     resx, resy = call_c_func(c_polar, space, x, y)
     return space.newtuple2(space.newfloat(resx), space.newfloat(resy))
-wrapped_polar.func_doc = names_and_docstrings['polar']
+wrapped_polar.__doc__ = names_and_docstrings['polar']
 
 
 def c_isinf(x, y):
@@ -154,7 +154,7 @@ def wrapped_isinf(space, w_z):
     x, y = space.unpackcomplex(w_z)
     res = c_isinf(x, y)
     return space.newbool(res)
-wrapped_isinf.func_doc = names_and_docstrings['isinf']
+wrapped_isinf.__doc__ = names_and_docstrings['isinf']
 
 
 def c_isnan(x, y):
@@ -164,4 +164,4 @@ def wrapped_isnan(space, w_z):
     x, y = space.unpackcomplex(w_z)
     res = c_isnan(x, y)
     return space.newbool(res)
-wrapped_isnan.func_doc = names_and_docstrings['isnan']
+wrapped_isnan.__doc__ = names_and_docstrings['isnan']

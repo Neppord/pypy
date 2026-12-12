@@ -1203,7 +1203,7 @@ def declare_new_w_star(name):
         def WSTAR(space, status):
             return space.newbool(getattr(os, name)(status))
     WSTAR.__doc__ = getattr(os, name).__doc__
-    WSTAR.func_name = name
+    WSTAR.__name__ = name
     return WSTAR
 
 for name in rposix.WAIT_MACROS:

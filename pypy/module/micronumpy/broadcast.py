@@ -1,12 +1,12 @@
 import pypy.module.micronumpy.constants as NPY
-from nditer import ConcreteIter, parse_op_flag, parse_op_arg
+from pypy.module.micronumpy.nditer import ConcreteIter, parse_op_flag, parse_op_arg
 from pypy.interpreter.error import OperationError, oefmt
 from pypy.interpreter.gateway import interp2app
 from pypy.interpreter.typedef import TypeDef, GetSetProperty
 from pypy.module.micronumpy import support
 from pypy.module.micronumpy.base import W_NDimArray, convert_to_array, W_NumpyObject
 from rpython.rlib import jit
-from strides import calculate_broadcast_strides, shape_agreement_multiple
+from pypy.module.micronumpy.strides import calculate_broadcast_strides, shape_agreement_multiple
 
 def descr_new_broadcast(space, w_subtype, __args__):
     return W_Broadcast(space, __args__.arguments_w)

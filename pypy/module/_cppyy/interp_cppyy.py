@@ -1227,6 +1227,8 @@ class W_CPPScopeDecl(W_Root):
     def __ne__(self, other):
         return self.handle != other.handle
 
+    __hash__ = object.__hash__
+
 
 # Namespaces and classes are separate as namespaces are (more) extensible
 # with info from multiple dictionaries and do not need to bother with meta

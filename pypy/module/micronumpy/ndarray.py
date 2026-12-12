@@ -1109,7 +1109,7 @@ class __extend__(W_NDimArray):
                     return space.w_False
                 raise e
 
-        return func_with_new_name(impl, ufunc.func_name)
+        return func_with_new_name(impl, ufunc.__name__)
 
     descr_eq = _binop_comp_impl(_binop_impl("equal"))
     descr_ne = _binop_comp_impl(_binop_impl("not_equal"))

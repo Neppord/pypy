@@ -28,8 +28,8 @@ class Module(MixedModule):
         '__doc__'               : '(space.newtext("PyPy sys module"))',
 
         'platform'              : 'space.newtext(sys.platform)',
-        'maxint'                : 'space.newint(sys.maxint)',
-        'maxsize'               : 'space.newint(sys.maxint)',
+        'maxint'                : 'space.newint(sys.maxsize)',
+        'maxsize'               : 'space.newint(sys.maxsize)',
         'byteorder'             : 'space.newtext(sys.byteorder)',
         'maxunicode'            : 'space.newint(vm.MAXUNICODE)',
         'stdin'                 : 'state.getio(space).w_stdin',
