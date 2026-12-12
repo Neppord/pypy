@@ -76,7 +76,7 @@ class Module(MixedModule):
         'eval'          : 'compiling.eval',
 
         '__import__'    : 'pypy.module.imp.importing.importhook',
-        'reload'        : 'pypy.module.imp.importing.reload',
+        'reload'        : 'pypy.module.imp.importing.reload_module',
 
         'range'         : 'functional.range_int',
         'xrange'        : 'functional.W_XRange',
