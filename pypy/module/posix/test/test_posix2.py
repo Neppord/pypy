@@ -34,12 +34,22 @@ def setup_module(mod):
     if sys.platform == 'darwin':
         # see issue https://bugs.python.org/issue31380
         unicode_dir = udir.ensure('fixc5x9fier.txt', dir=True)
-        file_name = 'cafxe9'
+        file_name = b'cafxe9'
     else:
-        unicode_dir = udir.ensure('fi\xc5\x9fier.txt', dir=True)
-        file_name = 'caf\xe9'
+        from rpython.tool import twothree
+        unicode_dir = udir.ensure(
+            u'fi\u015fier.txt' if twothree.PY3 else 'fi\xc5\x9fier.txt',
+            dir=True)
+        file_name = b'caf\xe9'
     unicode_dir.join('somefile').write('who cares?')
-    unicode_dir.join(file_name).write('who knows?')
+    if sys.platform == 'darwin' or os.name == 'nt':
+        unicode_dir.join(file_name.decode('latin-1')).write('who knows?')
+    else:
+        raw_path = os.path.join(
+            os.fsencode(str(unicode_dir)) if hasattr(os, 'fsencode') else str(unicode_dir),
+            file_name)
+        with open(raw_path, 'wb') as f:
+            f.write(b'who knows?')
     mod.unicode_dir = unicode_dir
 
     # Initialize sys.filesystemencoding
@@ -61,10 +71,17 @@ class AppTestPosix:
         cls.w_path3 = space.wrap(str(path3))
         cls.w_pdir = space.wrap(str(pdir))
         cls.w_plat = space.wrap(sys.platform)
+        from rpython.tool import twothree
         try:
-            cls.w_unicode_dir = space.wrap(
-                str(unicode_dir).decode(sys.getfilesystemencoding()))
-        except UnicodeDecodeError:
+            if twothree.PY2:
+                cls.w_unicode_dir = space.wrap(
+                    str(unicode_dir).decode(sys.getfilesystemencoding()))
+            else:
+                u_dir = str(unicode_dir)
+                u_dir.encode(sys.getfilesystemencoding())
+                cls.w_unicode_dir = space.newutf8(
+                    twothree.bytes2str(u_dir.encode('utf-8')), len(u_dir))
+        except (UnicodeDecodeError, UnicodeEncodeError):
             # filesystem encoding is not good enough
             cls.w_unicode_dir = space.w_None
         if hasattr(os, 'getuid'):
@@ -79,12 +96,12 @@ class AppTestPosix:
         if hasattr(os, 'getsid'):
             cls.w_getsid0 = space.wrap(os.getsid(0))
         if hasattr(os, 'sysconf'):
-            sysconf_name = os.sysconf_names.keys()[0]
+            sysconf_name = next(iter(os.sysconf_names))
             cls.w_sysconf_name = space.wrap(sysconf_name)
             cls.w_sysconf_value = space.wrap(os.sysconf_names[sysconf_name])
             cls.w_sysconf_result = space.wrap(os.sysconf(sysconf_name))
         if hasattr(os, 'confstr'):
-            confstr_name = os.confstr_names.keys()[0]
+            confstr_name = next(iter(os.confstr_names))
             cls.w_confstr_name = space.wrap(confstr_name)
             cls.w_confstr_value = space.wrap(os.confstr_names[confstr_name])
             cls.w_confstr_result = space.wrap(os.confstr(confstr_name))
@@ -511,7 +528,7 @@ class AppTestPosix:
     def test_popen_child_fds(self):
         os = self.posix
         with open('/'.join([self.pdir, 'file1']), 'r') as fd:
-            with self.posix.popen('%s -c "import os; print os.read(%d, 10)" 2>&1' % (self.python, fd.fileno())) as stream:
+            with self.posix.popen('%s -c "import os; os.write(1, os.read(%d, 10) + b\'\\n\')" 2>&1' % (self.python, fd.fileno())) as stream:
                 res = stream.read()
                 if self.plat == 'win32':
                     assert '\nOSError: [Errno 9]' in res
@@ -563,12 +580,15 @@ class AppTestPosix:
     for name in rposix.WAIT_MACROS:
         if hasattr(os, name):
             values = [0, 1, 127, 128, 255]
+            checks = []
+            for value in values:
+                checks.append("assert os.%s(%d) == %d" % (
+                    name, value, getattr(os, name)(value)))
             code = py.code.Source("""
             def test_wstar(self):
                 os = self.posix
                 %s
-            """ % "\n    ".join(["assert os.%s(%d) == %d" % (name, value,
-                             getattr(os, name)(value)) for value in values]))
+            """ % "\n    ".join(checks))
             d = {}
             exec(code.compile(), d)
             locals()['test_' + name] = d['test_wstar']
@@ -1306,16 +1326,18 @@ class AppTestPosixUnicode:
 
 class AppTestUnicodeFilename:
     def setup_class(cls):
-        ufilename = (unicode(udir.join('test_unicode_filename_')) +
-                     u'\u65e5\u672c.txt') # "Japan"
+        from rpython.tool import twothree
+        ufilename = (u'%s\u65e5\u672c.txt' %
+                     udir.join('test_unicode_filename_')) # "Japan"
         try:
-            f = file(ufilename, 'w')
+            f = open(ufilename, 'w')
         except UnicodeEncodeError:
             pytest.skip("encoding not good enough")
         f.write("test")
         f.close()
         space = cls.space
-        cls.w_filename = space.wrap(ufilename)
+        cls.w_filename = space.newutf8(
+            twothree.bytes2str(ufilename.encode('utf-8')), len(ufilename))
         cls.w_posix = space.appexec([], GET_POSIX)
 
     def test_open(self):

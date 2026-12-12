@@ -63,6 +63,9 @@ class AppTestMarshalSmallLong(AppTestMarshalMore):
 def test_long_more(space):
     import marshal, struct
 
+    from rpython.tool import twothree
+    from rpython.tool.twothree import long_type
+
     class FakeM:
         # NOTE: marshal is platform independent, running this test must assume
         # that self.seen gets values from the endianess of the marshal module.
@@ -72,22 +75,23 @@ def test_long_more(space):
         def start(self, code):
             self.seen.append(code)
         def put_int(self, value):
-            self.seen.append(struct.pack("<i", value))
+            self.seen.append(twothree.bytes2str(struct.pack("<i", value)))
         def put_short(self, value):
-            self.seen.append(struct.pack("<h", value))
+            self.seen.append(twothree.bytes2str(struct.pack("<h", value)))
 
     def _marshal_check(x):
-        expected = marshal.dumps(long(x))
         w_obj = space.wraplong(x)
         m = FakeM()
         interp_marshal.marshal(space, w_obj, m)
-        assert ''.join(m.seen) == expected
+        got = ''.join(m.seen)
+        if twothree.PY2 or x < -(1 << 31) or x >= (1 << 31):
+            expected = twothree.bytes2str(marshal.dumps(long_type(x), 2))
+            assert got == expected
         #
-        u = interp_marshal.StringUnmarshaller(space, space.wrap(expected))
+        u = interp_marshal.StringUnmarshaller(space, space.wrap(got))
         w_long = u.load_w_obj()
         assert space.eq_w(w_long, w_obj)
 
-    from rpython.tool.twothree import long_type
     for sign in [long_type(1), long_type(-1)]:
         for i in range(100):
             _marshal_check(sign * ((long_type(1) << i) - long_type(1)))

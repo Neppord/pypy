@@ -145,7 +145,9 @@ def floor(space, w_x):
        This is the largest integral value <= x.
     """
     x = _get_double(space, w_x)
-    return space.newfloat(math.floor(x))
+    if not rfloat.isfinite(x):
+        return space.newfloat(x)
+    return space.newfloat(float(math.floor(x)))
 
 def sqrt(space, w_x):
     """sqrt(x)
@@ -231,7 +233,10 @@ def ceil(space, w_x):
        Return the ceiling of x as a float.
        This is the smallest integral value >= x.
     """
-    return math1(space, math.ceil, w_x)
+    x = _get_double(space, w_x)
+    if not rfloat.isfinite(x):
+        return space.newfloat(x)
+    return space.newfloat(float(math.ceil(x)))
 
 def sinh(space, w_x):
     """sinh(x)
@@ -362,7 +367,16 @@ def fsum(space, w_iterable):
 
 def log1p(space, w_x):
     """Find log(x + 1)."""
-    return math1(space, rfloat.log1p, w_x)
+    x = _get_double(space, w_x)
+    if x == -1.0:
+        raise oefmt(space.w_OverflowError, "math range error")
+    try:
+        y = rfloat.log1p(x)
+    except OverflowError:
+        raise oefmt(space.w_OverflowError, "math range error")
+    except ValueError:
+        raise oefmt(space.w_ValueError, "math domain error")
+    return space.newfloat(y)
 
 def acosh(space, w_x):
     """Inverse hyperbolic cosine"""

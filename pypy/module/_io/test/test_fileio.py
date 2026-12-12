@@ -8,7 +8,7 @@ class AppTestFileIO:
 
     def setup_method(self, meth):
         tmpfile = udir.join('tmpfile')
-        tmpfile.write("a\nb\nc", mode='wb')
+        tmpfile.write(b"a\nb\nc", mode='wb')
         self.w_tmpfile = self.space.wrap(str(tmpfile))
         self.w_tmpdir = self.space.wrap(str(udir))
         self.w_posix = self.space.appexec([], """():
@@ -16,7 +16,7 @@ class AppTestFileIO:
             return m""" % os.name)
         if meth == self.test_readinto_optimized:
             bigfile = udir.join('bigfile')
-            bigfile.write('a' * 1000, mode='wb')
+            bigfile.write(b'a' * 1000, mode='wb')
             self.w_bigfile = self.space.wrap(self.space.wrap(str(bigfile)))
 
     def test_constructor(self):

@@ -56,7 +56,9 @@ class AppTestZlib(object):
         cls.w_zlib = cls.space.getbuiltinmodule('zlib')
         expanded = 'some bytes which will be compressed'
         cls.w_expanded = cls.space.wrap(expanded)
-        cls.w_compressed = cls.space.wrap(zlib.compress(expanded))
+        from rpython.tool import twothree
+        cls.w_compressed = cls.space.wrap(
+            twothree.bytes2str(zlib.compress(twothree.str2bytes(expanded))))
 
         def intentionally_break_a_z_stream(space, w_zobj):
             """

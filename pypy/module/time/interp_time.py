@@ -508,7 +508,7 @@ def clock(space):
     the first call to clock().  This has as much precision as the system
     records."""
 
-    return space.newfloat(pytime.clock())
+    return space.newfloat(rtime.clock())
 
 def ctime(space, w_seconds=None):
     """ctime([seconds]) -> string

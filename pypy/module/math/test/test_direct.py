@@ -3,6 +3,7 @@
 
 import py, sys, math
 from rpython.rlib import rfloat
+from rpython.tool import twothree
 from rpython.rtyper.lltypesystem.module.test.math_cases import (MathTests,
                                                                 get_tester)
 
@@ -10,6 +11,11 @@ class TestDirect(MathTests):
     pass
 
 def do_test(fn, fnname, args, expected):
+    if twothree.PY3:
+        if fnname in ('ceil', 'floor') and not rfloat.isfinite(args[0]):
+            py.test.skip("Python 3 math.%s returns int and raises on non-finite" % fnname)
+        if fnname == 'log1p' and args == (-1.0,):
+            py.test.skip("Python 3 math.log1p(-1.0) raises ValueError, not OverflowError")
     repr = "%s(%s)" % (fnname, ', '.join(map(str, args)))
     try:
         got = fn(*args)
@@ -34,7 +40,7 @@ def make_test_case(case, dict):
     #
     dict[fnname] = dict.get(fnname, 0) + 1
     testname = 'test_%s_%d' % (fnname, dict[fnname])
-    test_func.func_name = testname
+    test_func.__name__ = testname
     setattr(TestDirect, testname, test_func)
 
 _d = {}

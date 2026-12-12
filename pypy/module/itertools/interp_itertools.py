@@ -478,14 +478,15 @@ class W_Chain(W_Root):
             return self._handle_error(e)
 
     def _handle_error(self, e):
+        err = e
         while True:
-            if not e.match(self.space, self.space.w_StopIteration):
-                raise e
+            if not err.match(self.space, self.space.w_StopIteration):
+                raise err
             self._advance() # may raise StopIteration itself
             try:
                 return self.space.next(self.w_it)
-            except OperationError as e:
-                pass # loop back to the start of _handle_error(e)
+            except OperationError as next_e:
+                err = next_e
 
 def W_Chain___new__(space, w_subtype, args_w):
     r = space.allocate_instance(W_Chain, w_subtype)
@@ -1247,7 +1248,7 @@ def W_Combinations__new__(space, w_subtype, w_iterable, r):
     pool_w = space.fixedview(w_iterable)
     if r < 0:
         raise oefmt(space.w_ValueError, "r must be non-negative")
-    indices = range(len(pool_w))
+    indices = [i for i in range(len(pool_w))]
     res = space.allocate_instance(W_Combinations, w_subtype)
     res.__init__(space, pool_w, indices, r)
     return res
@@ -1309,8 +1310,8 @@ class W_Permutations(W_Root):
             self.stopped = True
         else:
             self.stopped = False
-            self.indices = range(n)
-            self.cycles = range(n, n_minus_r, -1)
+            self.indices = [i for i in range(n)]
+            self.cycles = [i for i in range(n, n_minus_r, -1)]
 
     def descr__iter__(self, space):
         return self

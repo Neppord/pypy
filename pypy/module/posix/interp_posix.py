@@ -1243,7 +1243,7 @@ def sysconf(space, w_name):
 def fpathconf(space, fd, w_name):
     num = confname_w(space, w_name, os.pathconf_names)
     try:
-        res = os.fpathconf(fd, num)
+        res = rposix.fpathconf(fd, num)
     except OSError as e:
         raise wrap_oserror(space, e)
     return space.newint(res)

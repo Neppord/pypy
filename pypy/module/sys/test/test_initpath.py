@@ -47,7 +47,7 @@ def test_compute_stdlib_path(tmpdir):
     dirs = build_hierarchy(tmpdir)
     path = compute_stdlib_path(None, str(tmpdir))
     # we get at least 'dirs', and maybe more (e.g. plat-linux2)
-    assert path[:len(dirs)] == map(str, dirs)
+    assert path[:len(dirs)] == list(map(str, dirs))
 
 def test_include_libtk(tmpdir):
     lib_pypy, lib_python = build_hierarchy(tmpdir)

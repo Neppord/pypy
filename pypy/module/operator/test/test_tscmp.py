@@ -1,4 +1,15 @@
+from rpython.rlib import rutf8
+from rpython.rtyper.lltypesystem import rffi
 from pypy.module.operator.tscmp import pypy_tscmp, pypy_tscmp_wide
+
+
+def _call_tscmp_wide(a, b, len_a, len_b):
+    ua = ''.join(rutf8.unichr_as_utf8(ord(c), allow_surrogates=True) for c in a)
+    ub = ''.join(rutf8.unichr_as_utf8(ord(c), allow_surrogates=True) for c in b)
+    with rffi.scoped_utf82wcharp(ua, len(a)) as wa:
+        with rffi.scoped_utf82wcharp(ub, len(b)) as wb:
+            return pypy_tscmp_wide(wa, wb, len_a, len_b)
+
 
 class TestTimingSafeCompare:
     tostr = str
@@ -18,8 +29,8 @@ class TestTimingSafeCompare:
 
 
 class TestTimingSafeCompareWide(TestTimingSafeCompare):
-    tostr = unicode
-    tscmp = staticmethod(pypy_tscmp_wide)
+    tostr = type(u"")
+    tscmp = staticmethod(_call_tscmp_wide)
 
     def test_tscmp_wide_nonascii(self):
         a, b = u"\ud808\udf45", u"\ud808\udf45"

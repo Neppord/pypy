@@ -12,7 +12,7 @@ class AppTestArray(object):
         """)
         cls.w_tempfile = cls.space.wrap(
             str(pytest.ensuretemp('array').join('tmpfile')))
-        cls.w_maxint = cls.space.wrap(sys.maxint)
+        cls.w_maxint = cls.space.wrap(sys.maxsize)
         cls.w_runappdirect = cls.space.wrap(cls.runappdirect)
 
     def test_ctor(self):

@@ -95,9 +95,9 @@ def setup_directory_structure(space):
     p = setuppkg("readonly", x='')
     p = setuppkg("pkg_univnewlines")
     p.join('__init__.py').write(
-        'a=5\nb=6\rc="""hello\r\nworld"""\r', mode='wb')
+        b'a=5\nb=6\rc="""hello\r\nworld"""\r', mode='wb')
     p.join('mod.py').write(
-        'a=15\nb=16\rc="""foo\r\nbar"""\r', mode='wb')
+        b'a=15\nb=16\rc="""foo\r\nbar"""\r', mode='wb')
     setuppkg("verbose1pkg", verbosemod='a = 1729')
     setuppkg("verbose2pkg", verbosemod='a = 1729')
     setuppkg("verbose0pkg", verbosemod='a = 1729')
@@ -484,14 +484,14 @@ class AppTestImport:
         assert pkg.pkg1.__package__ == 'pkg.pkg1'
 
     def test_future_relative_import_error_when_in_non_package(self):
-        d = {}
+        d = {'__name__': __name__}
         exec("""def imp():
                     from .string import inpackage
         """.rstrip(), d)
         raises(ValueError, d['imp'])
 
     def test_future_relative_import_error_when_in_non_package2(self):
-        d = {}
+        d = {'__name__': __name__}
         exec("""def imp():
                     from .. import inpackage
         """.rstrip(), d)
@@ -868,23 +868,27 @@ class TestAbi:
             assert importing.get_so_extension(space2) == '.so'
 
 def _getlong(data):
-    x = marshal.dumps(data)
-    return x[-4:]
+    import struct
+    return struct.pack("<i", data)
 
-def _testfile(magic, mtime, co=None):
+def _testfile(space, magic, mtime, co=None):
+    from rpython.tool import twothree
+    from pypy.module.marshal import interp_marshal
     cpathname = str(udir.join('test.pyc'))
-    f = file(cpathname, "wb")
+    f = open(cpathname, "wb")
     f.write(_getlong(magic))
     f.write(_getlong(mtime))
     if co:
-        marshal.dump(co, f)
+        w_data = interp_marshal.dumps(space, co, space.wrap(2))
+        f.write(twothree.str2bytes(space.bytes_w(w_data)))
     f.close()
     return cpathname
 
 def _testfilesource(source="x=42"):
+    from rpython.tool import twothree
     pathname = str(udir.join('test.py'))
-    f = file(pathname, "wb")
-    f.write(source)
+    f = open(pathname, "wb")
+    f.write(twothree.str2bytes(source))
     f.close()
     return pathname
 
@@ -894,7 +898,7 @@ class TestPycStuff:
     def test_check_compiled_module(self):
         space = self.space
         mtime = 12345
-        cpathname = _testfile(importing.get_pyc_magic(space), mtime)
+        cpathname = _testfile(space, importing.get_pyc_magic(space), mtime)
         ret = importing.check_compiled_module(space,
                                               cpathname,
                                               mtime)
@@ -915,7 +919,7 @@ class TestPycStuff:
         os.remove(cpathname)
 
         # check for wrong version
-        cpathname = _testfile(importing.get_pyc_magic(space)+1, mtime)
+        cpathname = _testfile(space, importing.get_pyc_magic(space)+1, mtime)
         ret = importing.check_compiled_module(space,
                                               cpathname,
                                               mtime)
@@ -933,8 +937,8 @@ class TestPycStuff:
     def test_read_compiled_module(self):
         space = self.space
         mtime = 12345
-        co = compile('x = 42', '?', 'exec')
-        cpathname = _testfile(importing.get_pyc_magic(space), mtime, co)
+        co = importing.parse_source_module(space, '?', 'x = 42')
+        cpathname = _testfile(space, importing.get_pyc_magic(space), mtime, co)
         stream = streamio.open_file_as_stream(cpathname, "rb")
         try:
             stream.seek(8, 0)
@@ -953,8 +957,8 @@ class TestPycStuff:
     def test_load_compiled_module(self):
         space = self.space
         mtime = 12345
-        co = compile('x = 42', '?', 'exec')
-        cpathname = _testfile(importing.get_pyc_magic(space), mtime, co)
+        co = importing.parse_source_module(space, '?', 'x = 42')
+        cpathname = _testfile(space, importing.get_pyc_magic(space), mtime, co)
         w_modulename = space.wrap('somemodule')
         stream = streamio.open_file_as_stream(cpathname, "rb")
         try:
@@ -1177,8 +1181,8 @@ class TestPycStuff:
                     continue
                 pathname = "whatever"
                 mtime = 12345
-                co = compile('x = 42', '?', 'exec')
-                cpathname = _testfile(importing.get_pyc_magic(space1),
+                co = importing.parse_source_module(space1, '?', 'x = 42')
+                cpathname = _testfile(space1, importing.get_pyc_magic(space1),
                                       mtime, co)
                 w_modulename = space2.wrap('somemodule')
                 stream = streamio.open_file_as_stream(cpathname, "rb")

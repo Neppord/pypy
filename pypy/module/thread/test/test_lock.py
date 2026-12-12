@@ -135,7 +135,7 @@ def test_compile_lock():
 
 class AppTestLockAgain(GenericTestThread):
     # test it at app-level again to detect strange interactions
-    test_lock_again = AppTestLock.test_lock_basic.im_func
+    test_lock_again = getattr(AppTestLock.test_lock_basic, '__func__', AppTestLock.test_lock_basic)
 
 
 class AppTestRLock(GenericTestThread):

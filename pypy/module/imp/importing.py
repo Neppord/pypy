@@ -1127,7 +1127,7 @@ def write_compiled_module(space, co, cpathname, src_mode, src_mtime):
     mode = src_mode & ~0o111
     try:
         stream = open_exclusive(space, cpathname, mode)
-    except (OSError, StreamErrors):
+    except StreamErrors:
         try:
             os.unlink(cpathname)
         except OSError:

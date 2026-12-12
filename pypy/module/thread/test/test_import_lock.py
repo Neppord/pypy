@@ -5,7 +5,8 @@ from pypy.module.thread.test.support import GenericTestThread
 class AppTestThread(GenericTestThread):
 
     def setup_class(cls):
-        GenericTestThread.setup_class.im_func(cls)
+        getattr(GenericTestThread.setup_class, '__func__',
+                GenericTestThread.setup_class)(cls)
         tmpdir = str(udir.ensure('test_import_lock', dir=1))
         cls.w_tmpdir = cls.space.wrap(tmpdir)
 

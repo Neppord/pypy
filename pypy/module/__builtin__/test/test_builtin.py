@@ -789,7 +789,7 @@ class TestInternal:
         d = udir.ensure('lineending', dir=1)
         dos = d.join('dos.py')
         f = dos.open('wb')
-        f.write("x=3\r\n\r\ny=4\r\n")
+        f.write(b"x=3\r\n\r\ny=4\r\n")
         f.close()
         space.appexec([space.wrap(str(dos))], """
             (filename):
@@ -801,7 +801,7 @@ class TestInternal:
 
         unix = d.join('unix.py')
         f = unix.open('wb')
-        f.write("x=5\n\ny=6\n")
+        f.write(b"x=5\n\ny=6\n")
         f.close()
 
         space.appexec([space.wrap(str(unix))], """

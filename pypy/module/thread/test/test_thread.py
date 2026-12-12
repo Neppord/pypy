@@ -1,4 +1,8 @@
-import thread, time
+import time
+try:
+    import _thread as thread
+except ImportError:
+    import thread
 from pypy.module.thread.test.support import GenericTestThread
 import pytest
 

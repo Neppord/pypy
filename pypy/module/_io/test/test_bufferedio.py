@@ -12,10 +12,10 @@ class AppTestBufferedReader:
 
     def setup_class(cls):
         tmpfile = udir.join('tmpfile')
-        tmpfile.write("a\nb\nc", mode='wb')
+        tmpfile.write(b"a\nb\nc", mode='wb')
         cls.w_tmpfile = cls.space.wrap(str(tmpfile))
         bigtmpfile = udir.join('bigtmpfile')
-        bigtmpfile.write("a\nb\nc" * 20, mode='wb')
+        bigtmpfile.write(b"a\nb\nc" * 20, mode='wb')
         cls.w_bigtmpfile = cls.space.wrap(str(bigtmpfile))
 
     def test_simple_read(self):
@@ -708,7 +708,7 @@ class AppTestBufferedRandom:
 
     def setup_class(cls):
         tmpfile = udir.join('tmpfile')
-        tmpfile.write("a\nb\nc", mode='wb')
+        tmpfile.write(b"a\nb\nc", mode='wb')
         cls.w_tmpfile = cls.space.wrap(str(tmpfile))
 
     def test_simple_read(self):

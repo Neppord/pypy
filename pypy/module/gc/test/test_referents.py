@@ -20,7 +20,7 @@ class AppTestReferents(object):
                          space.newtuple([l7])]
         cls.w_ALL_ROOTS = cls.space.newlist(cls.ALL_ROOTS)
         rgc.get_rpy_roots = lambda: (
-            map(rgc._GcRef, cls.ALL_ROOTS) + [rgc.NULL_GCREF]*17)
+            list(map(rgc._GcRef, cls.ALL_ROOTS)) + [rgc.NULL_GCREF]*17)
         cls.w_runappdirect = cls.space.wrap(option.runappdirect)
 
     def teardown_class(cls):
@@ -131,7 +131,7 @@ class AppTestReferentsMore(object):
         cls.ALL_ROOTS = [l4]
         cls.w_ALL_ROOTS = cls.space.newlist(cls.ALL_ROOTS)
         rgc.get_rpy_roots = lambda: (
-            map(rgc._GcRef, cls.ALL_ROOTS) + [rgc.NULL_GCREF]*2)
+            list(map(rgc._GcRef, cls.ALL_ROOTS)) + [rgc.NULL_GCREF]*2)
         cls.w_runappdirect = cls.space.wrap(option.runappdirect)
 
     def teardown_class(cls):
