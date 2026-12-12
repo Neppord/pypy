@@ -1,10 +1,10 @@
-import __future__
 import pytest
 import py, sys
 from pypy.interpreter.pycompiler import PythonAstCompiler
 from pypy.interpreter.pycode import PyCode
 from pypy.interpreter.error import OperationError
 from pypy.interpreter.argument import Arguments
+from pypy.tool import stdlib___future__ as __future__
 
 
 class BaseTestCompiler:
@@ -25,8 +25,8 @@ class BaseTestCompiler:
         assert space.int_w(w_res) == 42
 
     def test_eval_unicode(self):
-        assert (eval(unicode('u"\xc3\xa5"', 'utf8')) ==
-                unicode('\xc3\xa5', 'utf8'))
+        assert (eval(b'u"\xc3\xa5"'.decode('utf8')) ==
+                b'\xc3\xa5'.decode('utf8'))
 
     def test_compile_command(self):
         for mode in ('single', 'exec'):

@@ -61,7 +61,7 @@ def extract_spaceconfig_from_source(source):
     spaceconfig is defined in a comment where it can be any valid json dictionary object
     '''
     for line in source.split('\n'):
-        match = re.search('#\s*spaceconfig\s*=\s*(\{.+\})\s*', line)
+        match = re.search(r'#\s*spaceconfig\s*=\s*(\{.+\})\s*', line)
         if match:
             return json.loads(match.group(1))
     return {}
@@ -137,9 +137,7 @@ class AppTestFunction(pytest.Item):
     def get_fixtures(self, space, fixtures):
         if not fixtures:
             return []
-        import imp
-        fixtures_mod = imp.load_source(
-            'fixtures', str(self.parent.fspath.new(basename='fixtures.py')))
+        fixtures_mod = self.parent.fspath.new(basename='fixtures.py').pyimport()
         result = []
         for name in fixtures:
             arg = getattr(fixtures_mod, name)(space, self.parent.config)

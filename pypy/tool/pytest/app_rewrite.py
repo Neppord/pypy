@@ -1,5 +1,7 @@
 import re
 
+from rpython.tool.twothree import bytes2str
+
 ASCII_IS_DEFAULT_ENCODING = False
 
 cookie_re = re.compile(r"^[ \t\f]*#.*coding[:=][ \t]*[-\w.]+")
@@ -9,7 +11,7 @@ def _prepare_source(fn):
     """Read the source code for re-writing."""
     try:
         stat = fn.stat()
-        source = fn.read("rb")
+        source = bytes2str(fn.read("rb"))
     except EnvironmentError:
         return None, None
     if ASCII_IS_DEFAULT_ENCODING:

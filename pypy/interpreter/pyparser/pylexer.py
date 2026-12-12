@@ -38,7 +38,7 @@ def notChainStr (states, str):
     non-accepting states of any sub-NFA's.
     """
     assert len(str) > 0
-    arcs = map(lambda x : newArcPair(states, x), str)
+    arcs = [newArcPair(states, x) for x in str]
     finish = len(states)
     states.append([])
     start, lastFinish = arcs[0]

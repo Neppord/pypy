@@ -3,13 +3,14 @@ from pypy.interpreter import eval
 from pypy.interpreter.function import Function, Method, descr_function_get
 from pypy.interpreter.pycode import PyCode
 from pypy.interpreter.argument import Arguments
+from pypy.tool.pytest.appsupport import pycode_from_function
 
 
 class TestMethod:
     def setup_method(self, method):
         def c(self, bar):
             return bar
-        code = PyCode._from_code(self.space, c.__code__)
+        code = pycode_from_function(self.space, c)
         self.fn = Function(self.space, code, self.space.newdict())
 
     def test_get(self):
@@ -36,7 +37,7 @@ class TestMethod:
         space = self.space
         # Create some function for this test only
         def m(self): return self
-        func = Function(space, PyCode._from_code(self.space, m.__code__),
+        func = Function(space, pycode_from_function(self.space, m),
                         space.newdict())
         # Some shorthands
         obj1 = space.wrap(23)
@@ -84,13 +85,14 @@ class TestShortcuts(object):
         d = {}
         for i in range(10):
             args = "(" + ''.join(["a%d," % a for a in range(i)]) + ")"
-            exec("""
+            source = """
 def f%s:
     return %s
-""" % (args, args), d)
+""" % (args, args)
+            exec(source, d)
             f = d['f']
             res = f(*range(i))
-            code = PyCode._from_code(self.space, f.__code__)
+            code = pycode_from_function(self.space, source)
             fn = Function(self.space, code, self.space.newdict())
 
             assert fn.code.fast_natural_arity == i|PyCode.FLATPYCALL
@@ -112,7 +114,7 @@ def f%s:
 
         def f(a):
             return a
-        code = PyCode._from_code(self.space, f.__code__)
+        code = pycode_from_function(self.space, f)
         fn = Function(self.space, code, self.space.newdict())
 
         assert fn.code.fast_natural_arity == 1|PyCode.FLATPYCALL
@@ -139,7 +141,7 @@ def f%s:
 
         def f(self, a):
             return a
-        code = PyCode._from_code(self.space, f.__code__)
+        code = pycode_from_function(self.space, f)
         fn = Function(self.space, code, self.space.newdict())
 
         assert fn.code.fast_natural_arity == 2|PyCode.FLATPYCALL
@@ -167,7 +169,7 @@ def f%s:
 
         def f(a, b):
             return a+b
-        code = PyCode._from_code(self.space, f.__code__)
+        code = pycode_from_function(self.space, f)
         fn = Function(self.space, code, self.space.newdict(),
                       defs_w=[space.newint(1)])
 
@@ -196,7 +198,7 @@ def f%s:
 
         def f(self, a, b):
             return a+b
-        code = PyCode._from_code(self.space, f.__code__)
+        code = pycode_from_function(self.space, f)
         fn = Function(self.space, code, self.space.newdict(),
                       defs_w=[space.newint(1)])
 

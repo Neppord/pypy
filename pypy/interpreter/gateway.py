@@ -1068,7 +1068,7 @@ class interp2app(W_Root):
         else:
             argnames = self._code._argnames
             defaults = f.__defaults__
-            self._staticdefs = zip(argnames[-len(defaults):], defaults)
+            self._staticdefs = list(zip(argnames[-len(defaults):], defaults))
         self.self_type = self_type
         return self
 

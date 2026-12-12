@@ -21,7 +21,7 @@ class SimpleParser(parser.Parser):
         gen = tokenize.generate_tokens(rl)
         for tp, value, begin, end, line in gen:
             if self.add_token(parser.Token(tp, value, begin[0], begin[1], line)):
-                py.test.raises(StopIteration, gen.next)
+                py.test.raises(StopIteration, next, gen)
         return self.root
 
 

@@ -5,6 +5,7 @@ from pypy.interpreter.argument import (Arguments, ArgErr, ArgErrUnknownKwds,
         ArgErrMultipleValues, ArgErrCount, ArgErrCountMethod)
 from pypy.interpreter.signature import Signature
 from pypy.interpreter.error import OperationError
+from rpython.tool.twothree import unichr, bytes2str
 
 
 class TestSignature(object):
@@ -267,8 +268,8 @@ class TestArgumentsNormal(object):
         for i in range(3):
             kwds = [("c", 3)]
             kwds_w = dict(kwds[:i])
-            keywords = kwds_w.keys()
-            keywords_w = kwds_w.values()
+            keywords = list(kwds_w.keys())
+            keywords_w = list(kwds_w.values())
             w_kwds = dummy_wrapped_dict(kwds[i:])
             if i == 2:
                 w_kwds = None
@@ -303,8 +304,8 @@ class TestArgumentsNormal(object):
         kwds = [("c", 3), ('d', 4)]
         for i in range(4):
             kwds_w = dict(kwds[:i])
-            keywords = kwds_w.keys()
-            keywords_w = kwds_w.values()
+            keywords = list(kwds_w.keys())
+            keywords_w = list(kwds_w.values())
             w_kwds = dummy_wrapped_dict(kwds[i:])
             if i == 3:
                 w_kwds = None
@@ -318,8 +319,8 @@ class TestArgumentsNormal(object):
         kwds = [("c", 3), ('d', 4)]
         for i in range(4):
             kwds_w = dict(kwds[:i])
-            keywords = kwds_w.keys()
-            keywords_w = kwds_w.values()
+            keywords = list(kwds_w.keys())
+            keywords_w = list(kwds_w.values())
             w_kwds = dummy_wrapped_dict(kwds[i:])
             if i == 3:
                 w_kwds = None
@@ -366,8 +367,8 @@ class TestArgumentsNormal(object):
         kwds = [("a", 3), ('b', 4)]
         for i in range(4):
             kwds_w = dict(kwds[:i])
-            keywords = kwds_w.keys()
-            keywords_w = kwds_w.values()
+            keywords = list(kwds_w.keys())
+            keywords_w = list(kwds_w.values())
             w_kwds = dict(kwds[i:])
             if i == 3:
                 w_kwds = None
@@ -535,10 +536,10 @@ class TestArgumentsNormal(object):
         for i in range(3):
             kwds = [("c", 3)]
             kwds_w = dict(kwds[:i])
-            keywords = kwds_w.keys()
-            keywords_w = kwds_w.values()
+            keywords = list(kwds_w.keys())
+            keywords_w = list(kwds_w.values())
             rest = dict(kwds[i:])
-            w_kwds = kwargs(rest.keys(), rest.values())
+            w_kwds = kwargs(list(rest.keys()), list(rest.values()))
             if i == 2:
                 w_kwds = None
             assert len(keywords) == len(keywords_w)
@@ -709,6 +710,9 @@ class TestErrorHandling(object):
         class DummySpaceUnicode(DummySpace):
             class sys:
                 defaultencoding = 'utf-8'
+            def text_w(self, s):
+                # the host's unicode.encode() result
+                return bytes2str(s)
         space = DummySpaceUnicode()
         err = ArgErrUnknownKwds(space, 1, ['a', None, 'b', 'c'],
                                 [0, 3, 2],

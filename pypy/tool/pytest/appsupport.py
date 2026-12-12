@@ -10,6 +10,17 @@ from _pytest.assertion.reinterpret import reinterpret as interpret
 
 # ____________________________________________________________
 
+def pycode_from_function(space, func):
+    """Compile the source of 'func' (a host function, or the source text of
+    a single 'def') with PyPy's own compiler and return its PyCode."""
+    source = str(py.code.Source(func).deindent())
+    w_module_code = space.createcompiler().compile(source, '<test>', 'exec', 0)
+    [w_code] = [w_const for w_const in w_module_code.co_consts_w
+                if isinstance(w_const, pycode.PyCode)]
+    return w_code
+
+# ____________________________________________________________
+
 class AppCode(object):
     def __init__(self, space, pycode):
         self.code = pycode

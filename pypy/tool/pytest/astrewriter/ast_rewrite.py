@@ -2,7 +2,6 @@
 from __future__ import absolute_import, division, print_function
 from pypy.interpreter.astcompiler import ast
 import itertools
-import sys
 
 def ast_Call(a, b, c):
     return ast.Call(a, b, c, None, None, -1, -1)
@@ -160,11 +159,8 @@ class AssertionRewriter(ast.ASTVisitor):
             return
         # Insert some special imports at the top of the module but after any
         # docstrings and __future__ imports.
-        if sys.version_info[0] >= 3:
-            builtin_name = 'builtins'
-        else:
-            builtin_name = '__builtin__'
-        aliases = [ast.alias(builtin_name, "@py_builtins"),
+        # the rewritten tree is app-level code, which is Python 2.7
+        aliases = [ast.alias("__builtin__", "@py_builtins"),
                    ast.alias("pytest", "@pytest")]
         doc = getattr(mod, "docstring", None)
         expect_docstring = doc is None
@@ -398,42 +394,7 @@ class AssertionRewriter(ast.ASTVisitor):
         res = self.assign(b(ast.BinOp, left_expr, binop.op, right_expr))
         return res, explanation
 
-    def visit_Call_35(self, call):
-        """
-        visit `ast.Call` nodes on Python3.5 and after
-        """
-        new_func, func_expl = self.visit(call.func)
-        arg_expls = []
-        new_args = []
-        new_kwargs = []
-        for arg in call.args:
-            res, expl = self.visit(arg)
-            arg_expls.append(expl)
-            new_args.append(res)
-        for keyword in call.keywords:
-            res, expl = self.visit(keyword.value)
-            new_kwargs.append(ast.keyword(keyword.arg, res))
-            if keyword.arg:
-                arg_expls.append(keyword.arg + "=" + expl)
-            else:  # **args have `arg` keywords with an .arg of None
-                arg_expls.append("**" + expl)
-
-        expl = "%s(%s)" % (func_expl, ', '.join(arg_expls))
-        new_call = ast.Call(new_func, new_args, new_kwargs)
-        res = self.assign(new_call)
-        res_expl = self.explanation_param(self.display(res))
-        outer_expl = "%s\n{%s = %s\n}" % (res_expl, res_expl, expl)
-        return res, outer_expl
-
-    def visit_Starred(self, starred):
-        # From Python 3.5, a Starred node can appear in a function call
-        res, expl = self.visit(starred.value)
-        return starred, '*' + expl
-
-    def visit_Call_legacy(self, call):
-        """
-        visit `ast.Call nodes on 3.4 and below`
-        """
+    def visit_Call(self, call):
         new_func, func_expl = self.visit(call.func)
         arg_expls = []
         new_args = []
@@ -460,14 +421,6 @@ class AssertionRewriter(ast.ASTVisitor):
         res_expl = self.explanation_param(self.display(res))
         outer_expl = "%s\n{%s = %s\n}" % (res_expl, res_expl, expl)
         return res, outer_expl
-
-    # ast.Call signature changed on 3.5,
-    # conditionally change  which methods is named
-    # visit_Call depending on Python version
-    if sys.version_info >= (3, 5):
-        visit_Call = visit_Call_35
-    else:
-        visit_Call = visit_Call_legacy
 
     def visit_Attribute(self, attr):
         if attr.ctx != ast.Load:

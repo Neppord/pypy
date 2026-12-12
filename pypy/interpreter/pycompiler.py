@@ -62,19 +62,22 @@ class AbstractCompiler(object):
         try:
             self.compile(source + "\n", filename, mode, flags)
             return None   # expect more
-        except OperationError as err1:
-            if not err1.match(space, space.w_SyntaxError):
+        except OperationError as e:
+            if not e.match(space, space.w_SyntaxError):
                 raise
+            err1 = e
 
         try:
             self.compile(source + "\n\n", filename, mode, flags)
-            raise     # uh? no error with \n\n.  re-raise the previous error
-        except OperationError as err2:
-            if not err2.match(space, space.w_SyntaxError):
+        except OperationError as e:
+            if not e.match(space, space.w_SyntaxError):
                 raise
+            err2 = e
+        else:
+            raise err1    # uh? no error with \n\n.  re-raise the previous error
 
         if space.eq_w(err1.get_w_value(space), err2.get_w_value(space)):
-            raise     # twice the same error, re-raise
+            raise err2    # twice the same error, re-raise
 
         return None   # two different errors, expect more
 

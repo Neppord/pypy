@@ -265,7 +265,7 @@ class AppTestInterpreter:
         out = Out()
         try:
             sys.stdout = out
-            exec("print 10")
+            exec("print 10", {})
             assert out.args == ['10','\n']
         finally:
             sys.stdout = save
@@ -281,15 +281,15 @@ class AppTestInterpreter:
                 self.data.append((type(x), x))
         sys.stdout = out = Out()
         try:
-            exec("print unichr(0xa2)")
+            exec("print unichr(0xa2)", {})
             assert out.data == [(unicode, unichr(0xa2)), (str, "\n")]
             out.data = []
             out.encoding = "cp424"     # ignored!
-            exec("print unichr(0xa2)")
+            exec("print unichr(0xa2)", {})
             assert out.data == [(unicode, unichr(0xa2)), (str, "\n")]
             del out.data[:]
             del out.encoding
-            exec('print u"foo\\t", u"bar\\n", u"trick", u"baz\\n"')  # softspace handling
+            exec('print u"foo\\t", u"bar\\n", u"trick", u"baz\\n"', {})  # softspace handling
             assert out.data == [(unicode, "foo\t"),
                                 (unicode, "bar\n"),
                                 (unicode, "trick"),
@@ -304,7 +304,7 @@ class AppTestInterpreter:
 
         class A(object):
             def __getattribute__(self, name):
-                exec("print 'seeing', name")
+                exec("print 'seeing', name", {'name': name})
             def __str__(self):
                 return 'A!!'
         save = sys.stdout
@@ -317,7 +317,7 @@ class AppTestInterpreter:
         try:
             a = A()
             assert out.data == []
-            exec("print a")
+            exec("print a", {'a': a})
             assert out.data == [(str, 'A!!'),
                                 (str, '\n')]
         finally:

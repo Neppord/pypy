@@ -1412,12 +1412,13 @@ class ObjSpace(object):
         from rpython.tool.gcc_cache import try_atomic_write
         from pypy.module.marshal import interp_marshal
         from pypy.interpreter.pycode import default_magic
-        h = md5(str(default_magic))
-        h.update(filename)
-        h.update(source)
-        h.update(mode)
-        h.update(str(flags))
-        h.update(str(hidden_applevel))
+        from rpython.tool.twothree import str2bytes, bytes2str
+        h = md5(str2bytes(str(default_magic)))
+        h.update(str2bytes(filename))
+        h.update(str2bytes(source))
+        h.update(str2bytes(mode))
+        h.update(str2bytes(str(flags)))
+        h.update(str2bytes(str(hidden_applevel)))
         addition = ''
         if ast_transform:
             addition = ast_transform.__name__
@@ -1428,7 +1429,7 @@ class ObjSpace(object):
             if self.config.translating:
                 raise IOError("don't use the cache when translating pypy")
             with open(cachename, 'rb') as f:
-                w_bin = self.newbytes(f.read())
+                w_bin = self.newbytes(bytes2str(f.read()))
                 w_code = interp_marshal.loads(self, w_bin)
         except IOError:
             # must (re)compile the source
