@@ -322,7 +322,7 @@ class FakeSpace(ObjSpace):
         assert isinstance(w_obj, boxes.W_GenericBox)
         return self.int(w_obj.descr_int(self))
 
-    def long(self, w_obj):
+    def long_(self, w_obj):
         if isinstance(w_obj, LongObject):
             return w_obj
         assert isinstance(w_obj, boxes.W_GenericBox)
@@ -438,6 +438,9 @@ class FakeSpace(ObjSpace):
 
     def warn(self, w_msg, w_warn_type):
         pass
+
+# 'long' as a method name is reserved for the Python 2 builtin
+FakeSpace.long = FakeSpace.__dict__['long_']
 
 def is_root(w_obj):
     assert isinstance(w_obj, W_Root)

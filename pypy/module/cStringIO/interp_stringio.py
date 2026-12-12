@@ -165,9 +165,9 @@ class W_OutputType(W_InputOutputType):
         self.truncate(size)
 
     def descr_write(self, space, w_buffer):
-        buffer = space.getarg_w('s*', w_buffer)
+        buf = space.getarg_w('s*', w_buffer)
         self.check_closed()
-        self.write(buffer.as_str())
+        self.write(buf.as_str())
 
     def descr_writelines(self, w_lines):
         self.check_closed()

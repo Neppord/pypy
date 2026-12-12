@@ -46,7 +46,7 @@ class Module(MixedModule):
         # interp-level function definitions
         'abs'           : 'operation.abs',
         'chr'           : 'operation.chr',
-        'unichr'        : 'operation.unichr',
+        'unichr'        : 'operation.unichr_',
         'len'           : 'operation.len',
         'ord'           : 'operation.ord',
         'pow'           : 'operation.pow',
@@ -55,7 +55,7 @@ class Module(MixedModule):
         'oct'           : 'operation.oct',
         'hex'           : 'operation.hex',
         'round'         : 'operation.round',
-        'cmp'           : 'operation.cmp',
+        'cmp'           : 'operation.cmp_',
         'coerce'        : 'operation.coerce',
         'divmod'        : 'operation.divmod',
         'format'        : 'operation.format',
@@ -69,7 +69,7 @@ class Module(MixedModule):
         'iter'          : 'operation.iter',
         'next'          : 'operation.next',
         'id'            : 'operation.id',
-        'intern'        : 'operation.intern',
+        'intern'        : 'operation.intern_',
         'callable'      : 'operation.callable',
 
         'compile'       : 'compiling.compile',

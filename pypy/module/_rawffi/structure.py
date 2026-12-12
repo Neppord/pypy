@@ -386,11 +386,11 @@ W_StructureInstance.typedef = TypeDef(
     __repr__    = interp2app(W_StructureInstance.descr_repr),
     __getattr__ = interp2app(W_StructureInstance.getattr),
     __setattr__ = interp2app(W_StructureInstance.setattr),
-    buffer      = GetSetProperty(W_StructureInstance.getbuffer),
     free        = interp2app(W_StructureInstance.free),
     shape       = interp_attrproperty_w('shape', W_StructureInstance),
     byptr       = interp2app(W_StructureInstance.byptr),
     fieldaddress= interp2app(W_StructureInstance.descr_fieldaddress),
+    **{'buffer': GetSetProperty(W_StructureInstance.getbuffer)}
 )
 W_StructureInstance.typedef.acceptable_as_base_class = False
 
@@ -408,9 +408,9 @@ W_StructureInstanceAutoFree.typedef = TypeDef(
     __repr__    = interp2app(W_StructureInstance.descr_repr),
     __getattr__ = interp2app(W_StructureInstance.getattr),
     __setattr__ = interp2app(W_StructureInstance.setattr),
-    buffer      = GetSetProperty(W_StructureInstance.getbuffer),
     shape       = interp_attrproperty_w('shape', W_StructureInstance),
     byptr       = interp2app(W_StructureInstance.byptr),
     fieldaddress= interp2app(W_StructureInstance.descr_fieldaddress),
+    **{'buffer': GetSetProperty(W_StructureInstance.getbuffer)}
 )
 W_StructureInstanceAutoFree.typedef.acceptable_as_base_class = False

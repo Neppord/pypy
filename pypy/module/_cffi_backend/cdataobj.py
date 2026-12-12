@@ -79,7 +79,7 @@ class W_CData(W_Root):
             w_result = self.ctype.cast_to_int(ptr)
         return w_result
 
-    def long(self, space):
+    def descr_long(self, space):
         w_result = self.int(space)
         space = self.space
         if space.is_w(space.type(w_result), space.w_int):
@@ -753,7 +753,7 @@ W_CData.typedef = TypeDef(
     __repr__ = interp2app(W_CData.repr),
     __nonzero__ = interp2app(W_CData.nonzero),
     __int__ = interp2app(W_CData.int),
-    __long__ = interp2app(W_CData.long),
+    __long__ = interp2app(W_CData.descr_long),
     __float__ = interp2app(W_CData.float),
     __complex__ = interp2app(W_CData.complex),
     __len__ = interp2app(W_CData.len),

@@ -777,6 +777,8 @@ if sys.platform == 'win32':
     _extras['getwinerror'] = interp2app(W_FFIObject.descr_getwinerror)
 
 
+_extras['buffer'] = ClassAttr(make_buffer)
+
 W_FFIObject.typedef = TypeDef(
         '_cffi_backend.FFI',
         __new__     = interp2app(W_FFIObject___new__),
@@ -791,7 +793,6 @@ W_FFIObject.typedef = TypeDef(
                                      cls=W_FFIObject),
         addressof   = interp2app(W_FFIObject.descr_addressof),
         alignof     = interp2app(W_FFIObject.descr_alignof),
-        buffer      = ClassAttr(make_buffer),
         callback    = interp2app(W_FFIObject.descr_callback),
         cast        = interp2app(W_FFIObject.descr_cast),
         def_extern  = interp2app(W_FFIObject.descr_def_extern),

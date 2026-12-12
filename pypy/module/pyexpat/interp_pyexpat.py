@@ -824,6 +824,8 @@ if XML_COMBINED_VERSION >= 19505:
     XMLParser_methods.append('UseForeignDTD')
 
 _XMLParser_extras = {}
+_XMLParser_extras['intern'] = GetSetProperty(W_XMLParserType.get_intern,
+                                             cls=W_XMLParserType)
 for name in XMLParser_methods:
     _XMLParser_extras[name] = interp2app(getattr(W_XMLParserType, name))
 for name in SETTERS:
@@ -838,7 +840,6 @@ W_XMLParserType.typedef = TypeDef(
     returns_unicode = bool_property('returns_unicode', W_XMLParserType),
     ordered_attributes = bool_property('ordered_attributes', W_XMLParserType),
     specified_attributes = bool_property('specified_attributes', W_XMLParserType),
-    intern = GetSetProperty(W_XMLParserType.get_intern, cls=W_XMLParserType),
     buffer_size = GetSetProperty(W_XMLParserType.get_buffer_size,
                                  W_XMLParserType.set_buffer_size,
                                  cls=W_XMLParserType),

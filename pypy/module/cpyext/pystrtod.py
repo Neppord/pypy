@@ -150,10 +150,10 @@ def PyOS_double_to_string(space, val, format_code, precision, flags, ptype):
     NULL if the conversion failed. The caller is responsible for freeing the
     returned string by calling PyMem_Free().
     """
-    buffer, rtype = rfloat.double_to_string(val, format_code,
-                                            intmask(precision),
-                                            intmask(flags))
+    res_str, rtype = rfloat.double_to_string(val, format_code,
+                                             intmask(precision),
+                                             intmask(flags))
     if ptype != lltype.nullptr(INTP_real.TO):
         ptype[0] = rffi.cast(rffi.INT_real, DOUBLE_TO_STRING_TYPES_MAP[rtype])
-    bufp = rffi.str2charp(buffer)
+    bufp = rffi.str2charp(res_str)
     return bufp

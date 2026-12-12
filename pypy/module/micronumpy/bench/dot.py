@@ -18,7 +18,7 @@ def main(n, r):
     x = get_matrix(n)
     y = get_matrix(n)
     a = time.time()
-    for _ in xrange(r):
+    for _ in range(r):
         #z = numpy.dot(x, y)  # uses numpy possibly-blas-lib dot
         z = numpy.core.multiarray.dot(x, y)  # uses strictly numpy C dot
     b = time.time()

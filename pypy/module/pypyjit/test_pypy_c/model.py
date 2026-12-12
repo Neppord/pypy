@@ -27,7 +27,7 @@ def find_ids_range(code):
         if m:
             name = m.group(1)
             lineno = start_lineno+i
-            result[name] = xrange(lineno, lineno+1)
+            result[name] = range(lineno, lineno+1)
     return result
 
 def find_ids(code):

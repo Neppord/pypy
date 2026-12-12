@@ -215,7 +215,7 @@ def PyOS_ascii_strtod(space, nptr, endptr):
     raise NotImplementedError
 
 @cpython_api([rffi.CCHARP, rffi.SIZE_T, rffi.CCHARP, rffi.DOUBLE], rffi.CCHARP)
-def PyOS_ascii_formatd(space, buffer, buf_len, format, d):
+def PyOS_ascii_formatd(space, buf, buf_len, format, d):
     """Convert a double to a string using the '.' as the decimal
     separator. format is a printf()-style format string specifying the
     number format. Allowed conversion characters are 'e', 'E', 'f',
@@ -1513,7 +1513,7 @@ def PyUnicode_EncodeRawUnicodeEscape(space, s, size, errors):
     raise NotImplementedError
 
 @cpython_api([PyObject], PyObject)
-def PyUnicode_AsRawUnicodeEscapeString(space, unicode):
+def PyUnicode_AsRawUnicodeEscapeString(space, unicode_):
     """Encode a Unicode object using Raw-Unicode-Escape and return the result as
     Python string object. Error handling is "strict". Return NULL if an exception
     was raised by the codec."""
@@ -1545,7 +1545,7 @@ def PyUnicode_EncodeCharmap(space, s, size, mapping, errors):
     raise NotImplementedError
 
 @cpython_api([PyObject, PyObject], PyObject)
-def PyUnicode_AsCharmapString(space, unicode, mapping):
+def PyUnicode_AsCharmapString(space, unicode_, mapping):
     """Encode a Unicode object using the given mapping object and return the result
     as Python string object.  Error handling is "strict".  Return NULL if an
     exception was raised by the codec."""

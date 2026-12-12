@@ -38,18 +38,18 @@ def w_handle(space, handle):
 
 class W_BaseConnection(W_Root):
     BUFFER_SIZE = 1024
-    buffer = lltype.nullptr(rffi.CCHARP.TO)
+    rawbuf = lltype.nullptr(rffi.CCHARP.TO)
 
     def __init__(self, space, flags):
         self.flags = flags
-        self.buffer = lltype.malloc(rffi.CCHARP.TO, self.BUFFER_SIZE,
+        self.rawbuf = lltype.malloc(rffi.CCHARP.TO, self.BUFFER_SIZE,
                                     flavor='raw')
         self.register_finalizer(space)
 
     def _finalize_(self):
-        buf = self.buffer
+        buf = self.rawbuf
         if buf:
-            self.buffer = lltype.nullptr(rffi.CCHARP.TO)
+            self.rawbuf = lltype.nullptr(rffi.CCHARP.TO)
             lltype.free(buf, flavor='raw')
         try:
             self.do_close()
@@ -124,7 +124,7 @@ class W_BaseConnection(W_Root):
             if newbuf:
                 return space.newbytes(rffi.charpsize2str(newbuf, res))
             else:
-                return space.newbytes(rffi.charpsize2str(self.buffer, res))
+                return space.newbytes(rffi.charpsize2str(self.rawbuf, res))
         finally:
             if newbuf:
                 rffi.free_charp(newbuf)
@@ -140,7 +140,7 @@ class W_BaseConnection(W_Root):
             if newbuf:
                 raise BufferTooShort(space, space.newbytes(
                     rffi.charpsize2str(newbuf, res)))
-            rwbuffer.setslice(offset, rffi.charpsize2str(self.buffer, res))
+            rwbuffer.setslice(offset, rffi.charpsize2str(self.rawbuf, res))
         finally:
             if newbuf:
                 rffi.free_charp(newbuf)
@@ -168,7 +168,7 @@ class W_BaseConnection(W_Root):
             if newbuf:
                 w_received = space.newbytes(rffi.charpsize2str(newbuf, res))
             else:
-                w_received = space.newbytes(rffi.charpsize2str(self.buffer, res))
+                w_received = space.newbytes(rffi.charpsize2str(self.rawbuf, res))
         finally:
             if newbuf:
                 rffi.free_charp(newbuf)
@@ -298,7 +298,7 @@ class W_FileConnection(W_BaseConnection):
             raise oefmt(space.w_IOError, "bad message length")
 
         if length <= buflength:
-            self._recvall(space, self.buffer, length)
+            self._recvall(space, self.rawbuf, length)
             return length, lltype.nullptr(rffi.CCHARP.TO)
         else:
             newbuf = lltype.malloc(rffi.CCHARP.TO, length, flavor='raw')
@@ -428,7 +428,7 @@ class W_PipeConnection(W_BaseConnection):
                                  flavor='raw')
         try:
             result = _ReadFile(self.handle,
-                               self.buffer, min(self.BUFFER_SIZE, buflength),
+                               self.rawbuf, min(self.BUFFER_SIZE, buflength),
                                read_ptr, rffi.NULL)
             if result:
                 return intmask(read_ptr[0]), lltype.nullptr(rffi.CCHARP.TO)
@@ -456,7 +456,7 @@ class W_PipeConnection(W_BaseConnection):
             newbuf = lltype.malloc(rffi.CCHARP.TO, length + 1, flavor='raw')
             length_read = intmask(read_ptr[0])
             for i in range(length_read):
-                newbuf[i] = self.buffer[i]
+                newbuf[i] = self.rawbuf[i]
 
             result = _ReadFile(self.handle,
                                rffi.ptradd(newbuf, length_read), left_ptr[0],

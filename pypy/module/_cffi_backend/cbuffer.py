@@ -12,8 +12,8 @@ from rpython.rlib.buffer import LLBuffer
 # Override the typedef to narrow down the interface that's exposed to app-level
 
 class MiniBuffer(W_AbstractBuffer):
-    def __init__(self, buffer, keepalive=None):
-        W_AbstractBuffer.__init__(self, buffer)
+    def __init__(self, rbuf, keepalive=None):
+        W_AbstractBuffer.__init__(self, rbuf)
         self.keepalive = keepalive
 
     def descr_setitem(self, space, w_index, w_obj):
@@ -41,19 +41,19 @@ class MiniBuffer(W_AbstractBuffer):
                 return space.w_False
             if mode == 'N':
                 return space.w_True
-        cmp = _memcmp(my_buf, other_buf, min(my_len, other_len))
-        if cmp == 0:
+        cmpres = _memcmp(my_buf, other_buf, min(my_len, other_len))
+        if cmpres == 0:
             if my_len < other_len:
-                cmp = -1
+                cmpres = -1
             elif my_len > other_len:
-                cmp = 1
+                cmpres = 1
 
-        if   mode == 'L': res = cmp <  0
-        elif mode == 'l': res = cmp <= 0
-        elif mode == 'E': res = cmp == 0
-        elif mode == 'N': res = cmp != 0
-        elif mode == 'G': res = cmp >  0
-        elif mode == 'g': res = cmp >= 0
+        if   mode == 'L': res = cmpres <  0
+        elif mode == 'l': res = cmpres <= 0
+        elif mode == 'E': res = cmpres == 0
+        elif mode == 'N': res = cmpres != 0
+        elif mode == 'G': res = cmpres >  0
+        elif mode == 'g': res = cmpres >= 0
         else: raise AssertionError
 
         return space.newbool(res)

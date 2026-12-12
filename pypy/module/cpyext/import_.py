@@ -52,8 +52,8 @@ def PyImport_ImportModuleNoBlock(space, name):
 
 @cpython_api([PyObject], PyObject)
 def PyImport_ReloadModule(space, w_mod):
-    from pypy.module.imp.importing import reload
-    return reload(space, w_mod)
+    from pypy.module.imp.importing import reload_module
+    return reload_module(space, w_mod)
 
 @cpython_api([CONST_STRING], PyObject, result_borrowed=True)
 def PyImport_AddModule(space, name):

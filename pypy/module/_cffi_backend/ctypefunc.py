@@ -170,10 +170,10 @@ class W_CTypeFunc(W_CTypePtrBase):
         size = cif_descr.exchange_size
         mustfree_max_plus_1 = 0
         keepalives = [llstr(None)] * len(args_w)    # llstrings
-        buffer = lltype.malloc(rffi.CCHARP.TO, size, flavor='raw')
+        exchbuf = lltype.malloc(rffi.CCHARP.TO, size, flavor='raw')
         try:
             for i in range(len(args_w)):
-                data = rffi.ptradd(buffer, cif_descr.exchange_args[i])
+                data = rffi.ptradd(exchbuf, cif_descr.exchange_args[i])
                 w_obj = args_w[i]
                 argtype = self.fargs[i]
                 if argtype.convert_argument_from_object(data, w_obj,
@@ -183,15 +183,15 @@ class W_CTypeFunc(W_CTypePtrBase):
 
             jit_libffi.jit_ffi_call(cif_descr,
                                     rffi.cast(rffi.VOIDP, funcaddr),
-                                    buffer)
+                                    exchbuf)
 
-            resultdata = rffi.ptradd(buffer, cif_descr.exchange_result)
+            resultdata = rffi.ptradd(exchbuf, cif_descr.exchange_result)
             w_res = self.ctitem.copy_and_convert_to_object(resultdata)
         finally:
             for i in range(mustfree_max_plus_1):
                 argtype = self.fargs[i]
                 if isinstance(argtype, W_CTypePointer):
-                    data = rffi.ptradd(buffer, cif_descr.exchange_args[i])
+                    data = rffi.ptradd(exchbuf, cif_descr.exchange_args[i])
                     flag = get_mustfree_flag(data)
                     raw_cdata = rffi.cast(rffi.CCHARPP, data)[0]
                     if flag == 1:
@@ -201,7 +201,7 @@ class W_CTypeFunc(W_CTypePtrBase):
                         assert llobj     # not NULL
                         rffi.free_nonmovingbuffer_ll(raw_cdata,
                                                      llobj, chr(flag))
-            lltype.free(buffer, flavor='raw')
+            lltype.free(exchbuf, flavor='raw')
             keepalive_until_here(args_w)
         return w_res
 

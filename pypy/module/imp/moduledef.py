@@ -30,7 +30,7 @@ class Module(MixedModule):
         'init_frozen':     'interp_imp.init_frozen',
         'is_builtin':      'interp_imp.is_builtin',
         'is_frozen':       'interp_imp.is_frozen',
-        'reload':          'importing.reload',
+        'reload':          'importing.reload_module',
         'NullImporter':    'importing.W_NullImporter',
 
         'lock_held':       'interp_imp.lock_held',

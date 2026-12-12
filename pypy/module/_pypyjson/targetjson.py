@@ -5,6 +5,7 @@ ROOT = py.path.local(__file__).dirpath('..', '..', '..')
 sys.path.insert(0, str(ROOT))
 
 import time
+from rpython.tool import twothree
 from pypy.interpreter.error import OperationError
 from pypy.module._pypyjson.interp_decoder import loads, JSONDecoder
 from rpython.rlib.objectmodel import specialize, dont_inline
@@ -113,7 +114,7 @@ class FakeSpace(object):
         ## elif isinstance(x, str):
         ##     assert False
         else:
-            return W_Unicode(unicode(x))
+            return W_Unicode(twothree.unicode_type(x))
 
 
 fakespace = FakeSpace()

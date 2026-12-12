@@ -1,6 +1,5 @@
 import functools
 import math
-from rpython.tool.twothree import unichr
 from rpython.rlib.unroll import unrolling_iterable
 from rpython.rlib.rutf8 import Utf8StringIterator, codepoints_in_utf8, Utf8StringBuilder
 from pypy.interpreter.error import OperationError, oefmt

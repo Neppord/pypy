@@ -202,11 +202,11 @@ W_ArrayInstance.typedef = TypeDef(
     __setitem__ = interp2app(W_ArrayInstance.descr_setitem),
     __getitem__ = interp2app(W_ArrayInstance.descr_getitem),
     __len__     = interp2app(W_ArrayInstance.getlength),
-    buffer      = GetSetProperty(W_ArrayInstance.getbuffer),
     shape       = interp_attrproperty_w('shape', W_ArrayInstance),
     free        = interp2app(W_ArrayInstance.free),
     byptr       = interp2app(W_ArrayInstance.byptr),
     itemaddress = interp2app(W_ArrayInstance.descr_itemaddress),
+    **{'buffer': GetSetProperty(W_ArrayInstance.getbuffer)}
 )
 W_ArrayInstance.typedef.acceptable_as_base_class = False
 
@@ -227,9 +227,9 @@ W_ArrayInstanceAutoFree.typedef = TypeDef(
     __setitem__ = interp2app(W_ArrayInstance.descr_setitem),
     __getitem__ = interp2app(W_ArrayInstance.descr_getitem),
     __len__     = interp2app(W_ArrayInstance.getlength),
-    buffer      = GetSetProperty(W_ArrayInstance.getbuffer),
     shape       = interp_attrproperty_w('shape', W_ArrayInstance),
     byptr       = interp2app(W_ArrayInstance.byptr),
     itemaddress = interp2app(W_ArrayInstance.descr_itemaddress),
+    **{'buffer': GetSetProperty(W_ArrayInstance.getbuffer)}
 )
 W_ArrayInstanceAutoFree.typedef.acceptable_as_base_class = False

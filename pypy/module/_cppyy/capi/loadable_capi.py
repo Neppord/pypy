@@ -120,10 +120,10 @@ class W_RCTypeFunc(ctypefunc.W_CTypeFunc):
         size = cif_descr.exchange_size
         raw_string1 = rffi.cast(rffi.CCHARP, 0)
         raw_string2 = rffi.cast(rffi.CCHARP, 0)   # have max two in any CAPI
-        buffer = lltype.malloc(rffi.CCHARP.TO, size, flavor='raw')
+        exchbuf = lltype.malloc(rffi.CCHARP.TO, size, flavor='raw')
         try:
             for i in range(len(args)):
-                data = rffi.ptradd(buffer, cif_descr.exchange_args[i])
+                data = rffi.ptradd(exchbuf, cif_descr.exchange_args[i])
                 obj = args[i]
                 argtype = self.fargs[i]
                 # the following is clumsy, but the data types used as arguments are
@@ -164,9 +164,9 @@ class W_RCTypeFunc(ctypefunc.W_CTypeFunc):
 
             jit_libffi.jit_ffi_call(cif_descr,
                                     rffi.cast(rffi.VOIDP, funcaddr),
-                                    buffer)
+                                    exchbuf)
 
-            resultdata = rffi.ptradd(buffer, cif_descr.exchange_result)
+            resultdata = rffi.ptradd(exchbuf, cif_descr.exchange_result)
             # this wrapping is unnecessary, but the assumption is that given the
             # immediate unwrapping, the round-trip is removed
             w_res = self.ctitem.copy_and_convert_to_object(resultdata)
@@ -175,7 +175,7 @@ class W_RCTypeFunc(ctypefunc.W_CTypeFunc):
                 rffi.free_charp(raw_string1)
             if raw_string2 != rffi.cast(rffi.CCHARP, 0):
                 rffi.free_charp(raw_string2)
-            lltype.free(buffer, flavor='raw')
+            lltype.free(exchbuf, flavor='raw')
         return w_res
 
 class State(object):

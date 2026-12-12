@@ -572,8 +572,8 @@ W_FuncPtr.typedef = TypeDef(
     'FuncPtr',
     __new__  = interp2app(descr_new_funcptr),
     __call__ = interp2app(W_FuncPtr.call),
-    buffer   = GetSetProperty(W_FuncPtr.getbuffer),
     byptr    = interp2app(W_FuncPtr.byptr),
+    **{'buffer': GetSetProperty(W_FuncPtr.getbuffer)}
 )
 W_FuncPtr.typedef.acceptable_as_base_class = False
 

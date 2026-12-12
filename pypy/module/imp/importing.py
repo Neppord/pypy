@@ -13,6 +13,7 @@ from pypy.interpreter.eval import Code
 from pypy.interpreter.pycode import PyCode
 from pypy.interpreter.streamutil import wrap_streamerror
 from rpython.rlib import streamio, jit
+from rpython.tool.sourcetools import func_renamer
 from rpython.rlib.streamio import StreamErrors
 from rpython.rlib.objectmodel import we_are_translated, specialize
 from pypy.module.sys.version import PYPY_VERSION
@@ -721,7 +722,8 @@ def load_part(space, w_path, prefix, partname, w_parent, tentative):
         raise oefmt(space.w_ImportError, "No module named %s", modulename)
 
 @jit.dont_look_inside
-def reload(space, w_module):
+@func_renamer('reload')
+def reload_module(space, w_module):
     """Reload the module.
     The module must have been successfully imported before."""
     if not space.isinstance_w(w_module, space.type(space.sys)):

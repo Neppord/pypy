@@ -10,6 +10,7 @@ from pypy.interpreter.gateway import unwrap_spec, WrappedDefault
 from rpython.rlib.rfloat import isfinite, round_double, round_away
 from rpython.rlib import rfloat, rutf8
 from rpython.tool.twothree import builtins
+from rpython.tool.sourcetools import func_renamer
 
 def abs(space, w_val):
     "abs(number) -> number\n\nReturn the absolute value of the argument."
@@ -22,8 +23,9 @@ def chr(space, w_ascii):
         raise oefmt(space.w_ValueError, "character code not in range(256)")
     return space.newtext(builtins.chr(val))
 
+@func_renamer('unichr')
 @unwrap_spec(code=int)
-def unichr(space, code):
+def unichr_(space, code):
     "Return a Unicode string of one character with the given ordinal."
     if code < 0 or code > 0x10FFFF:
         raise oefmt(space.w_ValueError, "unichr() arg out of range")        
@@ -99,7 +101,8 @@ def id(space, w_object):
     "Return the identity of an object: id(x) == id(y) if and only if x is y."
     return space.id(w_object)
 
-def cmp(space, w_x, w_y):
+@func_renamer('cmp')
+def cmp_(space, w_x, w_y):
     """return 0 when x == y, -1 when x < y and 1 when x > y """
     return space.cmp(w_x, w_y)
 
@@ -224,7 +227,8 @@ setattr(x, 'y', z) is equivalent to ``x.y = z''."""
     space.setattr(w_object, w_name, w_val)
     return space.w_None
 
-def intern(space, w_str):
+@func_renamer('intern')
+def intern_(space, w_str):
     """``Intern'' the given string.  This enters the string in the (global)
 table of interned strings whose purpose is to speed up dictionary lookups.
 Return the string itself or the previously interned string object with the

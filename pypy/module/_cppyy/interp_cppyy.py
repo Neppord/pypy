@@ -263,13 +263,13 @@ class CPPMethod(object):
         jit.promote(self)
         cif_descr = self.cif_descr
         # add extra space for const-ref support (see converter.py)
-        buffer = lltype.malloc(rffi.CCHARP.TO,
+        exchbuf = lltype.malloc(rffi.CCHARP.TO,
             cif_descr.exchange_size+len(self.arg_defs)*rffi.sizeof(rffi.DOUBLE), flavor='raw')
         thisoff = 0
         try:
             if cppthis:
                 # this pointer
-                data = rffi.ptradd(buffer, cif_descr.exchange_args[0])
+                data = rffi.ptradd(exchbuf, cif_descr.exchange_args[0])
                 x = rffi.cast(rffi.VOIDPP, data)
                 x[0] = rffi.cast(rffi.VOIDP, cppthis)
                 thisoff = 1
@@ -278,20 +278,20 @@ class CPPMethod(object):
             i = -1      # needed if all arguments are defaults
             for i in range(len(args_w)):
                 conv = self.converters[i]
-                data = rffi.ptradd(buffer, cif_descr.exchange_args[i+thisoff])
-                scratch = rffi.ptradd(buffer, cif_descr.exchange_size+i*rffi.sizeof(rffi.DOUBLE))
+                data = rffi.ptradd(exchbuf, cif_descr.exchange_args[i+thisoff])
+                scratch = rffi.ptradd(exchbuf, cif_descr.exchange_size+i*rffi.sizeof(rffi.DOUBLE))
                 conv.convert_argument_libffi(self.space, args_w[i], data, scratch)
             # drop in defaults for the rest
             for j in range(i+1, len(self.arg_defs)):
                 conv = self.converters[j]
-                data = rffi.ptradd(buffer, cif_descr.exchange_args[j+thisoff])
+                data = rffi.ptradd(exchbuf, cif_descr.exchange_args[j+thisoff])
                 conv.default_argument_libffi(self.space, data)
 
             assert self._funcaddr
             w_res = self.executor.execute_libffi(
-                self.space, cif_descr, self._funcaddr, buffer)
+                self.space, cif_descr, self._funcaddr, exchbuf)
         finally:
-            lltype.free(buffer, flavor='raw')
+            lltype.free(exchbuf, flavor='raw')
             keepalive_until_here(args_w)
         return w_res
 

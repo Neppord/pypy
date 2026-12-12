@@ -1,6 +1,7 @@
 import sys
 from rpython.rlib.rstring import StringBuilder
-from rpython.rlib.objectmodel import specialize, always_inline
+from rpython.rlib.objectmodel import (
+    specialize, always_inline, iteritems, itervalues)
 from rpython.rlib import rfloat, jit, objectmodel, rutf8
 from rpython.rtyper.lltypesystem import lltype, rffi
 from rpython.rlib.rarithmetic import r_uint
@@ -795,7 +796,7 @@ class MapBase(object):
 
     def _check_invariants(self):
         if self.nextmap_all:
-            for next in objectmodel.itervalues(self.nextmap_all):
+            for next in itervalues(self.nextmap_all):
                 next._check_invariants()
         elif self.nextmap_first:
             self.nextmap_first._check_invariants()
@@ -1051,13 +1052,13 @@ class JSONMap(MapBase):
         # nextmap_first and mark it useful, recursively
         maxchild = self.nextmap_first
         if self.nextmap_all is not None:
-            for child in objectmodel.itervalues(self.nextmap_all):
+            for child in itervalues(self.nextmap_all):
                 if child.instantiation_count > maxchild.instantiation_count:
                     maxchild = child
         if maxchild is not None:
             maxchild.mark_useful(terminator)
             if self.nextmap_all:
-                for child in objectmodel.itervalues(self.nextmap_all):
+                for child in itervalues(self.nextmap_all):
                     if child is not maxchild:
                         terminator.register_potential_fringe(child)
                 self.nextmap_first = maxchild
@@ -1069,7 +1070,7 @@ class JSONMap(MapBase):
         if was_fringe:
             terminator.remove_from_fringe(self)
         if self.nextmap_all:
-            for next in objectmodel.itervalues(self.nextmap_all):
+            for next in itervalues(self.nextmap_all):
                 next.mark_blocked(terminator)
         elif self.nextmap_first:
             self.nextmap_first.mark_blocked(terminator)
@@ -1153,7 +1154,7 @@ class JSONMap(MapBase):
         if keys_in_order is None:
             key_to_index = self.get_key_to_index()
             keys_in_order = self.keys_in_order = [None] * len(key_to_index)
-            for w_key, index in objectmodel.iteritems(key_to_index):
+            for w_key, index in iteritems(key_to_index):
                 keys_in_order[index] = w_key
         return keys_in_order
 

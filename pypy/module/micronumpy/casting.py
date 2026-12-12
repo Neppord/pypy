@@ -1,6 +1,7 @@
 """Functions and helpers for converting between dtypes"""
 
 from rpython.rlib import jit, objectmodel
+from rpython.rlib.objectmodel import iteritems
 from rpython.rlib.signature import signature, types as ann
 from pypy.interpreter.gateway import unwrap_spec
 from pypy.interpreter.error import OperationError, oefmt
@@ -184,7 +185,7 @@ def can_cast_record(space, origin, target, casting):
         return False
     if len(origin.fields) != len(target.fields):
         return False
-    for name, (offset, orig_field) in objectmodel.iteritems(origin.fields):
+    for name, (offset, orig_field) in iteritems(origin.fields):
         if name not in target.fields:
             return False
         target_field = target.fields[name][1]

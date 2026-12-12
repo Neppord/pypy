@@ -516,11 +516,11 @@ class BufferedMixin:
                 self.abs_pos += size
         return space.newbytes(builder.build())
 
-    def _raw_read(self, space, buffer, start, length):
-        assert buffer is not None
+    def _raw_read(self, space, rawbuf, start, length):
+        assert rawbuf is not None
         length = intmask(length)
         start = intmask(start)
-        w_view = SimpleView(SubBuffer(buffer, start, length)).wrap(space)
+        w_view = SimpleView(SubBuffer(rawbuf, start, length)).wrap(space)
         while True:
             try:
                 w_size = space.call_method(self.w_raw, "readinto", w_view)

@@ -1163,11 +1163,11 @@ W_TextIOWrapper.typedef = TypeDef(
     isatty = interp2app(W_TextIOWrapper.isatty_w),
     fileno = interp2app(W_TextIOWrapper.fileno_w),
     name = GetSetProperty(W_TextIOWrapper.name_get_w),
-    buffer = interp_attrproperty_w("w_buffer", cls=W_TextIOWrapper),
     closed = GetSetProperty(W_TextIOWrapper.closed_get_w),
     errors = interp_attrproperty_w("w_errors", cls=W_TextIOWrapper),
     newlines = GetSetProperty(W_TextIOWrapper.newlines_get_w),
     _CHUNK_SIZE = GetSetProperty(
         W_TextIOWrapper.chunk_size_get_w, W_TextIOWrapper.chunk_size_set_w
     ),
+    **{'buffer': interp_attrproperty_w("w_buffer", cls=W_TextIOWrapper)}
 )
