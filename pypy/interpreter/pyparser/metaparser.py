@@ -129,8 +129,7 @@ class ParserGenerator(object):
     def build_grammar(self, grammar_cls):
         gram = grammar_cls()
         gram.start = self.start_symbol
-        names = self.dfas.keys()
-        names.sort()
+        names = sorted(self.dfas.keys())
         names.remove(self.start_symbol)
         names.insert(0, self.start_symbol)
         # First, build symbol and id mappings.
@@ -268,10 +267,10 @@ class ParserGenerator(object):
         return False
 
     def advance_token(self):
-        data = self.token_stream.next()
+        data = next(self.token_stream)
         # Ignore comments and non-logical newlines.
         while data[0] in (tokenize.NL, tokenize.COMMENT):
-            data = self.token_stream.next()
+            data = next(self.token_stream)
         self.type, self.value = data[:2]
         self.location = data[2:]
 

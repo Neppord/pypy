@@ -33,14 +33,14 @@ def test_recognize():
 
 def test_nonascii():
     d = DFA([{"a": 1}, {NON_ASCII: 1}], [False, True])
-    input = u"aüüüü".encode("utf-8")
+    input = "a" + "\xc3\xbc" * 4     # u"a\xfc\xfc\xfc\xfc" in utf-8
     assert d.recognize(input) == len(input)
     assert d.recognize("c") == -1
-    assert d.recognize("ü") == -1
+    assert d.recognize("\xc3\xbc") == -1
 
     d = NonGreedyDFA([{NON_ASCII: 0, "b": 1}, {"b": 0}], [False, True])
-    input = u"üübbbb".encode("utf-8")
-    assert d.recognize(input) == len(u"üüb".encode("utf-8"))
+    input = "\xc3\xbc" * 2 + "bbbb"       # u"\xfc\xfcbbbb" in utf-8
+    assert d.recognize(input) == len("\xc3\xbc" * 2 + "b")
     assert d.recognize("c") == -1
 
     pytest.raises(ValueError, DFA, [{"\x81": 2}], [True])

@@ -176,7 +176,7 @@ class PerfTable:
             nick = "fake"
         
         self.branch = Branch()
-        result.revision = self.count.next()
+        result.revision = next(self.count)
         result.revision_date = "01/01/2007"
         result.message = "fake log message"
         result.timestamp = 1231231.0

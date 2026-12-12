@@ -77,7 +77,7 @@ class DFA(object):
             pos = label_index >> 3
             bit = 1 << (label_index & 0b111)
             b[pos] |= bit
-        return str(b)
+        return ''.join([chr(x) for x in b])
 
 
 class Token(object):

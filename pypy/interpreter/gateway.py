@@ -12,7 +12,6 @@ Gateway between app-level and interpreter-level:
 import sys
 import os
 import types
-import inspect
 
 import py
 
@@ -26,6 +25,7 @@ from pypy.interpreter.function import ClassMethod, FunctionWithFixedCode
 from rpython.rlib.objectmodel import we_are_translated, not_rpython
 from rpython.rlib.rarithmetic import r_longlong, r_int, r_ulonglong, r_uint
 from rpython.tool.sourcetools import func_with_new_name, compile2
+from rpython.tool.twothree import get_im_class, getargspec
 
 from rpython.rlib.signature import signature, finishsigs
 from rpython.rlib import types as sigtypes
@@ -67,6 +67,19 @@ class Unwrapper(object):
     @not_rpython
     def unwrap(self, space, w_value):
         raise NotImplementedError
+
+
+def method_class(func):
+    """NOT_RPYTHON: the class 'func' is a method of, or None.
+
+    Only methods whose first argument is 'self' count: Python 2 code strips
+    the class off the other ones with 'Class.meth.im_func', which on Python 3
+    is the same object as 'Class.meth'.
+    """
+    code = getattr(func, '__func__', func).__code__
+    if code.co_argcount > 0 and code.co_varnames[0] == 'self':
+        return get_im_class(func)
+    return None
 
 
 class UnwrapSpecRecipe(object):
@@ -127,7 +140,10 @@ class UnwrapSpec_Check(UnwrapSpecRecipe):
 
     def __init__(self, func, argnames):
         self.func = func
-        self.orig_arg = iter(argnames).next
+        self.argnames_iter = iter(argnames)
+
+    def orig_arg(self):
+        return next(self.argnames_iter)
 
     def visit_self(self, cls, app_sig):
         self.visit__W_Root(cls, app_sig)
@@ -973,12 +989,12 @@ class BuiltinCode4(BuiltinCode):
         return w_result
 
 def interpindirect2app(unbound_meth, unwrap_spec=None):
-    base_cls = getattr(unbound_meth, 'im_class', None)
+    base_cls = method_class(unbound_meth)
     func = getattr(unbound_meth, '__func__', unbound_meth)
-    args = inspect.getargs(func.__code__)
-    if args.varargs or args.keywords:
+    argnames, varargs, keywords, _ = getargspec(func)
+    if varargs or keywords:
         raise TypeError("Varargs and keywords not supported in unwrap_spec")
-    argspec = ', '.join([arg for arg in args.args[1:]])
+    argspec = ', '.join([arg for arg in argnames[1:]])
     func_code = py.code.Source("""
     def f(self, %(args)s):
         return self.%(func_name)s(%(args)s)
@@ -1012,13 +1028,14 @@ class interp2app(W_Root):
                 as_classmethod=False, doc=None, self_type=None):
 
         # f must be a function whose name does NOT start with 'app_'
-        if hasattr(f, '__func__'):
-            im_class = getattr(f, 'im_class', None)
-            if im_class is None and f.__self__ is not None:
-                im_class = f.__self__.__class__
-            assert self_type in (None, im_class)
-            self_type = im_class
-            f = f.__func__
+        im_class = method_class(f)
+        if im_class is not None:
+            # on Python 3, im_class is the class defining the method, which
+            # can be a base class of the one it was looked up through
+            assert self_type is None or issubclass(self_type, im_class)
+            if self_type is None:
+                self_type = im_class
+        f = getattr(f, '__func__', f)
         if not isinstance(f, types.FunctionType):
             raise TypeError("function expected, got %r instead" % f)
         if app_name is None:
@@ -1281,7 +1298,7 @@ def appdef(source, applevel=ApplevelClass, filename=None):
     """
     prefix = ""
     if not isinstance(source, str):
-        flags = source.__code__.co_flags
+        func_globals = source.__globals__
         source = py.std.inspect.getsource(source).lstrip()
         while source.startswith(('@py.test.mark.', '@pytest.mark.')):
             # these decorators are known to return the same function
@@ -1290,15 +1307,14 @@ def appdef(source, applevel=ApplevelClass, filename=None):
             source = source[source.find('\n') + 1:].lstrip()
         assert source.startswith("def "), "can only transform functions"
         source = source[4:]
+        # Python 3 code objects do not record the __future__ imports in
+        # co_flags, but on both versions such an import leaves the feature
+        # object in the module globals
         import __future__
-        if flags & __future__.CO_FUTURE_DIVISION:
-            prefix += "from __future__ import division\n"
-        if flags & __future__.CO_FUTURE_ABSOLUTE_IMPORT:
-            prefix += "from __future__ import absolute_import\n"
-        if flags & __future__.CO_FUTURE_PRINT_FUNCTION:
-            prefix += "from __future__ import print_function\n"
-        if flags & __future__.CO_FUTURE_UNICODE_LITERALS:
-            prefix += "from __future__ import unicode_literals\n"
+        for name in ('division', 'absolute_import', 'print_function',
+                     'unicode_literals'):
+            if func_globals.get(name) is getattr(__future__, name):
+                prefix += "from __future__ import %s\n" % (name,)
     p = source.find('(')
     assert p >= 0
     funcname = source[:p].strip()

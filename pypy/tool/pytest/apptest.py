@@ -103,9 +103,9 @@ class AppTestMethod(py.test.collect.Function):
         target = self.obj
         if self.config.option.runappdirect:
             return target()
-        space = target.im_self.space
+        space = target.__self__.space
         filename = self._getdynfilename(target)
-        func = app2interp_temp(target.im_func, filename=filename)
+        func = app2interp_temp(target.__func__, filename=filename)
         w_instance = self.parent.w_instance
         self.execute_appex(space, func, space, w_instance)
 
@@ -139,7 +139,7 @@ class AppClassCollector(py.test.Class):
         for name in dir(cls):
             if name.startswith('test_'):
                 func = getattr(cls, name, None)
-                code = getattr(func, 'func_code', None)
+                code = getattr(func, '__code__', None)
                 if code and code.co_flags & 32:
                     raise AssertionError("unsupported: %r is a generator "
                                          "app-level test method" % (name,))

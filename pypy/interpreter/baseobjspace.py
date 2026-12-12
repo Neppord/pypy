@@ -649,8 +649,8 @@ class ObjSpace(object):
         exception_types_w = self.export_builtin_exceptions()
 
         # initialize with "bootstrap types" from objspace  (e.g. w_None)
-        types_w = (self.get_builtin_types().items() +
-                   exception_types_w.items())
+        types_w = (list(self.get_builtin_types().items()) +
+                   list(exception_types_w.items()))
         for name, w_type in types_w:
             self.setitem(self.builtin.w_dict, self.newtext(name), w_type)
 

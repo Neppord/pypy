@@ -303,8 +303,9 @@ class TestGateway:
             pass
         class B(Base):
             pass
-        app_A = gateway.interp2app(A.f)
-        app_B = gateway.interp2app(B.f)
+        # explicit self_type: on Python 3, A.f and B.f are both just Base.f
+        app_A = gateway.interp2app(A.f, self_type=A)
+        app_B = gateway.interp2app(B.f, self_type=B)
         assert app_A is not app_B
 
     def test_interp2app_unwrap_spec_nonnegint(self):
@@ -564,9 +565,9 @@ class TestGateway:
                                          unwrap_spec=[gateway.ObjSpace,
                                                       'utf8'])
         w_app_g3_u = space.wrap(app_g3_u)
-        encoded = u"gęść".encode('utf8')
+        encoded = "g\xc4\x99\xc5\x9b\xc4\x87"     # u"gęść" in utf-8
         assert self.space.eq_w(
-            space.call_function(w_app_g3_u, w(u"gęść")),
+            space.call_function(w_app_g3_u, space.newutf8(encoded, 4)),
             w(encoded))
         assert self.space.eq_w(
             space.call_function(w_app_g3_u, w("foo")),

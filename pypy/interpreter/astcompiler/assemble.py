@@ -145,7 +145,7 @@ class Block(object):
 
 
 def _make_index_dict_filter(syms, flag):
-    names = syms.keys()
+    names = list(syms.keys())
     string_sort(names)   # return cell vars in alphabetical order
     i = 0
     result = {}
@@ -694,7 +694,7 @@ def _compute_CALL_METHOD(arg):
 
 
 _stack_effect_computers = {}
-for name, func in globals().items():
+for name, func in list(globals().items()):
     if name.startswith("_compute_"):
         func._always_inline_ = True
         _stack_effect_computers[getattr(ops, name[9:])] = func

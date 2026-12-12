@@ -147,7 +147,7 @@ unary_folders = {
 }
 unrolling_unary_folders = unrolling_iterable(unary_folders.items())
 
-for folder in binary_folders.values() + unary_folders.values():
+for folder in list(binary_folders.values()) + list(unary_folders.values()):
     folder._always_inline_ = 'try'
 del folder
 

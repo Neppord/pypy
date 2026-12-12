@@ -4,7 +4,12 @@ PyCode instances have the same co_xxx arguments as CPython code objects.
 The bytecode interpreter itself is implemented by the PyFrame class.
 """
 
-import dis, imp, struct, types, new, sys, os
+import dis, struct, types, sys, os
+try:
+    from importlib.util import MAGIC_NUMBER as _host_magic
+except ImportError:
+    from imp import get_magic
+    _host_magic = get_magic()
 
 from pypy.interpreter import eval
 from pypy.interpreter.signature import Signature
@@ -31,7 +36,7 @@ def unpack_text_tuple(space, w_str_tuple):
 
 # Magic numbers for the bytecode version in code objects.
 # See comments in pypy/module/imp/importing.
-cpython_magic, = struct.unpack("<i", imp.get_magic())   # host magic number
+cpython_magic, = struct.unpack("<i", _host_magic)       # host magic number
 default_magic = (0xf303 + 7) | 0x0a0d0000               # this PyPy's magic
                                                         # (from CPython 2.7.0)
 
@@ -261,20 +266,20 @@ class PyCode(eval.Code):
             else:
                 consts[num] = self.space.unwrap(w)
             num += 1
-        return new.code(self.co_argcount,
-                        self.co_nlocals,
-                        self.co_stacksize,
-                        self.co_flags,
-                        self.co_code,
-                        tuple(consts),
-                        tuple(self.co_names),
-                        tuple(self.co_varnames),
-                        self.co_filename,
-                        self.co_name,
-                        self.co_firstlineno,
-                        self.co_lnotab,
-                        tuple(self.co_freevars),
-                        tuple(self.co_cellvars))
+        return types.CodeType(self.co_argcount,
+                              self.co_nlocals,
+                              self.co_stacksize,
+                              self.co_flags,
+                              self.co_code,
+                              tuple(consts),
+                              tuple(self.co_names),
+                              tuple(self.co_varnames),
+                              self.co_filename,
+                              self.co_name,
+                              self.co_firstlineno,
+                              self.co_lnotab,
+                              tuple(self.co_freevars),
+                              tuple(self.co_cellvars))
 
     def exec_host_bytecode(self, w_globals, w_locals):
         if sys.version_info < (2, 7):

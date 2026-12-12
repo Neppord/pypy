@@ -4,7 +4,7 @@ from pypy.interpreter.argument import Arguments
 from pypy.interpreter.baseobjspace import W_Root, DescrMismatch
 from pypy.interpreter.error import OperationError, oefmt
 from pypy.interpreter.gateway import (interp2app, BuiltinCode, unwrap_spec,
-     WrappedDefault)
+     WrappedDefault, method_class)
 
 from rpython.rlib.jit import promote
 from rpython.rlib.objectmodel import compute_identity_hash, specialize
@@ -265,11 +265,10 @@ def _make_descr_typecheck_wrapper(tag, func, extraargs, cls, use_closure):
     # - if cls is a class, an unwrapped instance is passed
     if cls is None and use_closure:
         return func
-    if hasattr(func, '__func__'):
-        im_class = getattr(func, 'im_class', None)
-        if im_class is not None:
-            assert im_class is cls
-        func = func.__func__
+    im_class = method_class(func)
+    if im_class is not None:
+        assert issubclass(cls, im_class)
+    func = getattr(func, '__func__', func)
 
     miniglobals = {
          func.__name__: func,
@@ -315,11 +314,12 @@ class GetSetProperty(W_Root):
     @specialize.arg(7)
     def __init__(self, fget, fset=None, fdel=None, doc=None,
                  cls=None, use_closure=False, tag=None, name=None):
-        if fget and hasattr(fget, '__func__'):
-            im_class = getattr(fget, 'im_class', None)
+        if fget:
+            im_class = method_class(fget)
             if im_class is not None:
-                assert not cls or cls is im_class
-                cls = im_class
+                assert not cls or issubclass(cls, im_class)
+                if not cls:
+                    cls = im_class
         fget = make_descr_typecheck_wrapper((tag, 0), fget,
                                             cls=cls, use_closure=use_closure)
         fset = make_descr_typecheck_wrapper((tag, 1), fset, ('w_value',),
