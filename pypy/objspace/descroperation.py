@@ -1,4 +1,5 @@
 import operator
+import sys
 from pypy.interpreter.error import OperationError, oefmt
 from pypy.interpreter.baseobjspace import ObjSpace
 from pypy.interpreter.function import Function, Method, FunctionWithFixedCode
@@ -674,11 +675,7 @@ def number_check(space, w_obj):
 
 # what is the maximum value slices can get on CPython?
 # we need to stick to that value, because fake.py etc.
-class Temp(object):
-    def __getslice__(self, i, j):
-        return j
-slice_max = Temp()[:]
-del Temp
+slice_max = sys.maxsize
 
 def old_slice_range_getlength(space, w_obj):
     # NB. the language ref is inconsistent with the new-style class

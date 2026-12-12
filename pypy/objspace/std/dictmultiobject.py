@@ -1610,7 +1610,7 @@ class W_DictMultiIterItemsObject(W_BaseDictMultiIterObject):
 
 W_DictMultiIterItemsObject.typedef = TypeDef(
     "dict_iteritems",
-    __iter__ = interp2app(W_DictMultiIterItemsObject.descr_iter),
+    __iter__ = interp2app(W_DictMultiIterItemsObject.descr_iter, self_type=W_DictMultiIterItemsObject),
     next = interp2app(W_DictMultiIterItemsObject.descr_next),
     __length_hint__ = interp2app(W_BaseDictMultiIterObject.descr_length_hint),
     __reduce__ = interp2app(W_BaseDictMultiIterObject.descr_reduce),
@@ -1618,7 +1618,7 @@ W_DictMultiIterItemsObject.typedef = TypeDef(
 
 W_DictMultiIterKeysObject.typedef = TypeDef(
     "dict_iterkeys",
-    __iter__ = interp2app(W_DictMultiIterKeysObject.descr_iter),
+    __iter__ = interp2app(W_DictMultiIterKeysObject.descr_iter, self_type=W_DictMultiIterKeysObject),
     next = interp2app(W_DictMultiIterKeysObject.descr_next),
     __length_hint__ = interp2app(W_BaseDictMultiIterObject.descr_length_hint),
     __reduce__ = interp2app(W_BaseDictMultiIterObject.descr_reduce),
@@ -1626,7 +1626,7 @@ W_DictMultiIterKeysObject.typedef = TypeDef(
 
 W_DictMultiIterValuesObject.typedef = TypeDef(
     "dict_itervalues",
-    __iter__ = interp2app(W_DictMultiIterValuesObject.descr_iter),
+    __iter__ = interp2app(W_DictMultiIterValuesObject.descr_iter, self_type=W_DictMultiIterValuesObject),
     next = interp2app(W_DictMultiIterValuesObject.descr_next),
     __length_hint__ = interp2app(W_BaseDictMultiIterObject.descr_length_hint),
     __reduce__ = interp2app(W_BaseDictMultiIterObject.descr_reduce),
@@ -1753,55 +1753,55 @@ class W_DictViewValuesObject(W_DictViewObject):
 
 W_DictViewItemsObject.typedef = TypeDef(
     "dict_items",
-    __repr__ = interp2app(W_DictViewItemsObject.descr_repr),
-    __len__ = interp2app(W_DictViewItemsObject.descr_len),
+    __repr__ = interp2app(W_DictViewItemsObject.descr_repr, self_type=W_DictViewItemsObject),
+    __len__ = interp2app(W_DictViewItemsObject.descr_len, self_type=W_DictViewItemsObject),
     __iter__ = interp2app(W_DictViewItemsObject.descr_iter),
     __contains__ = interp2app(W_DictViewItemsObject.descr_contains),
 
-    __eq__ = interp2app(W_DictViewItemsObject.descr_eq),
-    __ne__ = interp2app(W_DictViewItemsObject.descr_ne),
-    __lt__ = interp2app(W_DictViewItemsObject.descr_lt),
-    __le__ = interp2app(W_DictViewItemsObject.descr_le),
-    __gt__ = interp2app(W_DictViewItemsObject.descr_gt),
-    __ge__ = interp2app(W_DictViewItemsObject.descr_ge),
+    __eq__ = interp2app(W_DictViewItemsObject.descr_eq, self_type=W_DictViewItemsObject),
+    __ne__ = interp2app(W_DictViewItemsObject.descr_ne, self_type=W_DictViewItemsObject),
+    __lt__ = interp2app(W_DictViewItemsObject.descr_lt, self_type=W_DictViewItemsObject),
+    __le__ = interp2app(W_DictViewItemsObject.descr_le, self_type=W_DictViewItemsObject),
+    __gt__ = interp2app(W_DictViewItemsObject.descr_gt, self_type=W_DictViewItemsObject),
+    __ge__ = interp2app(W_DictViewItemsObject.descr_ge, self_type=W_DictViewItemsObject),
 
-    __sub__ = interp2app(W_DictViewItemsObject.descr_sub),
-    __rsub__ = interp2app(W_DictViewItemsObject.descr_rsub),
-    __and__ = interp2app(W_DictViewItemsObject.descr_and),
-    __rand__ = interp2app(W_DictViewItemsObject.descr_rand),
-    __or__ = interp2app(W_DictViewItemsObject.descr_or),
-    __ror__ = interp2app(W_DictViewItemsObject.descr_ror),
-    __xor__ = interp2app(W_DictViewItemsObject.descr_xor),
-    __rxor__ = interp2app(W_DictViewItemsObject.descr_rxor),
+    __sub__ = interp2app(W_DictViewItemsObject.descr_sub, self_type=W_DictViewItemsObject),
+    __rsub__ = interp2app(W_DictViewItemsObject.descr_rsub, self_type=W_DictViewItemsObject),
+    __and__ = interp2app(W_DictViewItemsObject.descr_and, self_type=W_DictViewItemsObject),
+    __rand__ = interp2app(W_DictViewItemsObject.descr_rand, self_type=W_DictViewItemsObject),
+    __or__ = interp2app(W_DictViewItemsObject.descr_or, self_type=W_DictViewItemsObject),
+    __ror__ = interp2app(W_DictViewItemsObject.descr_ror, self_type=W_DictViewItemsObject),
+    __xor__ = interp2app(W_DictViewItemsObject.descr_xor, self_type=W_DictViewItemsObject),
+    __rxor__ = interp2app(W_DictViewItemsObject.descr_rxor, self_type=W_DictViewItemsObject),
     )
 
 W_DictViewKeysObject.typedef = TypeDef(
     "dict_keys",
-    __repr__ = interp2app(W_DictViewKeysObject.descr_repr),
-    __len__ = interp2app(W_DictViewKeysObject.descr_len),
+    __repr__ = interp2app(W_DictViewKeysObject.descr_repr, self_type=W_DictViewKeysObject),
+    __len__ = interp2app(W_DictViewKeysObject.descr_len, self_type=W_DictViewKeysObject),
     __iter__ = interp2app(W_DictViewKeysObject.descr_iter),
     __contains__ = interp2app(W_DictViewKeysObject.descr_contains),
 
-    __eq__ = interp2app(W_DictViewKeysObject.descr_eq),
-    __ne__ = interp2app(W_DictViewKeysObject.descr_ne),
-    __lt__ = interp2app(W_DictViewKeysObject.descr_lt),
-    __le__ = interp2app(W_DictViewKeysObject.descr_le),
-    __gt__ = interp2app(W_DictViewKeysObject.descr_gt),
-    __ge__ = interp2app(W_DictViewKeysObject.descr_ge),
+    __eq__ = interp2app(W_DictViewKeysObject.descr_eq, self_type=W_DictViewKeysObject),
+    __ne__ = interp2app(W_DictViewKeysObject.descr_ne, self_type=W_DictViewKeysObject),
+    __lt__ = interp2app(W_DictViewKeysObject.descr_lt, self_type=W_DictViewKeysObject),
+    __le__ = interp2app(W_DictViewKeysObject.descr_le, self_type=W_DictViewKeysObject),
+    __gt__ = interp2app(W_DictViewKeysObject.descr_gt, self_type=W_DictViewKeysObject),
+    __ge__ = interp2app(W_DictViewKeysObject.descr_ge, self_type=W_DictViewKeysObject),
 
-    __sub__ = interp2app(W_DictViewKeysObject.descr_sub),
-    __rsub__ = interp2app(W_DictViewKeysObject.descr_rsub),
-    __and__ = interp2app(W_DictViewKeysObject.descr_and),
-    __rand__ = interp2app(W_DictViewKeysObject.descr_rand),
-    __or__ = interp2app(W_DictViewKeysObject.descr_or),
-    __ror__ = interp2app(W_DictViewKeysObject.descr_ror),
-    __xor__ = interp2app(W_DictViewKeysObject.descr_xor),
-    __rxor__ = interp2app(W_DictViewKeysObject.descr_rxor),
+    __sub__ = interp2app(W_DictViewKeysObject.descr_sub, self_type=W_DictViewKeysObject),
+    __rsub__ = interp2app(W_DictViewKeysObject.descr_rsub, self_type=W_DictViewKeysObject),
+    __and__ = interp2app(W_DictViewKeysObject.descr_and, self_type=W_DictViewKeysObject),
+    __rand__ = interp2app(W_DictViewKeysObject.descr_rand, self_type=W_DictViewKeysObject),
+    __or__ = interp2app(W_DictViewKeysObject.descr_or, self_type=W_DictViewKeysObject),
+    __ror__ = interp2app(W_DictViewKeysObject.descr_ror, self_type=W_DictViewKeysObject),
+    __xor__ = interp2app(W_DictViewKeysObject.descr_xor, self_type=W_DictViewKeysObject),
+    __rxor__ = interp2app(W_DictViewKeysObject.descr_rxor, self_type=W_DictViewKeysObject),
     )
 
 W_DictViewValuesObject.typedef = TypeDef(
     "dict_values",
-    __repr__ = interp2app(W_DictViewValuesObject.descr_repr),
-    __len__ = interp2app(W_DictViewValuesObject.descr_len),
+    __repr__ = interp2app(W_DictViewValuesObject.descr_repr, self_type=W_DictViewValuesObject),
+    __len__ = interp2app(W_DictViewValuesObject.descr_len, self_type=W_DictViewValuesObject),
     __iter__ = interp2app(W_DictViewValuesObject.descr_iter),
     )

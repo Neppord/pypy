@@ -319,7 +319,7 @@ def _pow_ovf2long(space, iv, w_iv, iw, w_iw, w_modulus):
 
 
 def _make_ovf2long(opname, ovf2small=None):
-    op = getattr(operator, opname, None)
+    op = getattr(operator, 'floordiv' if opname == 'div' else opname, None)
     assert op or ovf2small
 
     def ovf2long(space, x, w_x, y, w_y):
