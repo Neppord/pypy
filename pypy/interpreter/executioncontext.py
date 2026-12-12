@@ -543,6 +543,9 @@ class ActionFlag(AbstractActionFlag):
     def reset_ticker(self, value):
         self._ticker = value
 
+    def rearm_ticker(self):
+        self._ticker = -1
+
     def decrement_ticker(self, by):
         value = self._ticker
         if self.has_bytecode_counter:    # this 'if' is constant-folded
