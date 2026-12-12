@@ -382,8 +382,8 @@ def descr_new_windll(space, w_type, name, mode=-1, handle=0):
 W_WinDLL.typedef = TypeDef(
     '_rawffi.alt.WinDLL',
     __new__     = interp2app(descr_new_windll),
-    getfunc     = interp2app(W_WinDLL.getfunc),
-    getaddressindll = interp2app(W_WinDLL.getaddressindll),
+    getfunc     = interp2app(W_WinDLL.getfunc, self_type=W_WinDLL),
+    getaddressindll = interp2app(W_WinDLL.getaddressindll, self_type=W_WinDLL),
     __int__     = interp2app(W_CDLL.getidentifier),
     __long__    = interp2app(W_CDLL.getidentifier),
     )

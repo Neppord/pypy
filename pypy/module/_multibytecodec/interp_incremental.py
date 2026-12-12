@@ -80,9 +80,9 @@ MultibyteIncrementalDecoder.typedef = TypeDef(
     'MultibyteIncrementalDecoder',
     __new__ = interp2app(mbidecoder_new),
     decode  = interp2app(MultibyteIncrementalDecoder.decode_w),
-    reset   = interp2app(MultibyteIncrementalDecoder.reset_w),
+    reset   = interp2app(MultibyteIncrementalDecoder.reset_w, self_type=MultibyteIncrementalDecoder),
     errors  = GetSetProperty(MultibyteIncrementalDecoder.fget_errors,
-                             MultibyteIncrementalDecoder.fset_errors),
+                             MultibyteIncrementalDecoder.fset_errors, cls=MultibyteIncrementalDecoder),
 )
 
 
@@ -143,9 +143,9 @@ MultibyteIncrementalEncoder.typedef = TypeDef(
     'MultibyteIncrementalEncoder',
     __new__ = interp2app(mbiencoder_new),
     encode  = interp2app(MultibyteIncrementalEncoder.encode_w),
-    reset   = interp2app(MultibyteIncrementalEncoder.reset_w),
+    reset   = interp2app(MultibyteIncrementalEncoder.reset_w, self_type=MultibyteIncrementalEncoder),
     errors  = GetSetProperty(MultibyteIncrementalEncoder.fget_errors,
-                             MultibyteIncrementalEncoder.fset_errors),
+                             MultibyteIncrementalEncoder.fset_errors, cls=MultibyteIncrementalEncoder),
 )
 
 

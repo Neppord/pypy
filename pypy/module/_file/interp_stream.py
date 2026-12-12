@@ -129,7 +129,7 @@ for name, argtypes in streamio.STREAM_METHODS.items():
     """ % locals()).compile(), globals())
 
 W_Stream.typedef = TypeDef("Stream",
-    lock   = interp2app(W_Stream.lock),
-    unlock = interp2app(W_Stream.unlock),
+    lock   = interp2app(W_Stream.lock, self_type=W_Stream),
+    unlock = interp2app(W_Stream.unlock, self_type=W_Stream),
     **dict([(name, interp2app(globals()[name]))
                 for name, _ in streamio.STREAM_METHODS.items()]))

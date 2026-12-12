@@ -216,8 +216,8 @@ GuardOp.typedef = TypeDef(
     'GuardOp',
     __doc__ = GuardOp.__doc__,
     __new__ = interp2app(descr_new_guardop),
-    __repr__ = interp2app(GuardOp.descr_repr),
-    name = GetSetProperty(GuardOp.descr_name),
+    __repr__ = interp2app(GuardOp.descr_repr, self_type=GuardOp),
+    name = GetSetProperty(GuardOp.descr_name, cls=GuardOp),
     offset = interp_attrproperty("offset", cls=GuardOp, wrapfn="newint"),
     hash = interp_attrproperty("hash", cls=GuardOp, wrapfn="newint"),
     )

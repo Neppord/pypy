@@ -280,8 +280,8 @@ W_Structure.typedef = TypeDef(
         wrapfn="newint"),
     fieldoffset = interp2app(W_Structure.descr_fieldoffset),
     fieldsize   = interp2app(W_Structure.descr_fieldsize),
-    size_alignment = interp2app(W_Structure.descr_size_alignment),
-    get_ffi_type   = interp2app(W_Structure.descr_get_ffi_type),
+    size_alignment = interp2app(W_Structure.descr_size_alignment, self_type=W_Structure),
+    get_ffi_type   = interp2app(W_Structure.descr_get_ffi_type, self_type=W_Structure),
 )
 W_Structure.typedef.acceptable_as_base_class = False
 
@@ -386,11 +386,11 @@ W_StructureInstance.typedef = TypeDef(
     __repr__    = interp2app(W_StructureInstance.descr_repr),
     __getattr__ = interp2app(W_StructureInstance.getattr),
     __setattr__ = interp2app(W_StructureInstance.setattr),
-    free        = interp2app(W_StructureInstance.free),
+    free        = interp2app(W_StructureInstance.free, self_type=W_StructureInstance),
     shape       = interp_attrproperty_w('shape', W_StructureInstance),
-    byptr       = interp2app(W_StructureInstance.byptr),
+    byptr       = interp2app(W_StructureInstance.byptr, self_type=W_StructureInstance),
     fieldaddress= interp2app(W_StructureInstance.descr_fieldaddress),
-    **{'buffer': GetSetProperty(W_StructureInstance.getbuffer)}
+    **{'buffer': GetSetProperty(W_StructureInstance.getbuffer, cls=W_StructureInstance)}
 )
 W_StructureInstance.typedef.acceptable_as_base_class = False
 
@@ -409,8 +409,8 @@ W_StructureInstanceAutoFree.typedef = TypeDef(
     __getattr__ = interp2app(W_StructureInstance.getattr),
     __setattr__ = interp2app(W_StructureInstance.setattr),
     shape       = interp_attrproperty_w('shape', W_StructureInstance),
-    byptr       = interp2app(W_StructureInstance.byptr),
+    byptr       = interp2app(W_StructureInstance.byptr, self_type=W_StructureInstance),
     fieldaddress= interp2app(W_StructureInstance.descr_fieldaddress),
-    **{'buffer': GetSetProperty(W_StructureInstance.getbuffer)}
+    **{'buffer': GetSetProperty(W_StructureInstance.getbuffer, cls=W_StructureInstance)}
 )
 W_StructureInstanceAutoFree.typedef.acceptable_as_base_class = False

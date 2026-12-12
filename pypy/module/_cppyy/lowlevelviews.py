@@ -46,16 +46,16 @@ class W_LowLevelView(W_ArrayInstance):
 
 W_LowLevelView.typedef = TypeDef(
     'LowLevelView',
-    __repr__    = interp2app(W_LowLevelView.descr_repr),
-    __setitem__ = interp2app(W_LowLevelView.descr_setitem),
-    __getitem__ = interp2app(W_LowLevelView.descr_getitem),
-    __len__     = interp2app(W_LowLevelView.getlength),
+    __repr__    = interp2app(W_LowLevelView.descr_repr, self_type=W_LowLevelView),
+    __setitem__ = interp2app(W_LowLevelView.descr_setitem, self_type=W_LowLevelView),
+    __getitem__ = interp2app(W_LowLevelView.descr_getitem, self_type=W_LowLevelView),
+    __len__     = interp2app(W_LowLevelView.getlength, self_type=W_LowLevelView),
     shape       = interp_attrproperty_w('shape', W_LowLevelView),
-    free        = interp2app(W_LowLevelView.free),
-    byptr       = interp2app(W_LowLevelView.byptr),
-    itemaddress = interp2app(W_LowLevelView.descr_itemaddress),
+    free        = interp2app(W_LowLevelView.free, self_type=W_LowLevelView),
+    byptr       = interp2app(W_LowLevelView.byptr, self_type=W_LowLevelView),
+    itemaddress = interp2app(W_LowLevelView.descr_itemaddress, self_type=W_LowLevelView),
     reshape     = interp2app(W_LowLevelView.reshape),
-    **{'buffer': GetSetProperty(W_LowLevelView.getbuffer)}
+    **{'buffer': GetSetProperty(W_LowLevelView.getbuffer, cls=W_LowLevelView)}
 )
 W_LowLevelView.typedef.acceptable_as_base_class = False
 

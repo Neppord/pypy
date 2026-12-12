@@ -118,7 +118,9 @@ def generate_call2_cases(name, left_state, right_state):
                 w_right = None
         return out
     """
-    exec(py.code.Source(code.format(left_state=left_state,right_state=right_state)).compile(), locals())
+    namespace = dict(locals())
+    exec(py.code.Source(code.format(left_state=left_state,right_state=right_state)).compile(), namespace)
+    method = namespace['method']
     method.__name__ = "call2_" + name
     return method
 

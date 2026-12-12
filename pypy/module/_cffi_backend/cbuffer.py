@@ -117,8 +117,8 @@ def MiniBuffer___new__(space, w_subtype, w_cdata, size=-1):
 MiniBuffer.typedef = TypeDef(
     "_cffi_backend.buffer",
     __new__ = interp2app(MiniBuffer___new__),
-    __len__ = interp2app(MiniBuffer.descr_len),
-    __getitem__ = interp2app(MiniBuffer.descr_getitem),
+    __len__ = interp2app(MiniBuffer.descr_len, self_type=MiniBuffer),
+    __getitem__ = interp2app(MiniBuffer.descr_getitem, self_type=MiniBuffer),
     __setitem__ = interp2app(MiniBuffer.descr_setitem),
     __eq__ = interp2app(MiniBuffer.descr_eq),
     __ne__ = interp2app(MiniBuffer.descr_ne),
@@ -127,7 +127,7 @@ MiniBuffer.typedef = TypeDef(
     __gt__ = interp2app(MiniBuffer.descr_gt),
     __ge__ = interp2app(MiniBuffer.descr_ge),
     __weakref__ = make_weakref_descr(MiniBuffer),
-    __str__ = interp2app(MiniBuffer.descr_str),
+    __str__ = interp2app(MiniBuffer.descr_str, self_type=MiniBuffer),
     __doc__ = """ffi.buffer(cdata[, byte_size]):
 Return a read-write buffer object that references the raw C data
 pointed to by the given 'cdata'.  The 'cdata' must be a pointer or an

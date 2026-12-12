@@ -20,7 +20,7 @@ from pypy.interpreter.pytraceback import offset2lineno
 from pypy.interpreter.baseobjspace import W_Root
 from pypy.interpreter.typedef import TypeDef
 from pypy.interpreter.gateway import interp2app
-from opcode import opmap
+from pypy.tool.stdlib_opcode import opmap
 
 
 PyFrame._virtualizable_ = ['last_instr', 'pycode',

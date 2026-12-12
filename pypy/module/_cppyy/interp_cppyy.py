@@ -507,19 +507,19 @@ MethodWithProps.typedef = TypeDef(
 
 Create an instance method object.""",
     __new__          = interp2app(getattr(MethodWithProps.descr_method__new__, "__func__", MethodWithProps.descr_method__new__)),
-    __call__         = interp2app(MethodWithProps.descr_method_call),
-    __get__          = interp2app(MethodWithProps.descr_method_get),
+    __call__         = interp2app(MethodWithProps.descr_method_call, self_type=MethodWithProps),
+    __get__          = interp2app(MethodWithProps.descr_method_get, self_type=MethodWithProps),
     im_func          = interp_attrproperty_w('w_function', cls=MethodWithProps),
     __func__         = interp_attrproperty_w('w_function', cls=MethodWithProps),
     im_self          = interp_attrproperty_w('w_instance', cls=MethodWithProps),
     __self__         = interp_attrproperty_w('w_instance', cls=MethodWithProps),
     im_class         = interp_attrproperty_w('w_class', cls=MethodWithProps),
-    __getattribute__ = interp2app(MethodWithProps.descr_method_getattribute),
-    __eq__           = interp2app(MethodWithProps.descr_method_eq),
+    __getattribute__ = interp2app(MethodWithProps.descr_method_getattribute, self_type=MethodWithProps),
+    __eq__           = interp2app(MethodWithProps.descr_method_eq, self_type=MethodWithProps),
     __ne__           = descr_generic_ne,
-    __hash__         = interp2app(MethodWithProps.descr_method_hash),
-    __repr__         = interp2app(MethodWithProps.descr_method_repr),
-    __reduce__       = interp2app(MethodWithProps.descr_method__reduce__),
+    __hash__         = interp2app(MethodWithProps.descr_method_hash, self_type=MethodWithProps),
+    __repr__         = interp2app(MethodWithProps.descr_method_repr, self_type=MethodWithProps),
+    __reduce__       = interp2app(MethodWithProps.descr_method__reduce__, self_type=MethodWithProps),
     __weakref__      = make_weakref_descr(MethodWithProps),
     __creates__      = GetSetProperty(MethodWithProps.fget_creates,     MethodWithProps.fset_creates),
     __mempolicy__    = GetSetProperty(MethodWithProps.fget_mempolicy,   MethodWithProps.fset_mempolicy),
@@ -732,12 +732,12 @@ W_CPPStaticOverload.typedef = TypeDef(
     'CPPStaticOverload',
     __get__         = interp2app(W_CPPStaticOverload.descr_get),
     __call__        = interp2app(W_CPPStaticOverload.call_args),
-    __creates__     = GetSetProperty(W_CPPStaticOverload.fget_creates,     W_CPPStaticOverload.fset_creates),
-    __mempolicy__   = GetSetProperty(W_CPPStaticOverload.fget_mempolicy,   W_CPPStaticOverload.fset_mempolicy),
-    __release_gil__ = GetSetProperty(W_CPPStaticOverload.fget_release_gil, W_CPPStaticOverload.fset_release_gil),
-    __useffi__      = GetSetProperty(W_CPPStaticOverload.fget_useffi,      W_CPPStaticOverload.fset_useffi),
-    __overload__    = interp2app(W_CPPStaticOverload.mp_overload),
-    __doc__         = GetSetProperty(W_CPPStaticOverload.fget_doc)
+    __creates__     = GetSetProperty(W_CPPStaticOverload.fget_creates,     W_CPPStaticOverload.fset_creates, cls=W_CPPStaticOverload),
+    __mempolicy__   = GetSetProperty(W_CPPStaticOverload.fget_mempolicy,   W_CPPStaticOverload.fset_mempolicy, cls=W_CPPStaticOverload),
+    __release_gil__ = GetSetProperty(W_CPPStaticOverload.fget_release_gil, W_CPPStaticOverload.fset_release_gil, cls=W_CPPStaticOverload),
+    __useffi__      = GetSetProperty(W_CPPStaticOverload.fget_useffi,      W_CPPStaticOverload.fset_useffi, cls=W_CPPStaticOverload),
+    __overload__    = interp2app(W_CPPStaticOverload.mp_overload, self_type=W_CPPStaticOverload),
+    __doc__         = GetSetProperty(W_CPPStaticOverload.fget_doc, cls=W_CPPStaticOverload)
 )
 
 
@@ -763,10 +763,10 @@ class W_CPPConstructorOverload(W_CPPOverload):
 
 W_CPPConstructorOverload.typedef = TypeDef(
     'CPPConstructorOverload',
-    __get__      = interp2app(W_CPPConstructorOverload.descr_get),
+    __get__      = interp2app(W_CPPConstructorOverload.descr_get, self_type=W_CPPConstructorOverload),
     __call__     = interp2app(W_CPPConstructorOverload.call_args),
-    __overload__ = interp2app(W_CPPConstructorOverload.mp_overload),
-    __doc__      = GetSetProperty(W_CPPConstructorOverload.fget_doc)
+    __overload__ = interp2app(W_CPPConstructorOverload.mp_overload, self_type=W_CPPConstructorOverload),
+    __doc__      = GetSetProperty(W_CPPConstructorOverload.fget_doc, cls=W_CPPConstructorOverload)
 )
 
 class W_CPPAbstractCtorOverload(W_CPPOverload):
@@ -782,7 +782,7 @@ class W_CPPAbstractCtorOverload(W_CPPOverload):
 
 W_CPPAbstractCtorOverload.typedef = TypeDef(
     'CPPAbstractCtorOverload',
-    __get__    = interp2app(W_CPPAbstractCtorOverload.descr_get),
+    __get__    = interp2app(W_CPPAbstractCtorOverload.descr_get, self_type=W_CPPAbstractCtorOverload),
     __call__   = interp2app(W_CPPAbstractCtorOverload.call_args),
 )
 
@@ -952,11 +952,11 @@ W_CPPTemplateOverload.typedef = TypeDef(
     __get__         = interp2app(W_CPPTemplateOverload.descr_get),
     __getitem__     = interp2app(W_CPPTemplateOverload.getitem),
     __call__        = interp2app(W_CPPTemplateOverload.call_args),
-    __creates__     = GetSetProperty(W_CPPTemplateOverload.fget_creates,     W_CPPTemplateOverload.fset_creates),
-    __mempolicy__   = GetSetProperty(W_CPPTemplateOverload.fget_mempolicy,   W_CPPTemplateOverload.fset_mempolicy),
-    __release_gil__ = GetSetProperty(W_CPPTemplateOverload.fget_release_gil, W_CPPTemplateOverload.fset_release_gil),
-    __useffi__      = GetSetProperty(W_CPPTemplateOverload.fget_useffi,      W_CPPTemplateOverload.fset_useffi),
-    __doc__         = GetSetProperty(W_CPPTemplateOverload.fget_doc)
+    __creates__     = GetSetProperty(W_CPPTemplateOverload.fget_creates,     W_CPPTemplateOverload.fset_creates, cls=W_CPPTemplateOverload),
+    __mempolicy__   = GetSetProperty(W_CPPTemplateOverload.fget_mempolicy,   W_CPPTemplateOverload.fset_mempolicy, cls=W_CPPTemplateOverload),
+    __release_gil__ = GetSetProperty(W_CPPTemplateOverload.fget_release_gil, W_CPPTemplateOverload.fset_release_gil, cls=W_CPPTemplateOverload),
+    __useffi__      = GetSetProperty(W_CPPTemplateOverload.fget_useffi,      W_CPPTemplateOverload.fset_useffi, cls=W_CPPTemplateOverload),
+    __doc__         = GetSetProperty(W_CPPTemplateOverload.fget_doc, cls=W_CPPTemplateOverload)
 )
 
 class W_CPPTemplateStaticOverload(W_CPPStaticOverload, TemplateOverloadMixin):
@@ -1020,14 +1020,14 @@ W_CPPTemplateStaticOverload.typedef = TypeDef(
     __getitem__     = interp2app(W_CPPTemplateStaticOverload.getitem),
     __call__        = interp2app(W_CPPTemplateStaticOverload.call_args),
     __creates__     = GetSetProperty(W_CPPTemplateStaticOverload.fget_creates,
-                                     W_CPPTemplateStaticOverload.fset_creates),
+                                     W_CPPTemplateStaticOverload.fset_creates, cls=W_CPPTemplateStaticOverload),
     __mempolicy__   = GetSetProperty(W_CPPTemplateStaticOverload.fget_mempolicy,
-                                     W_CPPTemplateStaticOverload.fset_mempolicy),
+                                     W_CPPTemplateStaticOverload.fset_mempolicy, cls=W_CPPTemplateStaticOverload),
     __release_gil__ = GetSetProperty(W_CPPTemplateStaticOverload.fget_release_gil,
-                                     W_CPPTemplateStaticOverload.fset_release_gil),
+                                     W_CPPTemplateStaticOverload.fset_release_gil, cls=W_CPPTemplateStaticOverload),
     __useffi__      = GetSetProperty(W_CPPTemplateStaticOverload.fget_useffi,
-                                     W_CPPTemplateStaticOverload.fset_useffi),
-    __doc__         = GetSetProperty(W_CPPTemplateStaticOverload.fget_doc)
+                                     W_CPPTemplateStaticOverload.fset_useffi, cls=W_CPPTemplateStaticOverload),
+    __doc__         = GetSetProperty(W_CPPTemplateStaticOverload.fget_doc, cls=W_CPPTemplateStaticOverload)
 )
 
 
@@ -1125,7 +1125,7 @@ class W_CPPConstStaticData(W_CPPStaticData):
 
 W_CPPConstStaticData.typedef = TypeDef(
     'CPPConstStaticData',
-    __get__ = interp2app(W_CPPConstStaticData.get),
+    __get__ = interp2app(W_CPPConstStaticData.get, self_type=W_CPPConstStaticData),
     __set__ = interp2app(W_CPPConstStaticData.set),
 )
 W_CPPConstStaticData.typedef.acceptable_as_base_class = False
@@ -1305,14 +1305,14 @@ class W_CPPNamespaceDecl(W_CPPScopeDecl):
 
 W_CPPNamespaceDecl.typedef = TypeDef(
     'CPPNamespaceDecl',
-    get_method_names = interp2app(W_CPPNamespaceDecl.get_method_names),
-    get_overload = interp2app(W_CPPNamespaceDecl.get_overload),
-    get_datamember_names = interp2app(W_CPPNamespaceDecl.get_datamember_names),
-    get_datamember = interp2app(W_CPPNamespaceDecl.get_datamember),
+    get_method_names = interp2app(W_CPPNamespaceDecl.get_method_names, self_type=W_CPPNamespaceDecl),
+    get_overload = interp2app(W_CPPNamespaceDecl.get_overload, self_type=W_CPPNamespaceDecl),
+    get_datamember_names = interp2app(W_CPPNamespaceDecl.get_datamember_names, self_type=W_CPPNamespaceDecl),
+    get_datamember = interp2app(W_CPPNamespaceDecl.get_datamember, self_type=W_CPPNamespaceDecl),
     is_namespace = interp2app(W_CPPNamespaceDecl.is_namespace),
-    has_enum = interp2app(W_CPPNamespaceDecl.has_enum),
+    has_enum = interp2app(W_CPPNamespaceDecl.has_enum, self_type=W_CPPNamespaceDecl),
     __cpp_name__ = interp_attrproperty('name', W_CPPNamespaceDecl, wrapfn="newtext"),
-    __dispatch__ = interp2app(W_CPPNamespaceDecl.scope__dispatch__),
+    __dispatch__ = interp2app(W_CPPNamespaceDecl.scope__dispatch__, self_type=W_CPPNamespaceDecl),
     __dir__ = interp2app(W_CPPNamespaceDecl.ns__dir__),
 )
 W_CPPNamespaceDecl.typedef.acceptable_as_base_class = False
@@ -1470,14 +1470,14 @@ class W_CPPClassDecl(W_CPPScopeDecl):
 W_CPPClassDecl.typedef = TypeDef(
     'CPPClassDecl',
     get_base_names = interp2app(W_CPPClassDecl.get_base_names),
-    get_method_names = interp2app(W_CPPClassDecl.get_method_names),
-    get_overload = interp2app(W_CPPClassDecl.get_overload),
-    get_datamember_names = interp2app(W_CPPClassDecl.get_datamember_names),
-    get_datamember = interp2app(W_CPPClassDecl.get_datamember),
+    get_method_names = interp2app(W_CPPClassDecl.get_method_names, self_type=W_CPPClassDecl),
+    get_overload = interp2app(W_CPPClassDecl.get_overload, self_type=W_CPPClassDecl),
+    get_datamember_names = interp2app(W_CPPClassDecl.get_datamember_names, self_type=W_CPPClassDecl),
+    get_datamember = interp2app(W_CPPClassDecl.get_datamember, self_type=W_CPPClassDecl),
     is_namespace = interp2app(W_CPPClassDecl.is_namespace),
-    has_enum = interp2app(W_CPPClassDecl.has_enum),
+    has_enum = interp2app(W_CPPClassDecl.has_enum, self_type=W_CPPClassDecl),
     __cpp_name__ = interp_attrproperty('name', W_CPPClassDecl, wrapfn="newtext"),
-    __dispatch__ = interp2app(W_CPPClassDecl.scope__dispatch__)
+    __dispatch__ = interp2app(W_CPPClassDecl.scope__dispatch__, self_type=W_CPPClassDecl)
 )
 W_CPPClassDecl.typedef.acceptable_as_base_class = False
 
@@ -1498,14 +1498,14 @@ class W_CPPComplexClassDecl(W_CPPClassDecl):
 
 W_CPPComplexClassDecl.typedef = TypeDef(
     'CPPComplexClassDecl',
-    get_base_names = interp2app(W_CPPComplexClassDecl.get_base_names),
-    get_method_names = interp2app(W_CPPComplexClassDecl.get_method_names),
-    get_overload = interp2app(W_CPPComplexClassDecl.get_overload),
-    get_datamember_names = interp2app(W_CPPComplexClassDecl.get_datamember_names),
-    get_datamember = interp2app(W_CPPComplexClassDecl.get_datamember),
-    is_namespace = interp2app(W_CPPComplexClassDecl.is_namespace),
+    get_base_names = interp2app(W_CPPComplexClassDecl.get_base_names, self_type=W_CPPComplexClassDecl),
+    get_method_names = interp2app(W_CPPComplexClassDecl.get_method_names, self_type=W_CPPComplexClassDecl),
+    get_overload = interp2app(W_CPPComplexClassDecl.get_overload, self_type=W_CPPComplexClassDecl),
+    get_datamember_names = interp2app(W_CPPComplexClassDecl.get_datamember_names, self_type=W_CPPComplexClassDecl),
+    get_datamember = interp2app(W_CPPComplexClassDecl.get_datamember, self_type=W_CPPComplexClassDecl),
+    is_namespace = interp2app(W_CPPComplexClassDecl.is_namespace, self_type=W_CPPComplexClassDecl),
     __cpp_name__ = interp_attrproperty('name', W_CPPComplexClassDecl, wrapfn="newtext"),
-    __dispatch__ = interp2app(W_CPPComplexClassDecl.scope__dispatch__)
+    __dispatch__ = interp2app(W_CPPComplexClassDecl.scope__dispatch__, self_type=W_CPPComplexClassDecl)
 )
 W_CPPComplexClassDecl.typedef.acceptable_as_base_class = False
 

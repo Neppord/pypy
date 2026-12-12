@@ -137,7 +137,7 @@ def descr_new_callbackptr(space, w_type, w_callable, w_args, w_result,
 W_CallbackPtr.typedef = TypeDef(
     'CallbackPtr',
     __new__ = interp2app(descr_new_callbackptr),
-    byptr   = interp2app(W_CallbackPtr.byptr),
+    byptr   = interp2app(W_CallbackPtr.byptr, self_type=W_CallbackPtr),
     free    = interp2app(W_CallbackPtr.free),
-    **{'buffer': GetSetProperty(W_CallbackPtr.getbuffer)}
+    **{'buffer': GetSetProperty(W_CallbackPtr.getbuffer, cls=W_CallbackPtr)}
 )

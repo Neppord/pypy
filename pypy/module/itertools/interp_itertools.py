@@ -278,8 +278,8 @@ def W_IFilter___new__(space, w_subtype, w_predicate, w_iterable):
 W_IFilter.typedef = TypeDef(
         'itertools.ifilter',
         __new__  = interp2app(W_IFilter___new__),
-        __iter__ = interp2app(W_IFilter.iter_w),
-        next     = interp2app(W_IFilter.next_w),
+        __iter__ = interp2app(W_IFilter.iter_w, self_type=W_IFilter),
+        next     = interp2app(W_IFilter.next_w, self_type=W_IFilter),
         __doc__  = """Make an iterator that filters elements from iterable returning
     only those for which the predicate is True.  If predicate is
     None, return the items that are true.
@@ -305,8 +305,8 @@ def W_IFilterFalse___new__(space, w_subtype, w_predicate, w_iterable):
 W_IFilterFalse.typedef = TypeDef(
         'itertools.ifilterfalse',
         __new__  = interp2app(W_IFilterFalse___new__),
-        __iter__ = interp2app(W_IFilterFalse.iter_w),
-        next     = interp2app(W_IFilterFalse.next_w),
+        __iter__ = interp2app(W_IFilterFalse.iter_w, self_type=W_IFilterFalse),
+        next     = interp2app(W_IFilterFalse.next_w, self_type=W_IFilterFalse),
         __doc__  = """Make an iterator that filters elements from iterable returning
     only those for which the predicate is False.  If predicate is
     None, return the items that are false.
@@ -632,7 +632,7 @@ def W_IZip___new__(space, w_subtype, args_w):
 W_IZip.typedef = TypeDef(
         'itertools.izip',
         __new__  = interp2app(W_IZip___new__),
-        __iter__ = interp2app(W_IZip.iter_w),
+        __iter__ = interp2app(W_IZip.iter_w, self_type=W_IZip),
         next     = interp2app(W_IZip.next_w),
         __doc__  = """Make an iterator that aggregates elements from each of the
     iterables.  Like zip() except that it returns an iterator instead
@@ -705,7 +705,7 @@ def W_IZipLongest___new__(space, w_subtype, __args__):
 W_IZipLongest.typedef = TypeDef(
         'itertools.izip_longest',
         __new__  = interp2app(W_IZipLongest___new__),
-        __iter__ = interp2app(W_IZipLongest.iter_w),
+        __iter__ = interp2app(W_IZipLongest.iter_w, self_type=W_IZipLongest),
         next     = interp2app(W_IZipLongest.next_w),
         __doc__  = """Return an izip_longest object whose .next() method returns a tuple where
     the i-th element comes from the i-th iterable argument.  The .next()
@@ -1288,8 +1288,8 @@ def W_CombinationsWithReplacement__new__(space, w_subtype, w_iterable, r):
 W_CombinationsWithReplacement.typedef = TypeDef(
     "itertools.combinations_with_replacement",
     __new__ = interp2app(W_CombinationsWithReplacement__new__),
-    __iter__ = interp2app(W_CombinationsWithReplacement.descr__iter__),
-    next = interp2app(W_CombinationsWithReplacement.descr_next),
+    __iter__ = interp2app(W_CombinationsWithReplacement.descr__iter__, self_type=W_CombinationsWithReplacement),
+    next = interp2app(W_CombinationsWithReplacement.descr_next, self_type=W_CombinationsWithReplacement),
     __doc__ = """\
 combinations_with_replacement(iterable, r) --> combinations_with_replacement object
 
