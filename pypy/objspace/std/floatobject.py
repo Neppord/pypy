@@ -69,8 +69,8 @@ def detect_floatformat():
 _double_format, _float_format = detect_floatformat()
 
 
-_alpha = zip("abcdef", range(10, 16)) + zip("ABCDEF", range(10, 16))
-_hex_to_int = zip("0123456789", range(10)) + _alpha
+_alpha = list(zip("abcdef", range(10, 16))) + list(zip("ABCDEF", range(10, 16)))
+_hex_to_int = list(zip("0123456789", range(10))) + _alpha
 _hex_to_int_iterable = unrolling_iterable(_hex_to_int)
 
 def _hex_from_char(c):
@@ -209,7 +209,7 @@ class W_FloatObject(W_Root):
                 return w_obj
             value = space.float_w(w_obj)
         elif space.isinstance_w(w_value, space.w_unicode):
-            from unicodeobject import unicode_to_decimal_w
+            from pypy.objspace.std.unicodeobject import unicode_to_decimal_w
             value = _string_to_float(space, w_value,
                                      unicode_to_decimal_w(space, w_value))
         else:

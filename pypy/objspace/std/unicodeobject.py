@@ -62,9 +62,8 @@ class W_UnicodeObject(W_Root):
         self._index_storage = rutf8.null_storage()
         if not we_are_translated() and not sys.platform == 'win32':
             # utf8str must always be a valid utf8 string, except maybe with
-            # explicit surrogate characters---which .decode('utf-8') doesn't
-            # special-case in Python 2, which is exactly what we want here
-            assert length == len(utf8str.decode('utf-8'))
+            # explicit surrogate characters
+            assert length == rutf8.check_utf8(utf8str, True)
 
     @staticmethod
     def from_utf8builder(builder):
@@ -824,7 +823,7 @@ class W_UnicodeObject(W_Root):
 
         builder = rutf8.Utf8StringBuilder(len(self._utf8))
         it = rutf8.Utf8StringIterator(self._utf8)
-        uchar = it.next()
+        uchar = next(it)
         ch = unicodedb.toupper(uchar)
         builder.append_code(ch)
         for ch in it:

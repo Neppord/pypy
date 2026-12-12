@@ -453,7 +453,7 @@ class W_TupleObject(W_AbstractTupleObject):
 
 def wraptuple(space, list_w):
     if space.config.objspace.std.withspecialisedtuple:
-        from specialisedtupleobject import makespecialisedtuple, NotSpecialised
+        from pypy.objspace.std.specialisedtupleobject import makespecialisedtuple, NotSpecialised
         try:
             return makespecialisedtuple(space, list_w)
         except NotSpecialised:
@@ -462,7 +462,7 @@ def wraptuple(space, list_w):
 
 def wraptuple2(space, w_a, w_b):
     if space.config.objspace.std.withspecialisedtuple:
-        from specialisedtupleobject import makespecialisedtuple2, NotSpecialised
+        from pypy.objspace.std.specialisedtupleobject import makespecialisedtuple2, NotSpecialised
         try:
             return makespecialisedtuple2(space, w_a, w_b)
         except NotSpecialised:

@@ -1,6 +1,7 @@
 import weakref, sys
 
 from rpython.rlib import jit, objectmodel, debug, rerased
+from rpython.rlib.objectmodel import iteritems
 from rpython.rlib.rarithmetic import intmask, r_uint, LONG_BIT
 from rpython.rlib.longlong2float import longlong2float, float2longlong
 from rpython.rlib.rweakref import dead_ref
@@ -298,7 +299,7 @@ class AbstractAttribute(object):
             self.back._dot(dotgen, seen)
         if self.cache_attrs is None:
             return
-        for (attrname, kind), holder in objectmodel.iteritems(self.cache_attrs):
+        for (attrname, kind), holder in iteritems(self.cache_attrs):
             label = [attrname, attrkind_name(kind), str(holder.typ)]
             dotgen.emit_edge(str(id(self)), str(id(holder.attr)), " ".join(label))
             holder.attr._dot(dotgen, seen)

@@ -967,7 +967,7 @@ class AbstractUnwrappedSetStrategy(object):
 
     def getdict_w(self, w_set):
         result = newset(self.space)
-        keys = self.unerase(w_set.sstorage).keys()
+        keys = list(self.unerase(w_set.sstorage).keys())
         for key in keys:
             result[self.wrap(key)] = None
         return result
@@ -978,7 +978,7 @@ class AbstractUnwrappedSetStrategy(object):
         return copy
 
     def getkeys(self, w_set):
-        keys = self.unerase(w_set.sstorage).keys()
+        keys = list(self.unerase(w_set.sstorage).keys())
         keys_w = [self.wrap(key) for key in keys]
         return keys_w
 
@@ -1000,7 +1000,7 @@ class AbstractUnwrappedSetStrategy(object):
             return self._issubset_unwrapped(w_set, w_other)
         if not self.may_contain_equal_elements(w_other.strategy):
             return False
-        items = self.unerase(w_set.sstorage).keys()
+        items = list(self.unerase(w_set.sstorage).keys())
         for key in items:
             if not w_other.has_key(self.wrap(key)):
                 return False
@@ -1274,7 +1274,7 @@ class BytesSetStrategy(AbstractUnwrappedSetStrategy, SetStrategy):
         return {}
 
     def listview_bytes(self, w_set):
-        return self.unerase(w_set.sstorage).keys()
+        return list(self.unerase(w_set.sstorage).keys())
 
     def is_correct_type(self, w_key):
         return type(w_key) is W_BytesObject
@@ -1313,7 +1313,7 @@ class AsciiSetStrategy(AbstractUnwrappedSetStrategy, SetStrategy):
         return {}
 
     def listview_ascii(self, w_set):
-        return self.unerase(w_set.sstorage).keys()
+        return list(self.unerase(w_set.sstorage).keys())
 
     def is_correct_type(self, w_key):
         return type(w_key) is W_UnicodeObject and w_key.is_ascii()
@@ -1352,7 +1352,7 @@ class IntegerSetStrategy(AbstractUnwrappedSetStrategy, SetStrategy):
         return {}
 
     def listview_int(self, w_set):
-        return self.unerase(w_set.sstorage).keys()
+        return list(self.unerase(w_set.sstorage).keys())
 
     def is_correct_type(self, w_key):
         return type(w_key) is W_IntObject

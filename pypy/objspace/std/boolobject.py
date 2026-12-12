@@ -17,6 +17,7 @@ class W_BoolObject(W_IntObject):
 
     def __nonzero__(self):
         raise Exception("you cannot do that, you must use space.is_true()")
+    __bool__ = __nonzero__
 
     def __repr__(self):
         """representation for debugging purposes"""

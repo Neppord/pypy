@@ -77,6 +77,6 @@ class IdentityDictStrategy(AbstractTypedStrategy, DictStrategy):
         return False
 
     def w_keys(self, w_dict):
-        return self.space.newlist(self.unerase(w_dict.dstorage).keys())
+        return self.space.newlist(list(self.unerase(w_dict.dstorage).keys()))
 
 create_iterator_classes(IdentityDictStrategy)

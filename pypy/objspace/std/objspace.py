@@ -1,6 +1,5 @@
 import sys
 from rpython.tool import twothree
-from rpython.tool.twothree import builtins as __builtin__
 from pypy.interpreter import special
 from pypy.interpreter.baseobjspace import ObjSpace, W_Root
 from pypy.interpreter.error import OperationError, oefmt
@@ -230,8 +229,8 @@ class StdObjSpace(ObjSpace):
             wrappeditems = [self.wrap(item) for item in x]
             return W_FrozensetObject(self, wrappeditems)
 
-        if x is __builtin__.Ellipsis:
-            # '__builtin__.Ellipsis' avoids confusion with special.Ellipsis
+        if x is twothree.builtins.Ellipsis:
+            # 'twothree.builtins.Ellipsis' avoids confusion with special.Ellipsis
             return self.w_Ellipsis
 
         raise OperationError(self.w_RuntimeError,
@@ -268,7 +267,6 @@ class StdObjSpace(ObjSpace):
 
     @specialize.argtype(1)
     def newint(self, intval):
-        from rpython.rlib.rarithmetic import r_uint, maxint, intmask
         if self.config.objspace.std.withsmalllong and isinstance(intval, base_int):
             from pypy.objspace.std.smalllongobject import W_SmallLongObject
             from rpython.rlib.rarithmetic import r_longlong, r_ulonglong

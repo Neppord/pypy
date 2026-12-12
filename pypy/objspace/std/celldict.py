@@ -135,18 +135,17 @@ class ModuleDictStrategy(DictStrategy):
 
     def w_keys(self, w_dict):
         space = self.space
-        l = self.unerase(w_dict.dstorage).keys()
+        l = list(self.unerase(w_dict.dstorage).keys())
         return space.newlist_text(l)
 
     def values(self, w_dict):
-        iterator = self.unerase(w_dict.dstorage).itervalues
-        return [unwrap_cell(self.space, cell) for cell in iterator()]
+        return [unwrap_cell(self.space, cell)
+                for cell in itervalues(self.unerase(w_dict.dstorage))]
 
     def items(self, w_dict):
         space = self.space
-        iterator = self.unerase(w_dict.dstorage).iteritems
         return [space.newtuple2(_wrapkey(space, key), unwrap_cell(self.space, cell))
-                for key, cell in iterator()]
+                for key, cell in iteritems(self.unerase(w_dict.dstorage))]
 
     def clear(self, w_dict):
         self.unerase(w_dict.dstorage).clear()

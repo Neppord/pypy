@@ -200,5 +200,6 @@ class ZipItemsWithHash(object):
         self.i = i + 1
         key = self.list1[i]
         return (key, self.list2[i], objectmodel.compute_hash(key))
+    __next__ = next
 
 create_iterator_classes(KwargsDictStrategy)

@@ -176,6 +176,7 @@ class ZipItemsWithHash(object):
         self.i = i + 1
         w_key = self.list1[i]
         return (w_key, self.list2[i], w_key.hash_w())
+    __next__ = next
 
 
 create_iterator_classes(JsonDictStrategy)

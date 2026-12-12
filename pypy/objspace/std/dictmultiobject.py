@@ -1118,7 +1118,7 @@ class AbstractTypedStrategy(object):
         return self.space.newlist(l)
 
     def values(self, w_dict):
-        return self.unerase(w_dict.dstorage).values()
+        return list(self.unerase(w_dict.dstorage).values())
 
     def items(self, w_dict):
         space = self.space
@@ -1225,7 +1225,7 @@ class ObjectDictStrategy(AbstractTypedStrategy, DictStrategy):
         return False
 
     def w_keys(self, w_dict):
-        return self.space.newlist(self.unerase(w_dict.dstorage).keys())
+        return self.space.newlist(list(self.unerase(w_dict.dstorage).keys()))
 
     def setitem_str(self, w_dict, s, w_value):
         self.setitem(w_dict, self.space.newtext(s), w_value)
@@ -1276,7 +1276,7 @@ class BytesDictStrategy(AbstractTypedStrategy, DictStrategy):
         return self.unerase(w_dict.dstorage).get(key, None)
 
     def listview_bytes(self, w_dict):
-        return self.unerase(w_dict.dstorage).keys()
+        return list(self.unerase(w_dict.dstorage).keys())
 
     def w_keys(self, w_dict):
         return self.space.newlist_bytes(self.listview_bytes(w_dict))
@@ -1399,7 +1399,7 @@ class IntDictStrategy(AbstractTypedStrategy, DictStrategy):
                 )
 
     def listview_int(self, w_dict):
-        return self.unerase(w_dict.dstorage).keys()
+        return list(self.unerase(w_dict.dstorage).keys())
 
     def wrapkey(space, key):
         return space.newint(key)

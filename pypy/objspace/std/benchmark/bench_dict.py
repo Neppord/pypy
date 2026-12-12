@@ -50,4 +50,4 @@ if __name__ == '__main__':
     test_d = bench_simple_dict()
     import __pypy__
     print(__pypy__.internal_repr(test_d))
-    print(__pypy__.internal_repr(test_d.iterkeys()))
+    print(__pypy__.internal_repr(iter(test_d)))

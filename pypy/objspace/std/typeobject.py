@@ -549,7 +549,7 @@ class W_TypeObject(W_Root):
     def _cleanup_(self):
         "Forces the lazy attributes to be computed."
         if 'lazyloaders' in self.__dict__:
-            for attr in self.lazyloaders.keys():
+            for attr in list(self.lazyloaders.keys()):
                 self.getdictvalue(self.space, attr)
             del self.lazyloaders
 
@@ -1010,7 +1010,7 @@ type(name, bases, dict) -> a new type""")
         return space.get(w_result, space.w_None, w_type)
 
 def descr__flags(space, w_type):
-    from copy_reg import _HEAPTYPE
+    _HEAPTYPE = 1 << 9
     _CPYTYPE = 1 # used for non-heap types defined in C
     _ABSTRACT = 1 << 20
     #

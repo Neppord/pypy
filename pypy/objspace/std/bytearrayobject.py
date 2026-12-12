@@ -71,8 +71,8 @@ class W_BytearrayObject(W_Root):
             value = value[:]
         return W_BytearrayObject(value)
 
-    def _new_from_buffer(self, buffer):
-        return W_BytearrayObject([buffer[i] for i in range(len(buffer))])
+    def _new_from_buffer(self, buf):
+        return W_BytearrayObject([buf[i] for i in range(len(buf))])
 
     def _new_from_list(self, value):
         return W_BytearrayObject(value)
@@ -294,40 +294,40 @@ class W_BytearrayObject(W_Root):
             return space.newbool(self.getdata() == w_other.getdata())
 
         try:
-            buffer = _get_buffer(space, w_other)
+            buf = _get_buffer(space, w_other)
         except OperationError as e:
             if e.match(space, space.w_TypeError):
                 return space.w_NotImplemented
             raise
 
         value = self._val(space)
-        buffer_len = buffer.getlength()
+        buffer_len = buf.getlength()
 
         if len(value) != buffer_len:
             return space.newbool(False)
 
         min_length = min(len(value), buffer_len)
-        return space.newbool(_memcmp(value, buffer, min_length) == 0)
+        return space.newbool(_memcmp(value, buf, min_length) == 0)
 
     def descr_ne(self, space, w_other):
         if isinstance(w_other, W_BytearrayObject):
             return space.newbool(self.getdata() != w_other.getdata())
 
         try:
-            buffer = _get_buffer(space, w_other)
+            buf = _get_buffer(space, w_other)
         except OperationError as e:
             if e.match(space, space.w_TypeError):
                 return space.w_NotImplemented
             raise
 
         value = self._val(space)
-        buffer_len = buffer.getlength()
+        buffer_len = buf.getlength()
 
         if len(value) != buffer_len:
             return space.newbool(True)
 
         min_length = min(len(value), buffer_len)
-        return space.newbool(_memcmp(value, buffer, min_length) != 0)
+        return space.newbool(_memcmp(value, buf, min_length) != 0)
 
     def _comparison_helper(self, space, w_other):
         value = self._val(space)
@@ -335,46 +335,46 @@ class W_BytearrayObject(W_Root):
         if isinstance(w_other, W_BytearrayObject):
             other = w_other.getdata()
             other_len = len(other)
-            cmp = _memcmp(value, other, min(len(value), len(other)))
+            res = _memcmp(value, other, min(len(value), len(other)))
         elif isinstance(w_other, W_BytesObject):
             other = w_other.str_w(space)
             other_len = len(other)
-            cmp = _memcmp(value, other, min(len(value), len(other)))
+            res = _memcmp(value, other, min(len(value), len(other)))
         else:
             try:
-                buffer = _get_buffer(space, w_other)
+                buf = _get_buffer(space, w_other)
             except OperationError as e:
                 if e.match(space, space.w_TypeError):
                     return False, 0, 0
                 raise
-            other_len = len(buffer)
-            cmp = _memcmp(value, buffer, min(len(value), len(buffer)))
+            other_len = len(buf)
+            res = _memcmp(value, buf, min(len(value), len(buf)))
 
-        return True, cmp, other_len
+        return True, res, other_len
 
     def descr_lt(self, space, w_other):
-        success, cmp, other_len = self._comparison_helper(space, w_other)
+        success, res, other_len = self._comparison_helper(space, w_other)
         if not success:
             return space.w_NotImplemented
-        return space.newbool(cmp < 0 or (cmp == 0 and self._len() < other_len))
+        return space.newbool(res < 0 or (res == 0 and self._len() < other_len))
 
     def descr_le(self, space, w_other):
-        success, cmp, other_len = self._comparison_helper(space, w_other)
+        success, res, other_len = self._comparison_helper(space, w_other)
         if not success:
             return space.w_NotImplemented
-        return space.newbool(cmp < 0 or (cmp == 0 and self._len() <= other_len))
+        return space.newbool(res < 0 or (res == 0 and self._len() <= other_len))
 
     def descr_gt(self, space, w_other):
-        success, cmp, other_len = self._comparison_helper(space, w_other)
+        success, res, other_len = self._comparison_helper(space, w_other)
         if not success:
             return space.w_NotImplemented
-        return space.newbool(cmp > 0 or (cmp == 0 and self._len() > other_len))
+        return space.newbool(res > 0 or (res == 0 and self._len() > other_len))
 
     def descr_ge(self, space, w_other):
-        success, cmp, other_len = self._comparison_helper(space, w_other)
+        success, res, other_len = self._comparison_helper(space, w_other)
         if not success:
             return space.w_NotImplemented
-        return space.newbool(cmp > 0 or (cmp == 0 and self._len() >= other_len))
+        return space.newbool(res > 0 or (res == 0 and self._len() >= other_len))
 
     def descr_iter(self, space):
         return space.newseqiter(self)
@@ -1335,12 +1335,12 @@ class BytearrayBuffer(GCBuffer):
 
 
 @specialize.argtype(1)
-def _memcmp(selfvalue, buffer, length):
-    # XXX that's very slow if selfvalue or buffer are Buffer objects
+def _memcmp(selfvalue, buf, length):
+    # XXX that's very slow if selfvalue or buf are Buffer objects
     for i in range(length):
-        if selfvalue[i] < buffer[i]:
+        if selfvalue[i] < buf[i]:
             return -1
-        if selfvalue[i] > buffer[i]:
+        if selfvalue[i] > buf[i]:
             return 1
     return 0
 

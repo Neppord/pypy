@@ -49,8 +49,8 @@ class StringMethods(object):
             other = self._op_val(space, w_sub)
             res = find(value, other, start, end)
         else:
-            buffer = _get_buffer(space, w_sub)
-            res = find(value, buffer, start, end)
+            buf = _get_buffer(space, w_sub)
+            res = find(value, buf, start, end)
 
         return space.newbool(res >= 0)
 
@@ -164,8 +164,8 @@ class StringMethods(object):
         elif isinstance(w_sub, W_BytesObject):
             res = count(value, w_sub._value, start, end)
         else:
-            buffer = _get_buffer(space, w_sub)
-            res = count(value, buffer, start, end)
+            buf = _get_buffer(space, w_sub)
+            res = count(value, buf, start, end)
 
         assert res >= 0
         return space.newint(res)
@@ -258,8 +258,8 @@ class StringMethods(object):
         elif isinstance(w_sub, W_BytesObject):
             res = find(value, w_sub._value, start, end)
         else:
-            buffer = _get_buffer(space, w_sub)
-            res = find(value, buffer, start, end)
+            buf = _get_buffer(space, w_sub)
+            res = find(value, buf, start, end)
         if ofs is not None and res >= 0:
             res -= ofs
         return space.newint(res)
@@ -278,8 +278,8 @@ class StringMethods(object):
         elif isinstance(w_sub, W_BytesObject):
             res = rfind(value, w_sub._value, start, end)
         else:
-            buffer = _get_buffer(space, w_sub)
-            res = rfind(value, buffer, start, end)
+            buf = _get_buffer(space, w_sub)
+            res = rfind(value, buf, start, end)
         if ofs is not None and res >= 0:
             res -= ofs
         return space.newint(res)
@@ -296,8 +296,8 @@ class StringMethods(object):
         elif isinstance(w_sub, W_BytesObject):
             res = find(value, w_sub._value, start, end)
         else:
-            buffer = _get_buffer(space, w_sub)
-            res = find(value, buffer, start, end)
+            buf = _get_buffer(space, w_sub)
+            res = find(value, buf, start, end)
 
         if res < 0:
             raise oefmt(space.w_ValueError,
@@ -318,8 +318,8 @@ class StringMethods(object):
         elif isinstance(w_sub, W_BytesObject):
             res = rfind(value, w_sub._value, start, end)
         else:
-            buffer = _get_buffer(space, w_sub)
-            res = rfind(value, buffer, start, end)
+            buf = _get_buffer(space, w_sub)
+            res = rfind(value, buf, start, end)
 
         if res < 0:
             raise oefmt(space.w_ValueError,
