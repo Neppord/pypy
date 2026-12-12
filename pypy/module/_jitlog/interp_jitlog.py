@@ -19,7 +19,7 @@ def enable(space, fileno):
     """ Enable PyPy's logging facility. """
     try:
         rjitlog.enable_jitlog(fileno)
-    except rjitlog.JitlogError, e:
+    except rjitlog.JitlogError as e:
         raise JitlogError(space, e)
 
 @jit.dont_look_inside
