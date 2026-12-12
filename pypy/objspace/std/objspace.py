@@ -162,6 +162,8 @@ class StdObjSpace(ObjSpace):
         if isinstance(x, OperationError):
             raise TypeError("attempt to wrap already wrapped exception: %s"%
                               (x,))
+        if isinstance(x, base_int):
+            return self.newint(x)
         if isinstance(x, int):
             if isinstance(x, bool):
                 return self.newbool(x)
@@ -181,8 +183,6 @@ class StdObjSpace(ObjSpace):
             w_result = x.spacebind(self)
             #print 'wrapping', x, '->', w_result
             return w_result
-        if isinstance(x, base_int):
-            return self.newint(x)
 
         # we might get there in non-translated versions if 'x' is
         # a long that fits the correct range.
@@ -275,7 +275,7 @@ class StdObjSpace(ObjSpace):
                 or intval <= r_ulonglong(longlongmax)):
                 return W_SmallLongObject(r_longlong(intval))
         intval = widen(intval)
-        if not isinstance(intval, int):
+        if isinstance(intval, base_int) or not isinstance(intval, int):
             return W_LongObject.fromrarith_int(intval)
         return wrapint(self, intval)
 
