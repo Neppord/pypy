@@ -1,4 +1,5 @@
-import exceptions, os
+import os
+from rpython.tool.twothree import builtins
 from pypy.tool import slaveproc
 
 class IsolateException(Exception):
@@ -47,8 +48,8 @@ class Isolate(object):
             return value
         else:
             exc_type_module, exc_type_name = value
-            if exc_type_module == 'exceptions':
-                raise getattr(exceptions, exc_type_name)
+            if exc_type_module in ('exceptions', 'builtins'):
+                raise getattr(builtins, exc_type_name)
             else:
                 raise IsolateException("%s.%s" % value) 
 

@@ -12,9 +12,9 @@ from __future__ import absolute_import, division, print_function
 
 import os, sys, subprocess
 try:
-    from urllib2 import quote
+    from urllib.parse import quote
 except ImportError:
-    from urllib.request import quote
+    from urllib import quote
 
 from twisted.internet import reactor, defer
 from twisted.python import log

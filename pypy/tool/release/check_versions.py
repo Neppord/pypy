@@ -12,6 +12,7 @@ Can be run as check_versions.py <filename>, in which case it will check the file
 https://buildbot.pypy.org/mirror/
 """
 
+from __future__ import print_function
 import argparse
 import hashlib
 import json

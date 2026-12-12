@@ -7,7 +7,7 @@ called 'closed-branch'.  It reduces the number of heads.
 from __future__ import print_function
 import os
 import sys
-import commands
+import subprocess
 from rpython.tool import twothree
 
 if not os.path.isdir('.hg'):
@@ -15,8 +15,9 @@ if not os.path.isdir('.hg'):
     sys.exit(1)
 
 def heads():
-    result = commands.getoutput(
-        "hg heads --topo --closed --template '{node|short}:{branches}:{extras}\n'")
+    result = twothree.bytes2str(subprocess.Popen(
+        "hg heads --topo --closed --template '{node|short}:{branches}:{extras}\n'",
+        shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).communicate()[0])
     result = result.splitlines(False)
     result = [s.split(':', 2) for s in result]
     for line in result:

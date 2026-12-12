@@ -30,7 +30,9 @@ class TBRequestHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            self.wfile.write(unicode(s).encode('utf8')) 
+            if not isinstance(s, bytes):
+                s = s.encode('utf8')
+            self.wfile.write(s)
 
     def log_message(self, format, *args):
         pass
@@ -68,10 +70,16 @@ def start():
 def stop():
     if server_thread is None:
         return
-    import urllib2
     try:
-        urllib2.urlopen('http://localhost:%s/quit'%(server_port,))
-    except urllib2.HTTPError:
+        from urllib.request import urlopen
+        from urllib.error import HTTPError
+    except ImportError:
+        _urllib2 = __import__('urllib2')
+        urlopen = _urllib2.urlopen
+        HTTPError = _urllib2.HTTPError
+    try:
+        urlopen('http://localhost:%s/quit'%(server_port,))
+    except HTTPError:
         pass
 
 def wait_until_interrupt():

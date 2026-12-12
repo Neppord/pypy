@@ -3,7 +3,7 @@ from pypy.interpreter.gateway import app2interp_temp
 from pypy.interpreter.argument import Arguments
 from pypy.interpreter.pycode import PyCode
 from pypy.tool.pytest.appsupport import (AppFrame, build_pytest_assertion,
-    AppExceptionInfo, interpret)
+    AppExceptionInfo, interpret, pycode_from_function)
 import py
 from rpython.tool.udir import udir
 import os
@@ -17,8 +17,7 @@ def somefunc(x):
     print(x)
 
 def test_AppFrame(space):
-    import sys
-    co = PyCode._from_code(space, somefunc.__code__)
+    co = pycode_from_function(space, somefunc)
     pyframe = space.FrameClass(space, co, space.newdict(), None)
     runner = AppFrame(space, pyframe)
     interpret("f = lambda x: x+1", runner, should_fail=False)
@@ -93,7 +92,7 @@ class AppTestWithWrappedInterplevelAttributes:
 def test_app_test_blow(testdir):
     conftestpath.copy(testdir.tmpdir)
     sorter = testdir.inline_runsource("""class AppTestBlow:
-    def test_one(self): exec 'blow'
+    def test_one(self): exec('blow')
     """)
 
     reports = sorter.getreports("pytest_runtest_logreport")

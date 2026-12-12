@@ -49,7 +49,9 @@ def process(txtpath, encoding='latin1'):
         stylesheet = style.basename
     else:
         stylesheet = None
-    content = unicode(txtpath.read(), encoding)
+    content = txtpath.read()
+    if isinstance(content, bytes):
+        content = content.decode(encoding)
     doc = convert_rest_html(content, txtpath, stylesheet=stylesheet, encoding=encoding)
     htmlpath.write(doc)
     #log("wrote %r" % htmlpath)
@@ -62,7 +64,7 @@ rex2 = re.compile(u'.*<div class="document">(.*)</div>.*', re.MULTILINE | re.DOT
 
 def strip_html_header(string, encoding='utf8'):
     """ return the content of the body-tag """ 
-    uni = unicode(string, encoding)
+    uni = string.decode(encoding) if isinstance(string, bytes) else string
     for rex in rex1,rex2: 
         match = rex.search(uni) 
         if not match: 

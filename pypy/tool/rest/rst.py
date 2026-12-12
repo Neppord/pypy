@@ -12,11 +12,11 @@
 from __future__ import generators
 
 import py
-from rpython.tool.twothree import with_metaclass
+from rpython.tool.twothree import with_metaclass, basestring_type
 
 def escape(txt):
     """escape ReST markup"""
-    if not isinstance(txt, str) and not isinstance(txt, unicode):
+    if not isinstance(txt, basestring_type):
         txt = str(txt)
     # XXX this takes a very naive approach to escaping, but it seems to be
     # sufficient...
@@ -234,7 +234,7 @@ class AbstractText(AbstractNode):
         return self.start + text + self.end
 
     def escape(self, text):
-        if not isinstance(text, str) and not isinstance(text, unicode):
+        if not isinstance(text, basestring_type):
             text = str(text)
         if self.start:
             text = text.replace(self.start, '\\%s' % (self.start,))
@@ -299,7 +299,7 @@ class ListItem(Paragraph):
 
     def render_children(self, indent):
         txt = []
-        buffer = []
+        buf = []
         def render_buffer(fro, to):
             if not fro:
                 return
@@ -308,14 +308,14 @@ class ListItem(Paragraph):
             to.append(p.text())
         for child in self.children:
             if isinstance(child, AbstractText):
-                buffer.append(child)
+                buf.append(child)
             else:
-                if buffer:
-                    render_buffer(buffer, txt)
-                    buffer = []
+                if buf:
+                    render_buffer(buf, txt)
+                    buf = []
                 txt.append(child.text())
 
-        render_buffer(buffer, txt)
+        render_buffer(buf, txt)
         return txt
 
     def get_indent_depth(self):

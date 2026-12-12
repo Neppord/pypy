@@ -39,6 +39,8 @@ def _main_with_alarm(finished):
 if __name__ == '__main__':
     finished = []
     try:
-        execfile(_main_with_alarm(finished))
+        filename = _main_with_alarm(finished)
+        with open(filename) as f:
+            exec(compile(f.read(), filename, 'exec'))
     finally:
         finished.append(True)

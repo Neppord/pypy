@@ -53,7 +53,7 @@ class Stat(object):
             print('%8d %8.2fM  %s' % (stat[0], stat[1] / (1024.0*1024.0),
                                       self.get_type_name(typenum)))
         print('total %.1fM' % (totalsize / (1024.0*1024.0),))
-        print
+        print()
         lst = sorted(self.bigobjs)[-10:]
         if lst:
             if len(lst) == len(self.bigobjs):

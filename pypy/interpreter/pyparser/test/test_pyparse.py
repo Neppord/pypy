@@ -4,6 +4,7 @@ from pypy.interpreter.pyparser import pyparse
 from pypy.interpreter.pyparser.pygram import syms, tokens
 from pypy.interpreter.pyparser.error import SyntaxError, IndentationError
 from pypy.interpreter.astcompiler import consts
+from rpython.tool.twothree import bytes2str
 
 
 class TestPythonParser:
@@ -39,7 +40,7 @@ stuff = "nothing"
         assert tree.type == syms.file_input
         assert info.encoding == "iso-8859-1"
         sentence = u"u'Die Männer ärgern sich!'"
-        input = (u"# coding: utf-7\nstuff = %s" % (sentence,)).encode("utf-7")
+        input = bytes2str((u"# coding: utf-7\nstuff = %s" % (sentence,)).encode("utf-7"))
         tree = self.parse(input, info=info)
         assert info.encoding == "utf-7"
         input = "# coding: iso-8859-15\nx"
@@ -61,7 +62,7 @@ stuff = "nothing"
         input = "# coding: not-here"
         exc = py.test.raises(SyntaxError, self.parse, input).value
         assert exc.msg == "Unknown encoding: not-here"
-        input = u"# coding: ascii\n\xe2".encode('utf-8')
+        input = bytes2str(u"# coding: ascii\n\xe2".encode('utf-8'))
         exc = py.test.raises(SyntaxError, self.parse, input).value
         assert exc.msg == ("'ascii' codec can't decode byte 0xc3 "
                            "in position 16: ordinal not in range(128)")

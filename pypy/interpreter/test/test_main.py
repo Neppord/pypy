@@ -36,7 +36,7 @@ def checkoutput(space, expected_output, f, *args):
     finally:
         space.setattr(w_sys, space.wrap("stdout"), w_oldout)
     space.call_method(w_capturefile, "close")
-    assert capturefn.read(mode='rU') == expected_output
+    assert capturefn.read(mode='r') == expected_output
 
 testfn = udir.join('tmp_hello_world.py')
 testmodule = 'tmp_hello_module'

@@ -41,8 +41,8 @@ class BaseTestCompiler:
         space = self.space
         code = compile_with_astcompiler(source, 'exec', space)
         # 2.7 bytecode is too different, the standard `dis` module crashes
-        # on older cpython versions
-        if sys.version_info >= (2, 7):
+        # on older or Python 3 cpython versions
+        if (2, 7) <= sys.version_info < (3, 0):
             print("")
             code.dump()
         w_dict = space.newdict()
@@ -50,12 +50,9 @@ class BaseTestCompiler:
         return w_dict
 
     def check(self, w_dict, evalexpr, expected):
-        # for now, we compile evalexpr with CPython's compiler but run
-        # it with our own interpreter to extract the data from w_dict
-        co_expr = compile(evalexpr, '<evalexpr>', 'eval')
         space = self.space
-        pyco_expr = PyCode._from_code(space, co_expr)
-        w_res = pyco_expr.exec_host_bytecode(w_dict, w_dict)
+        pyco_expr = compile_with_astcompiler(evalexpr, 'eval', space)
+        w_res = pyco_expr.exec_code(space, w_dict, w_dict)
         res = space.str_w(space.repr(w_res))
         if not isinstance(expected, float):
             noL = lambda expr: expr.replace('L', '')
@@ -101,12 +98,18 @@ class TestCompiler(BaseTestCompiler):
 
     def test_constants(self):
         for c in expressions.constants:
-            yield (self.simple_test, "x="+c, "x", eval(c))
+            if c.endswith('L'):
+                expected = int(c[:-1], 0)
+            elif c.startswith('0') and len(c) > 1 and c[1].isdigit():
+                expected = int(c, 8)
+            else:
+                expected = eval(c)
+            yield (self.simple_test, "x="+c, "x", expected)
 
     def test_neg_sys_maxint(self):
         import sys
         stmt = "x = %s" % (-sys.maxsize-1)
-        self.simple_test(stmt, "type(x)", int)
+        self.simple_test(stmt, "type(x) is int", True)
 
     def test_tuple_assign(self):
         yield self.error_test, "() = 1", SyntaxError
@@ -152,9 +155,10 @@ class TestCompiler(BaseTestCompiler):
         for operator in ['+', '-', '*', '**', '/', '&', '|', '^', '//',
                          '<<', '>>', 'and', 'or', '<', '>', '<=', '>=',
                          'is', 'is not']:
-            expected = eval("17 %s 5" % operator)
+            host_op = '//' if operator == '/' else operator
+            expected = eval("17 %s 5" % host_op)
             yield self.simple_test, "x = 17 %s 5" % operator, "x", expected
-            expected = eval("0 %s 11" % operator)
+            expected = eval("0 %s 11" % host_op)
             yield self.simple_test, "x = 0 %s 11" % operator, "x", expected
 
     def test_compare(self):
@@ -163,7 +167,8 @@ class TestCompiler(BaseTestCompiler):
     def test_augmented_assignment(self):
         for operator in ['+', '-', '*', '**', '/', '&', '|', '^', '//',
                          '<<', '>>']:
-            expected = eval("17 %s 5" % operator)
+            host_op = '//' if operator == '/' else operator
+            expected = eval("17 %s 5" % host_op)
             yield self.simple_test, "x = 17; x %s= 5" % operator, "x", expected
 
     def test_subscript(self):
@@ -522,8 +527,8 @@ class TestCompiler(BaseTestCompiler):
         """, 'x', [True, 3, 4, 6]
 
     def test_type_of_constants(self):
-        yield self.simple_test, "x=[0, 0L]", 'type(x[1])', long
-        yield self.simple_test, "x=[(1,0), (1,0L)]", 'type(x[1][1])', long
+        yield self.simple_test, "x=[0, 0L]", 'type(x[1]) is long', True
+        yield self.simple_test, "x=[(1,0), (1,0L)]", 'type(x[1][1]) is long', True
         yield self.simple_test, "x=['2?-', '2?-']", 'id(x[0])==id(x[1])', True
 
     def test_pprint(self):
@@ -964,7 +969,7 @@ class TestCompiler(BaseTestCompiler):
             space.call_function(w_set_debug, space.w_True)
 
     def test_dont_fold_equal_code_objects(self):
-        yield self.st, "f=lambda:1;g=lambda:1.0;x=g()", 'type(x)', float
+        yield self.st, "f=lambda:1;g=lambda:1.0;x=g()", 'type(x) is float', True
         yield (self.st, "x=(lambda: (-0.0, 0.0), lambda: (0.0, -0.0))[1]()",
                         'repr(x)', '(0.0, -0.0)')
 
@@ -1257,7 +1262,7 @@ class TestHugeStackDepths:
     def test_list(self):
         source = "a = [" + ",".join([str(i) for i in range(200)]) + "]\n"
         w_res = self.run_and_check_stacksize(source)
-        assert self.space.unwrap(w_res) == range(200)
+        assert self.space.unwrap(w_res) == list(range(200))
 
     def test_list_unpacking(self):
         space = self.space
@@ -1265,7 +1270,7 @@ class TestHugeStackDepths:
         code = compile_with_astcompiler(source, 'exec', space)
         assert code.co_stacksize == 200   # xxx remains big
         w_dict = space.newdict()
-        space.setitem(w_dict, space.newtext("a"), space.wrap(range(42, 242)))
+        space.setitem(w_dict, space.newtext("a"), space.wrap(list(range(42, 242))))
         code.exec_code(space, w_dict, w_dict)
         assert space.unwrap(space.getitem(w_dict, space.newtext("b0"))) == 42
         assert space.unwrap(space.getitem(w_dict, space.newtext("b199"))) == 241
@@ -1275,4 +1280,4 @@ class TestHugeStackDepths:
         w_res = self.run_and_check_stacksize(source)
         space = self.space
         assert [space.int_w(w_x)
-                    for w_x in space.unpackiterable(w_res)] == range(200)
+                    for w_x in space.unpackiterable(w_res)] == list(range(200))

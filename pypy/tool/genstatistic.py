@@ -92,8 +92,7 @@ def viewlocsummary(model):
 def viewloclist(model):
     t = html.table()
     d = model.counter.file2numlines
-    paths = d.items()
-    paths.sort(lambda x, y: -cmp(x[1], y[1]))  # sort by numlines
+    paths = sorted(d.items(), key=lambda x: -x[1])  # sort by numlines
     for p, numlines in paths:
         if numlines < 3:
             continue

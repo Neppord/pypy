@@ -8,6 +8,7 @@ from pypy.interpreter.pyparser import pyparse
 from pypy.interpreter.pyparser.error import SyntaxError
 from pypy.interpreter.astcompiler.astbuilder import ast_from_node
 from pypy.interpreter.astcompiler import ast, consts
+from rpython.tool.twothree import bytes2str
 
 
 class TestAstBuilder:
@@ -723,7 +724,7 @@ class TestAstBuilder:
         assert len(seq.elts) == 1
         seq = self.get_first_expr("[1, 2, 3, 4, 5]")
         assert len(seq.elts) == 5
-        nums = range(1, 6)
+        nums = list(range(1, 6))
         assert [self.space.int_w(n.n) for n in seq.elts] == nums
 
     def test_dict(self):
@@ -1133,11 +1134,11 @@ class TestAstBuilder:
         sentence = u"Die Männer ärgern sich!"
         source = u"# coding: utf-7\nstuff = u'%s'" % (sentence,)
         info = pyparse.CompileInfo("<test>", "exec")
-        tree = self.parser.parse_source(source.encode("utf-7"), info)
+        tree = self.parser.parse_source(bytes2str(source.encode("utf-7")), info)
         assert info.encoding == "utf-7"
         s = ast_from_node(space, tree, info).body[0].value
         assert isinstance(s, ast.Str)
-        assert space.eq_w(s.s, space.wrap(sentence))
+        assert space.utf8_w(s.s) == bytes2str(sentence.encode("utf-8"))
 
     def test_string_bug(self):
         space = self.space

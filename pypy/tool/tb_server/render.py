@@ -4,7 +4,13 @@ html = py.xml.html
 
 import traceback
 import cgi
-import urllib
+try:
+    from urllib.parse import urlparse, urlunparse, urlencode
+except ImportError:
+    from urllib import urlencode
+    _urlparse = __import__('urlparse')
+    urlparse = _urlparse.urlparse
+    urlunparse = _urlparse.urlunparse
 
 views = TBRequestHandler.views
 
@@ -14,7 +20,6 @@ class URL(object):
     # XXX authentication part is not parsed
 
     def __init__(self, string='', **kw):
-        from urlparse import urlparse
         for name,value in zip(self.attrs, urlparse(string, 'http')):
             setattr(self, name, value)
         self.__dict__.update(kw)
@@ -25,8 +30,7 @@ class URL(object):
         for k in self.query:
             nq[k] = self.query[k][0]
         nq.update(kw)
-        query = urllib.urlencode(nq)
-        from urlparse import urlunparse
+        query = urlencode(nq)
         return urlunparse(('', self.netloc, self.path,
                            self.params, query, self.fragment))
 

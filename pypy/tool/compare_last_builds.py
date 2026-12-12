@@ -1,8 +1,11 @@
 import os
-import urllib2
+try:
+    from urllib.request import urlopen
+except ImportError:
+    from urllib import urlopen
 import json
 import sys
-import md5
+import hashlib
 
 wanted = sys.argv[1:]
 if not wanted:
@@ -22,7 +25,7 @@ def get_json(url, cache=cachedir):
 def get_data(url, cache=cachedir):
     url = str(url)
     if cache:
-        digest = md5.md5()
+        digest = hashlib.md5()
         digest.update(url)
         digest = digest.hexdigest()
         cachepath = os.path.join(cachedir, digest)
@@ -31,7 +34,7 @@ def get_data(url, cache=cachedir):
                 return fp.read()
 
     print('GET %s' % (url,))
-    fp = urllib2.urlopen(url)
+    fp = urlopen(url)
     try:
         data = fp.read()
         if cache:

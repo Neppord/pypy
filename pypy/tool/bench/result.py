@@ -234,5 +234,5 @@ class PerfTable:
                 l.append(collection)
         # sort collection list by revision number
         for collections in testid2resultcollections.values():
-            collections.sort(lambda x,y: cmp(x.revision, y.revision))
+            collections.sort(key=lambda x: x.revision)
         return testid2resultcollections

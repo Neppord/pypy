@@ -75,11 +75,8 @@ class RPyType(Command):
         # some magic code to automatically reload the python file while developing
         try:
             from pypy.tool import gdb_pypy
-            try:
-                reload(gdb_pypy)
-            except:
-                import imp
-                imp.reload(gdb_pypy)
+            from rpython.tool import twothree
+            twothree.reload(gdb_pypy)
             gdb_pypy.RPyType.prog2typeids = self.prog2typeids # persist the cache
             self.__class__ = gdb_pypy.RPyType
             result = self.do_invoke(arg, from_tty)

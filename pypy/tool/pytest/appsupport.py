@@ -1,12 +1,40 @@
+import ast
 from inspect import CO_VARARGS, CO_VARKEYWORDS
 import linecache
+import sys
 
 import py
 import pytest
 from pypy import pypydir
 from pypy.interpreter import gateway, pycode, typedef, baseobjspace
 from pypy.interpreter.error import OperationError, oefmt
-from _pytest.assertion.reinterpret import reinterpret as interpret
+from _pytest.assertion.reinterpret import (
+    DebugInterpreter, Failure, getfailure)
+
+
+class _AppDebugInterpreter(DebugInterpreter):
+    def _compile(self, source, mode="eval"):
+        if not isinstance(source, str):
+            if hasattr(ast, 'unparse'):
+                source = ast.unparse(source)
+            else:
+                return compile(source, "<assertion interpretation>", mode)
+        return self.frame.space.createcompiler().compile(
+            source, "<assertion interpretation>", mode, 0)
+
+
+def interpret(source, frame, should_fail=False):
+    mod = ast.parse(source)
+    visitor = _AppDebugInterpreter(frame)
+    try:
+        visitor.visit(mod)
+    except Failure:
+        failure = sys.exc_info()[1]
+        return getfailure(failure)
+    if should_fail:
+        return ("(assertion failed, but when it was re-run for "
+                "printing intermediate values, it did not fail.  Suggestions: "
+                "compute assert expression before the assert or use --assert=plain)")
 
 # ____________________________________________________________
 
@@ -42,7 +70,7 @@ class AppCode(object):
         if source.lines:
             return source
         try:
-            return py.code.Source(self.path.read(mode="rU"))
+            return py.code.Source(self.path.read(mode="r"))
         except py.error.Error:
             return None
     fullsource = property(fullsource, None, None, "Full source of AppCode")
@@ -77,6 +105,8 @@ class AppFrame(py.code.Frame):
             space.setitem(self.w_locals, space.wrap(key), w_value)
         if isinstance(code, str):
             return space.eval(code, self.get_w_globals(), self.w_locals)
+        if isinstance(code, pycode.PyCode):
+            return code.exec_code(space, self.w_globals, self.w_locals)
         pyc = pycode.PyCode._from_code(space, code)
         return pyc.exec_host_bytecode(self.w_globals, self.w_locals)
     exec_ = eval
@@ -124,7 +154,7 @@ class AppExceptionInfo(py.code.ExceptionInfo):
         clsname = exc.__name__
         # we can only check for builtin exceptions
         # as there is no canonical applevel one for custom interplevel ones
-        if exc.__module__ != "exceptions":
+        if exc.__module__ not in ("exceptions", "builtins"):
             return False
         try:
             w_exc = getattr(self.space, 'w_' + clsname)

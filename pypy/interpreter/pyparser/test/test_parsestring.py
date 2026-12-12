@@ -1,18 +1,19 @@
 from pypy.interpreter.pyparser import parsestring
+from rpython.tool.twothree import bytes2str
 import py, sys
 
 class TestParsetring:
     def parse_and_compare(self, literal, value, encoding=None):
         space = self.space
         w_ret = parsestring.parsestr(space, encoding, literal)
-        if isinstance(value, str):
-            assert space.type(w_ret) == space.w_bytes
-            assert space.str_w(w_ret) == value
-        elif isinstance(value, unicode):
-            assert space.type(w_ret) == space.w_unicode
-            assert space.utf8_w(w_ret).decode('utf8') == value
-        else:
-            assert False
+        assert space.type(w_ret) == space.w_bytes
+        assert space.str_w(w_ret) == value
+
+    def parse_and_compare_unicode(self, literal, expected_utf8, encoding=None):
+        space = self.space
+        w_ret = parsestring.parsestr(space, encoding, literal)
+        assert space.type(w_ret) == space.w_unicode
+        assert space.utf8_w(w_ret) == expected_utf8
 
     def test_simple(self):
         space = self.space
@@ -39,19 +40,17 @@ class TestParsetring:
 
     def test_unicode(self):
         space = self.space
-        for s in [u'hello world', u'hello\n world']:
-            self.parse_and_compare(repr(s), s)
+        for s in ['hello world', 'hello\n world']:
+            self.parse_and_compare_unicode('u' + repr(s), s)
 
-        self.parse_and_compare("u'''hello\\x42 world'''",
-                               u'hello\x42 world')
-        self.parse_and_compare("u'''hello\\u0842 world'''",
-                               u'hello\u0842 world')
+        self.parse_and_compare_unicode("u'''hello\\x42 world'''",
+                                       'hello\x42 world')
+        self.parse_and_compare_unicode("u'''hello\\u0842 world'''",
+                                       bytes2str(u'hello\u0842 world'.encode('utf8')))
 
-        s = "u'\x81'"
-        s = s.decode("koi8-u").encode("utf8")
+        s = bytes2str(b"u'\x81'".decode("koi8-u").encode("utf8"))
         w_ret = parsestring.parsestr(self.space, 'koi8-u', s)
-        ret = w_ret._utf8.decode('utf8')
-        assert ret == eval("# -*- coding: koi8-u -*-\nu'\x81'")
+        assert space.utf8_w(w_ret) == bytes2str(b"\x81".decode("koi8-u").encode("utf8"))
 
     def test_unicode_literals(self):
         space = self.space
@@ -73,11 +72,10 @@ class TestParsetring:
 
     def test_simple_enc_roundtrip(self):
         space = self.space
-        s = "'\x81\\t'"
-        s = s.decode("koi8-u").encode("utf8")
+        s = bytes2str(b"'\x81\\t'".decode("koi8-u").encode("utf8"))
         w_ret = parsestring.parsestr(self.space, 'koi8-u', s)
-        ret = space.unwrap(w_ret)
-        assert ret == eval("# -*- coding: koi8-u -*-\n'\x81\\t'") 
+        ret = space.str_w(w_ret)
+        assert ret == "\x81\t"
 
     def test_multiline_unicode_strings_with_backslash(self):
         space = self.space
@@ -95,9 +93,9 @@ class TestParsetring:
     def test_wide_unicode_in_source(self):
         if sys.maxunicode == 65535:
             py.test.skip("requires a wide-unicode host")
-        self.parse_and_compare('u"\xf0\x9f\x92\x8b"',
-                               unichr(0x1f48b),
-                               encoding='utf-8')
+        self.parse_and_compare_unicode('u"\xf0\x9f\x92\x8b"',
+                                       '\xf0\x9f\x92\x8b',
+                                       encoding='utf-8')
 
     def test_decode_unicode_utf8(self):
         buf = parsestring.decode_unicode_utf8(self.space,

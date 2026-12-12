@@ -87,11 +87,7 @@ def _format_lines(lines):
     return result
 
 
-# Provide basestring in python3
-try:
-    from rpython.tool.twothree import basestring_type as basestring
-except NameError:
-    basestring = str
+from rpython.tool.twothree import basestring_type
 
 
 def saferepr(obj, maxsize=None):
@@ -117,10 +113,10 @@ def assertrepr_compare(op, left, right, verbose=False):
     summary = u('%s %s %s') % (left_repr, op, right_repr)
 
     def issequence(x):
-        return hasattr(x, '__iter__') and not isinstance(x, basestring)
+        return hasattr(x, '__iter__') and not isinstance(x, basestring_type)
 
     def istext(x):
-        return isinstance(x, basestring)
+        return isinstance(x, basestring_type)
 
     def isdict(x):
         return isinstance(x, dict)

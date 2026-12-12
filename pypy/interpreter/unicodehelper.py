@@ -155,7 +155,7 @@ def utf8_encode_latin_1(s, errors, errorhandler):
     try:
         rutf8.check_ascii(s)
         return s
-    except rutf8.CheckError, e:
+    except rutf8.CheckError as e:
         return _utf8_encode_latin_1_slowpath(s, e.pos, errors, errorhandler)
 
 def _utf8_encode_latin_1_slowpath(s, first_non_ascii_char, errors, errorhandler):

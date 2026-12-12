@@ -37,6 +37,7 @@ create a new file replacing the 'translation-task' and 'gc-collect' sheets.
 import re, sys
 import gzip
 import optparse
+from rpython.tool.twothree import int_types
 
 
 def main(logname, options):
@@ -88,7 +89,7 @@ def gen_cells(data):
             if val is None:
                 attr = ValueType_Empty
                 val = ''
-            elif isinstance(val, (int, long, float)):
+            elif isinstance(val, int_types + (float,)):
                 attr = ValueType_Number
             else:
                 attr = ValueType_String
