@@ -111,11 +111,11 @@ def make_compare_func(opname):
             if opname == 'gt' or opname == 'le':
                 # 'float > long'   <==>  'ceil(float) > long'
                 # 'float <= long'  <==>  'ceil(float) <= long'
-                f1 = math.ceil(f1)
+                f1 = float(math.ceil(f1))
             else:
                 # 'float < long'   <==>  'floor(float) < long'
                 # 'float >= long'  <==>  'floor(float) >= long'
-                f1 = math.floor(f1)
+                f1 = float(math.floor(f1))
             b1 = rbigint.fromfloat(f1)
             return getattr(b1, opname)(b2)
 
@@ -782,7 +782,7 @@ def _divmod_w(space, w_float1, w_float2):
             mod = -mod
     # snap quotient to nearest integral value
     if div:
-        floordiv = math.floor(div)
+        floordiv = float(math.floor(div)) if isfinite(div) else div
         if (div - floordiv > 0.5):
             floordiv += 1.0
     else:

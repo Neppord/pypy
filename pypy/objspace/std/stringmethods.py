@@ -720,7 +720,7 @@ class StringMethods(object):
     def _strip_none_bytes_unboxed_left(value):
         lpos = 0
         rpos = len(value)
-        while lpos < rpos and value[lpos].isspace():
+        while lpos < rpos and (value[lpos] == ' ' or '\t' <= value[lpos] <= '\r'):
             lpos += 1
         return lpos
 
@@ -729,7 +729,7 @@ class StringMethods(object):
     @specialize.argtype(0)
     def _strip_none_bytes_unboxed_right(value, lpos):
         rpos = len(value)
-        while rpos > lpos and value[rpos - 1].isspace():
+        while rpos > lpos and (value[rpos - 1] == ' ' or '\t' <= value[rpos - 1] <= '\r'):
             rpos -= 1
         return rpos
 

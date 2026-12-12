@@ -129,25 +129,25 @@ class W_BytearrayObject(W_Root):
         return space.newlist([W_BytearrayObject(i) for i in res])
 
     def _isupper(self, ch):
-        return ch.isupper()
+        return 'A' <= ch <= 'Z'
 
     def _islower(self, ch):
-        return ch.islower()
+        return 'a' <= ch <= 'z'
 
     def _istitle(self, ch):
-        return ch.isupper()
+        return 'A' <= ch <= 'Z'
 
     def _isspace(self, ch):
-        return ch.isspace()
+        return ch == ' ' or '\t' <= ch <= '\r'
 
     def _isalpha(self, ch):
-        return ch.isalpha()
+        return 'a' <= ch <= 'z' or 'A' <= ch <= 'Z'
 
     def _isalnum(self, ch):
-        return ch.isalnum()
+        return 'a' <= ch <= 'z' or 'A' <= ch <= 'Z' or '0' <= ch <= '9'
 
     def _isdigit(self, ch):
-        return ch.isdigit()
+        return '0' <= ch <= '9'
 
     _iscased = _isalpha
 
@@ -155,14 +155,14 @@ class W_BytearrayObject(W_Root):
         return (ch == '\n') or (ch == '\r')
 
     def _upper(self, ch):
-        if ch.islower():
+        if 'a' <= ch <= 'z':
             o = ord(ch) - 32
             return chr(o)
         else:
             return ch
 
     def _lower(self, ch):
-        if ch.isupper():
+        if 'A' <= ch <= 'Z':
             o = ord(ch) + 32
             return chr(o)
         else:

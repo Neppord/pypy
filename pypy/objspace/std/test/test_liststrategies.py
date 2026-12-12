@@ -20,9 +20,10 @@ class TestW_ListStrategies(TestW_ListObject):
                           IntegerListStrategy)
         assert isinstance(W_ListObject(space, [wb('a'), wb('b')]).strategy,
                           BytesListStrategy)
-        assert isinstance(W_ListObject(space, [w(u'a'), w(u'b')]).strategy,
+        wu = lambda s: space.newutf8(s, len(s))
+        assert isinstance(W_ListObject(space, [wu('a'), wu('b')]).strategy,
                           AsciiListStrategy)
-        assert isinstance(W_ListObject(space, [w(u'a'), wb('b')]).strategy,
+        assert isinstance(W_ListObject(space, [wu('a'), wb('b')]).strategy,
                           ObjectListStrategy) # mixed unicode and bytes
 
     def test_empty_to_any(self):
@@ -46,7 +47,7 @@ class TestW_ListStrategies(TestW_ListObject):
 
         l = W_ListObject(space, [])
         assert isinstance(l.strategy, EmptyListStrategy)
-        l.append(w(u'a'))
+        l.append(space.newutf8('a', 1))
         assert isinstance(l.strategy, AsciiListStrategy)
 
         l = W_ListObject(space, [])
@@ -75,9 +76,10 @@ class TestW_ListStrategies(TestW_ListObject):
 
     def test_unicode_to_any(self):
         space = self.space
-        l = W_ListObject(space, [space.wrap(u'a'), space.wrap(u'b'), space.wrap(u'c')])
+        wu = lambda s: space.newutf8(s, len(s))
+        l = W_ListObject(space, [wu('a'), wu('b'), wu('c')])
         assert isinstance(l.strategy, AsciiListStrategy)
-        l.append(space.wrap(u'd'))
+        l.append(wu('d'))
         assert isinstance(l.strategy, AsciiListStrategy)
         l.append(space.wrap(3))
         assert isinstance(l.strategy, ObjectListStrategy)
@@ -116,7 +118,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert isinstance(l.strategy, ObjectListStrategy)
 
         # UnicodeStrategy to ObjectStrategy
-        l = W_ListObject(space, [w(u'a'),w(u'b'),w(u'c')])
+        l = W_ListObject(space, [space.newutf8('a', 1), space.newutf8('b', 1), space.newutf8('c', 1)])
         assert isinstance(l.strategy, AsciiListStrategy)
         l.setitem(0, w(2))
         assert isinstance(l.strategy, ObjectListStrategy)
@@ -144,7 +146,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert isinstance(l.strategy, ObjectListStrategy)
 
         # UnicodeStrategy
-        l = W_ListObject(space, [w(u'a'),w(u'b'),w(u'c')])
+        l = W_ListObject(space, [space.newutf8('a', 1), space.newutf8('b', 1), space.newutf8('c', 1)])
         assert isinstance(l.strategy, AsciiListStrategy)
         l.insert(3, w(2))
         assert isinstance(l.strategy, ObjectListStrategy)
@@ -224,7 +226,7 @@ class TestW_ListStrategies(TestW_ListObject):
         assert isinstance(l.strategy, ObjectListStrategy)
 
         # UnicodeStrategy to ObjectStrategy
-        l = W_ListObject(space, [w(u'a'), w(u'b'), w(u'c')])
+        l = W_ListObject(space, [space.newutf8('a', 1), space.newutf8('b', 1), space.newutf8('c', 1)])
         assert isinstance(l.strategy, AsciiListStrategy)
         l.setslice(0, 1, 2, W_ListObject(space, [w(1), w(2), w(3)]))
         assert isinstance(l.strategy, ObjectListStrategy)
@@ -272,8 +274,8 @@ class TestW_ListStrategies(TestW_ListObject):
         keep_other_strategy(l, 0, 2, other.length(), other)
         assert l.strategy is space.fromcache(BytesListStrategy)
 
-        l = W_ListObject(space, wrapitems([u"a",u"b",u"c",u"d",u"e"]))
-        other = W_ListObject(space, wrapitems([u"a", u"b", u"c"]))
+        l = W_ListObject(space, [space.newutf8(c, 1) for c in ["a","b","c","d","e"]])
+        other = W_ListObject(space, [space.newutf8(c, 1) for c in ["a", "b", "c"]])
         keep_other_strategy(l, 0, 2, other.length(), other)
         assert l.strategy is space.fromcache(AsciiListStrategy)
 
@@ -344,7 +346,7 @@ class TestW_ListStrategies(TestW_ListObject):
 
         empty = W_ListObject(space, [])
         assert isinstance(empty.strategy, EmptyListStrategy)
-        empty.extend(W_ListObject(space, [w(u"a"), w(u"b"), w(u"c")]))
+        empty.extend(W_ListObject(space, [space.newutf8("a", 1), space.newutf8("b", 1), space.newutf8("c", 1)]))
         assert isinstance(empty.strategy, AsciiListStrategy)
 
         empty = W_ListObject(space, [])
@@ -614,7 +616,7 @@ class TestW_ListStrategies(TestW_ListObject):
     def test_listview_ascii(self):
         space = self.space
         assert space.listview_ascii(space.wrap(1)) == None
-        w_l = self.space.newlist([self.space.wrap(u'a'), self.space.wrap(u'b')])
+        w_l = self.space.newlist([self.space.newutf8('a', 1), self.space.newutf8('b', 1)])
         assert space.listview_ascii(w_l) == ["a", "b"]
 
     def test_string_join_uses_listview_bytes(self):
@@ -624,9 +626,9 @@ class TestW_ListStrategies(TestW_ListObject):
         assert space.str_w(space.call_method(space.wrap("c"), "join", w_l)) == "acb"
         #
         # the same for unicode
-        w_l = self.space.newlist([self.space.wrap(u'a'), self.space.wrap(u'b')])
+        w_l = self.space.newlist([self.space.newutf8('a', 1), self.space.newutf8('b', 1)])
         w_l.getitems = None
-        assert space.utf8_w(space.call_method(space.wrap(u"c"), "join", w_l)) == "acb"
+        assert space.utf8_w(space.call_method(space.newutf8("c", 1), "join", w_l)) == "acb"
 
     def test_string_join_returns_same_instance(self):
         space = self.space
@@ -636,10 +638,10 @@ class TestW_ListStrategies(TestW_ListObject):
         assert space.is_w(space.call_method(space.wrap(" -- "), "join", w_l), w_text)
         #
         # the same for unicode
-        w_text = space.wrap(u"text")
+        w_text = space.newutf8("text", 4)
         w_l = self.space.newlist([w_text])
         w_l.getitems = None
-        assert space.is_w(space.call_method(space.wrap(u" -- "), "join", w_l), w_text)
+        assert space.is_w(space.call_method(space.newutf8(" -- ", 4), "join", w_l), w_text)
 
     def test_newlist_bytes(self):
         space = self.space
@@ -666,7 +668,7 @@ class TestW_ListStrategies(TestW_ListObject):
 
     def test_unicode_uses_newlist_ascii(self):
         space = self.space
-        w_u = space.wrap(u"a b c")
+        w_u = space.newutf8("a b c", 5)
         space.newlist = None
         try:
             w_l = space.call_method(w_u, "split")
@@ -675,10 +677,10 @@ class TestW_ListStrategies(TestW_ListObject):
             w_l4 = space.call_method(w_u, "rsplit", space.wrap(" "))
         finally:
             del space.newlist
-        assert space.listview_ascii(w_l) == [u"a", u"b", u"c"]
-        assert space.listview_ascii(w_l2) == [u"a", u"b", u"c"]
-        assert space.listview_ascii(w_l3) == [u"a", u"b", u"c"]
-        assert space.listview_ascii(w_l4) == [u"a", u"b", u"c"]
+        assert space.listview_ascii(w_l) == ["a", "b", "c"]
+        assert space.listview_ascii(w_l2) == ["a", "b", "c"]
+        assert space.listview_ascii(w_l3) == ["a", "b", "c"]
+        assert space.listview_ascii(w_l4) == ["a", "b", "c"]
 
     def test_pop_without_argument_is_fast(self):
         space = self.space
@@ -721,8 +723,8 @@ class TestW_ListStrategies(TestW_ListObject):
 
     def test_listview_ascii_list(self):
         space = self.space
-        w_l = W_ListObject(space, [space.wrap(u"a"), space.wrap(u"b")])
-        assert self.space.listview_ascii(w_l) == [u"a", u"b"]
+        w_l = W_ListObject(space, [space.newutf8("a", 1), space.newutf8("b", 1)])
+        assert self.space.listview_ascii(w_l) == ["a", "b"]
 
     def test_listview_int_list(self):
         space = self.space

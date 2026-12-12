@@ -26,7 +26,8 @@ class TestW_SetStrategies:
         s = W_SetObject(self.space, self.wrapped(["a", "b"]))
         assert s.strategy is self.space.fromcache(BytesSetStrategy)
 
-        s = W_SetObject(self.space, self.wrapped([u"a", u"b"]))
+        s = W_SetObject(self.space, W_ListObject(
+            self.space, [self.space.newutf8("a", 1), self.space.newutf8("b", 1)]))
         assert s.strategy is self.space.fromcache(AsciiSetStrategy)
 
     def test_switch_to_object(self):
@@ -41,7 +42,7 @@ class TestW_SetStrategies:
 
     def test_switch_to_unicode(self):
         s = W_SetObject(self.space, self.wrapped([]))
-        s.add(self.space.wrap(u"six"))
+        s.add(self.space.newutf8("six", 3))
         assert s.strategy is self.space.fromcache(AsciiSetStrategy)
 
     def test_symmetric_difference(self):

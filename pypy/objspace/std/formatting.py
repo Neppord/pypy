@@ -492,12 +492,10 @@ def make_formatter_subclass(do_unicode):
                                     "unicode character code out of range")
                     self.std_wp(c, False)
                 else:
-                    try:
-                        s = chr(n)
-                    except ValueError:
+                    if not (0 <= n < 256):
                         raise oefmt(space.w_OverflowError,
                                     "character code not in range(256)")
-                    self.std_wp(s, True)
+                    self.std_wp(chr(n), True)
 
     return StringFormatter
 

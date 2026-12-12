@@ -80,7 +80,7 @@ class Test_DescrOperation:
 
     def test_no_shortcut_classobj(self):
         from pypy.module.__builtin__.interp_classobj import W_InstanceObject, W_ClassObject
-        for key in W_InstanceObject.__dict__.keys() + W_ClassObject.__dict__.keys():
+        for key in list(W_InstanceObject.__dict__.keys()) + list(W_ClassObject.__dict__.keys()):
             assert not key.startswith("shortcut_")
 
     def test_shortcut_generatoriterator(self):

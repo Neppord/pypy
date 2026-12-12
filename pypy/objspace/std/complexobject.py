@@ -4,7 +4,7 @@ from rpython.rlib import jit, rcomplex
 from rpython.rlib.rarithmetic import intmask, r_ulonglong
 from rpython.rlib.rbigint import rbigint
 from rpython.rlib.rfloat import (
-    DTSF_STR_PRECISION, formatd, string_to_float)
+    DTSF_STR_PRECISION, formatd, isfinite, string_to_float)
 from rpython.rlib.rstring import ParseStringError
 from rpython.rlib import objectmodel
 
@@ -241,7 +241,7 @@ class W_ComplexObject(W_Root):
         space.warn(space.newtext("complex divmod(), // and % are deprecated"),
                    space.w_DeprecationWarning)
         w_div = self.div(other)
-        div = math.floor(w_div.realval)
+        div = float(math.floor(w_div.realval)) if isfinite(w_div.realval) else w_div.realval
         w_mod = self.sub(
             W_ComplexObject(other.realval * div, other.imagval * div))
         return (W_ComplexObject(div, 0), w_mod)
