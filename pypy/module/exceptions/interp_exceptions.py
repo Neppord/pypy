@@ -241,7 +241,7 @@ def _new_exception(name, base, docstring, **kwargs):
     realbase = base.typedef.applevel_subclasses_base or base
 
     for k, v in kwargs.items():
-        kwargs[k] = interp2app(v.__get__(None, realbase))
+        kwargs[k] = interp2app(v, self_type=realbase)
     W_Exc.typedef = TypeDef(
         'exceptions.' + name,
         base.typedef,
