@@ -677,7 +677,8 @@ def utf8_encode_unicode_escape(s, errors, errorhandler):
 def _utf7_IS_BASE64(oc):
     "Is c a base-64 character?"
     c = chr(oc)
-    return c.isalnum() or c == '+' or c == '/'
+    return ('a' <= c <= 'z' or 'A' <= c <= 'Z' or '0' <= c <= '9' or
+            c == '+' or c == '/')
 def _utf7_TO_BASE64(n):
     "Returns the base-64 character of the bottom 6 bits of n"
     return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"[n & 0x3f]
@@ -1420,7 +1421,7 @@ def utf8_encode_unicode_internal(s, errors, errorhandler):
 # ____________________________________________________________
 # Charmap
 
-ERROR_CHAR = u'\ufffe'.encode('utf8')
+ERROR_CHAR = '\xef\xbf\xbe'
 
 @specialize.argtype(4)
 def str_decode_charmap(s, errors, final=False,
