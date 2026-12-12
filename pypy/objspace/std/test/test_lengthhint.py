@@ -4,7 +4,7 @@ from pypy.module.itertools.interp_itertools import W_Repeat
 class TestLengthHint:
 
     SIZE = 4
-    ITEMS = range(SIZE)
+    ITEMS = list(range(SIZE))
 
     def _test_length_hint(self, w_obj, w_mutate=None):
         space = self.space

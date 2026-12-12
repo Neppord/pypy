@@ -27,7 +27,7 @@ class AppTestProxyNewtype(AppProxy):
     def setup_class(cls):
         if option.runappdirect:
             py.test.skip("Impossible to run on appdirect")
-        AppProxy.setup_class.im_func(cls)
+        getattr(AppProxy.setup_class, '__func__', AppProxy.setup_class)(cls)
         cls.w_wrapped = cls.space.wrap(W_Wrapped())
         register_proxyable(cls.space, W_Wrapped)
 

@@ -132,11 +132,11 @@ class AppTestProxyTracebackController(AppProxy):
         last_tb = e[2]
         tb = get_proxy(e[2])
         try:
-            exec("raise e[0], e[1], tb")
+            exec("raise e[0], e[1], tb", locals())
         except:
             e = sys.exc_info()
 
-        assert traceback.format_tb(last_tb) == traceback.format_tb(e[2])
+        assert traceback.format_tb(last_tb) == traceback.format_tb(e[2].tb_next)
 
     def test_proxy_get(self):
         from __pypy__ import tproxy, get_tproxy_controller
