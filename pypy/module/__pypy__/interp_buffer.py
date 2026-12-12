@@ -58,7 +58,7 @@ def newmemoryview(space, w_obj, itemsize, format, w_shape=None, w_strides=None):
             raise oefmt(space.w_ValueError,
                   "itemsize %d does not match obj len/itemsize %d/%d",
                   itemsize, lgt, old_size)
-        shape = [nbytes / itemsize,]
+        shape = [nbytes // itemsize,]
     ndim = len(shape)
     if w_strides:
         strides = []

@@ -176,7 +176,7 @@ class W_CType(W_Root):
             if isinstance(align, llmemory.FieldOffset):
                 align = rffi.sizeof(align.TYPE.y)
                 if sys.platform != 'win32' and (1 << (8*align-2)) > sys.maxsize:
-                    align /= 2
+                    align //= 2
         else:
             # a different hack when translated, to avoid seeing constants
             # of a symbolic integer type

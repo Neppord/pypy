@@ -481,7 +481,7 @@ class VoidPtrConverter(TypeConverter):
             from pypy.module._cppyy import interp_cppyy
             return interp_cppyy.get_nullptr(space)
         shape = letter2tp(space, 'P')
-        return lowlevelviews.W_LowLevelView(space, shape, sys.maxsize/shape.size, ipv)
+        return lowlevelviews.W_LowLevelView(space, shape, sys.maxsize//shape.size, ipv)
 
     def to_memory(self, space, w_obj, w_value, offset):
         address = rffi.cast(rffi.VOIDPP, self._get_raw_address(space, w_obj, offset))

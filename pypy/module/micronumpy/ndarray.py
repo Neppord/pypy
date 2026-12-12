@@ -1035,8 +1035,8 @@ class __extend__(W_NDimArray):
                 if new_shape[mini] * old_itemsize % new_itemsize != 0:
                     raise oefmt(space.w_ValueError,
                                 "new type not compatible with array.")
-                new_shape[mini] = new_shape[mini] * old_itemsize / new_itemsize
-                strides[mini] = strides[mini] * new_itemsize / old_itemsize
+                new_shape[mini] = new_shape[mini] * old_itemsize // new_itemsize
+                strides[mini] = strides[mini] * new_itemsize // old_itemsize
                 backstrides[mini] = strides[mini] * new_shape[mini]
         if dtype.is_object() != impl.dtype.is_object():
             raise oefmt(space.w_ValueError, 'expect trouble in ndarray.view,'

@@ -406,7 +406,7 @@ class W_ArrayBase(W_Root):
         # CPython accepts invalid unicode
         # self.check_valid_unicode(space, s) # empty for non-u arrays
         oldlen = self.len
-        new = len(s) / self.itemsize
+        new = len(s) // self.itemsize
         if not new:
             return
         self.setlen(oldlen + new)

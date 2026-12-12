@@ -173,9 +173,9 @@ class FakeSpace(ObjSpace):
                 start, stop = stop, start
                 start -= 1
                 stop -= 1
-                lgt = (stop - start + 1) / step + 1
+                lgt = (stop - start + 1) // step + 1
             else:
-                lgt = (stop - start - 1) / step + 1
+                lgt = (stop - start - 1) // step + 1
             return (start, stop, step, lgt)
 
     def unicode_from_object(self, w_item):

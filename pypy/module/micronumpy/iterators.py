@@ -188,7 +188,7 @@ class ArrayIter(object):
         else:
             current = index
             for i in range(len(self.shape_m1)):
-                offset += (current / self.factors[i]) * self.strides[i]
+                offset += (current // self.factors[i]) * self.strides[i]
                 current %= self.factors[i]
         return IterState(self, index, None, offset)
 
@@ -202,7 +202,7 @@ class ArrayIter(object):
         current = state.index
         for i in range(len(self.shape_m1)):
             if self.factors[i] != 0:
-                indices[i] = current / self.factors[i]
+                indices[i] = current // self.factors[i]
                 current %= self.factors[i]
             else:
                 indices[i] = 0
@@ -243,6 +243,6 @@ def AllButAxisIter(array, axis):
     shape = array.get_shape()[:]
     backstrides = array.backstrides[:]
     if size:
-        size /= shape[axis]
+        size //= shape[axis]
     shape[axis] = backstrides[axis] = 0
     return ArrayIter(array, size, shape, array.strides, backstrides)

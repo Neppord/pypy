@@ -320,7 +320,7 @@ def get_shape_from_iterable(space, old_size, w_iterable):
             new_shape.append(s)
             i += 1
         if neg_dim >= 0:
-            new_shape[neg_dim] = old_size / new_size
+            new_shape[neg_dim] = old_size // new_size
             new_size *= new_shape[neg_dim]
     if new_size != old_size:
         raise oefmt(space.w_ValueError,
@@ -371,7 +371,7 @@ def calc_new_strides(new_shape, old_shape, old_strides, order):
     new_strides = []
     if order == NPY.FORTRANORDER:
         for i in range(len(old_shape)):
-            steps.append(old_strides[i] / last_step)
+            steps.append(old_strides[i] // last_step)
             last_step *= old_shape[i]
         cur_step = steps[0]
         n_new_elems_used = 1
@@ -391,7 +391,7 @@ def calc_new_strides(new_shape, old_shape, old_strides, order):
                     n_old_elems_to_use *= old_shape[oldI]
     else:
         for i in range(len(old_shape) - 1, -1, -1):
-            steps.insert(0, old_strides[i] / last_step)
+            steps.insert(0, old_strides[i] // last_step)
             last_step *= old_shape[i]
         cur_step = steps[-1]
         n_new_elems_used = 1

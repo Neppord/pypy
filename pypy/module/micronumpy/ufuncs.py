@@ -1060,7 +1060,7 @@ class W_UfuncGeneric(W_Ufunc):
         for j in range(self.nargs):
             if dtypes[j] is None:
                 dtypes[j] = _dtypes[i+j]
-        return i / self.nargs, dtypes
+        return i // self.nargs, dtypes
 
     def alloc_args(self, space, inargs, outargs, dtypes, arg_shapes):
         # Any None outarg are allocated, and inargs, outargs may need casting

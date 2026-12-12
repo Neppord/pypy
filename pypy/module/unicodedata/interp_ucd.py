@@ -176,8 +176,8 @@ class UCD(W_Root):
             # Do Hangul decomposition
             if SBase <= ch < SBase + SCount:
                 SIndex = ch - SBase
-                L = LBase + SIndex / NCount
-                V = VBase + (SIndex % NCount) / TCount
+                L = LBase + SIndex // NCount
+                V = VBase + (SIndex % NCount) // TCount
                 T = TBase + SIndex % TCount
                 if T == TBase:
                     if j + 2 > resultlen:

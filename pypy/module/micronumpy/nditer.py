@@ -313,7 +313,7 @@ def coalesce_iter(old_iter, op_flags, it, order, flat=True):
         if len(_stride) > 1:
             _stride = [min(_stride[0], _stride[1])]
         _backstride = [(shape[0] - 1) * _stride[0]]
-    return SliceIter(old_iter.array, old_iter.size / fastest,
+    return SliceIter(old_iter.array, old_iter.size // fastest,
                 new_shape, new_strides, new_backstrides,
                 _shape, _stride, _backstride, op_flags, it)
 

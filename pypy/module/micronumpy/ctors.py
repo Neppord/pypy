@@ -161,11 +161,11 @@ def _array_from_buffer_3118(space, w_object, dtype):
             strides = [0] * nd
             for k in range(nd):
                 if shape[k] > 0:
-                    d /= shape[k]
+                    d //= shape[k]
                     strides[k] = d
     else:
         if nd == 1:
-            shape = [buflen / dtype.elsize, ]
+            shape = [buflen // dtype.elsize, ]
             strides = [dtype.elsize, ]
         elif nd > 1:
             msg = ("ndim computed from the PEP 3118 buffer format "
@@ -505,7 +505,7 @@ def _fromstring_bin(space, s, count, length, dtype):
     itemsize = dtype.elsize
     assert itemsize >= 0
     if count == -1:
-        count = length / itemsize
+        count = length // itemsize
     if length % itemsize != 0:
         raise oefmt(space.w_ValueError,
                     "string length %d not divisable by item size %d",
@@ -572,7 +572,7 @@ def frombuffer(space, w_buffer, w_dtype=None, count=-1, offset=0):
         if s % itemsize != 0:
             raise oefmt(space.w_ValueError,
                         "buffer size must be a multiple of element size")
-        n = s / itemsize
+        n = s // itemsize
     else:
         if s < n * itemsize:
             raise oefmt(space.w_ValueError,

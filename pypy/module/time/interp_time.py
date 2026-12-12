@@ -247,7 +247,7 @@ def _init_timezone(space):
             YEAR = (365 * 24 + 6) * 3600
 
             # about January 11th
-            t = (((c_time(lltype.nullptr(rffi.TIME_TP.TO))) / YEAR) * YEAR + 10 * 24 * 3600)
+            t = (((c_time(lltype.nullptr(rffi.TIME_TP.TO))) // YEAR) * YEAR + 10 * 24 * 3600)
             # we cannot have reference to stack variable, put it on the heap
             t_ref = lltype.malloc(rffi.TIME_TP.TO, 1, flavor='raw')
             t_ref[0] = rffi.cast(rffi.TIME_T, t)
@@ -291,7 +291,7 @@ def _init_timezone(space):
         else:
             YEAR = (365 * 24 + 6) * 3600
 
-            t = (((c_time(lltype.nullptr(rffi.TIME_TP.TO))) / YEAR) * YEAR)
+            t = (((c_time(lltype.nullptr(rffi.TIME_TP.TO))) // YEAR) * YEAR)
             # we cannot have reference to stack variable, put it on the heap
             t_ref = lltype.malloc(rffi.TIME_TP.TO, 1, flavor='raw')
             t_ref[0] = rffi.cast(rffi.TIME_T, t)

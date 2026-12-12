@@ -158,7 +158,7 @@ def from_buffer(space, w_ctype, w_x, require_writable=0):
             elif itemsize > 0:
                 # give it as many items as fit the buffer.  Ignore a
                 # partial last element.
-                arraylength = buffersize / itemsize
+                arraylength = buffersize // itemsize
             else:
                 # it's an array 'empty[]'.  Unsupported obscure case:
                 # the problem is that setting the length of the result

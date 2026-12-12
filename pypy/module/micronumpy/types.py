@@ -493,7 +493,7 @@ class Integer(Primitive):
                 self.T is rffi.LONG or self.T is rffi.LONGLONG):
             if v2 == -1 and v1 == self.for_computation(most_neg_value_of(self.T)):
                 return self.box(0)
-        return self.box(v1 / v2)
+        return self.box(v1 // v2)
 
     @specialize.argtype(1, 2)
     def floordiv(self, b1, b2):
@@ -505,7 +505,7 @@ class Integer(Primitive):
                 self.T is rffi.LONG or self.T is rffi.LONGLONG):
             if v2 == -1 and v1 == self.for_computation(most_neg_value_of(self.T)):
                 return self.box(0)
-        return self.box(v1 / v2)
+        return self.box(v1 // v2)
 
     @simple_binary_op
     def mod(self, v1, v2):
@@ -594,9 +594,9 @@ class Integer(Primitive):
                 factor *=10
             #int does floor division, we want toward zero
             if raw < 0:
-                ans = - (-raw / factor * factor)
+                ans = - (-raw // factor * factor)
             else:
-                ans = raw / factor * factor
+                ans = raw // factor * factor
         else:
             ans = raw
         return self.box(ans)
