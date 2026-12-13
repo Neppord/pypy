@@ -45,10 +45,10 @@ class W_IdentityDict(W_Root):
         return self.dict.get(w_key, w_default)
 
     def keys(self, space):
-        return space.newlist(self.dict.keys())
+        return space.newlist(list(self.dict.keys()))
 
     def values(self, space):
-        return space.newlist(self.dict.values())
+        return space.newlist(list(self.dict.values()))
 
     def clear(self, space):
         self.dict.clear()

@@ -55,7 +55,7 @@ class BaseAppTestFFI(object):
 class AppTestFFI(BaseAppTestFFI):
 
     def setup_class(cls):
-        BaseAppTestFFI.setup_class.im_func(cls)
+        getattr(BaseAppTestFFI.setup_class, '__func__', BaseAppTestFFI.setup_class)(cls)
         space = cls.space
         # these are needed for test_single_float_args
         from ctypes import c_float

@@ -6,6 +6,7 @@ from pypy.module._file.test.test_file import regex_search
 from rpython.tool.udir import udir
 from rpython.rlib import rsocket
 from rpython.rtyper.lltypesystem import lltype, rffi
+from rpython.tool.twothree import bytes2str
 
 @pytest.fixture
 def spaceconfig():
@@ -139,7 +140,7 @@ def test_htonl(space, w_socket):
 
 def test_aton_ntoa(space, w_socket):
     ip = '123.45.67.89'
-    packed = socket.inet_aton(ip)
+    packed = bytes2str(socket.inet_aton(ip))
     w_p = space.appexec([w_socket, space.wrap(ip)],
                         "(_socket, ip): return _socket.inet_aton(ip)")
     assert space.unwrap(w_p) == packed
@@ -168,11 +169,11 @@ def test_ntop_ipv6(space, w_socket):
     if not socket.has_ipv6:
         pytest.skip("No IPv6 on this platform")
     tests = [
-        (b"\x00" * 16, "::"),
-        (b"\x01" * 16, ":".join(["101"] * 8)),
-        (b"\x00\x00\x10\x10" * 4, None),  # "::1010:" + ":".join(["0:1010"] * 3)),
-        (b"\x00" * 12 + "\x01\x02\x03\x04", "::1.2.3.4"),
-        (b"\x00" * 10 + "\xff\xff\x01\x02\x03\x04", "::ffff:1.2.3.4"),
+        ("\x00" * 16, "::"),
+        ("\x01" * 16, ":".join(["101"] * 8)),
+        ("\x00\x00\x10\x10" * 4, None),  # "::1010:" + ":".join(["0:1010"] * 3)),
+        ("\x00" * 12 + "\x01\x02\x03\x04", "::1.2.3.4"),
+        ("\x00" * 10 + "\xff\xff\x01\x02\x03\x04", "::ffff:1.2.3.4"),
     ]
     for packed, ip in tests:
         w_ip = space.appexec([w_socket, space.wrap(packed)],
@@ -244,9 +245,9 @@ def test_addr_raw_packet(space, ):
     # HACK: To get the correct interface number of lo, which in most cases is 1,
     # but can be anything (i.e. 39), we need to call the libc function
     # if_nametoindex to get the correct index
-    import ctypes
+    import ctypes, ctypes.util
     libc = ctypes.CDLL(ctypes.util.find_library('c'))
-    ifnum = libc.if_nametoindex('lo')
+    ifnum = libc.if_nametoindex(b'lo')
 
     c_addr_ll = lltype.malloc(rsocket._c.sockaddr_ll, flavor='raw')
     addrlen = rffi.sizeof(rsocket._c.sockaddr_ll)

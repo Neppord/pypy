@@ -1,7 +1,7 @@
 import sys
 from errno import EINTR
 
-from rpython.rlib import rpoll, rsocket
+from rpython.rlib import rpoll, rposix, rsocket
 from rpython.rlib.rarithmetic import intmask, r_uint
 from rpython.rtyper.lltypesystem import lltype, rffi
 
@@ -230,11 +230,9 @@ class W_FileConnection(W_BaseConnection):
             socketclose(self.fd)
     else:
         def WRITE(self, data):
-            import os
-            return os.write(self.fd, data)
+            return rposix.write(self.fd, data)
         def READ(self, length):
-            import os
-            return os.read(self.fd, length)
+            return rposix.read(self.fd, length)
         def CLOSE(self):
             import os
             try:

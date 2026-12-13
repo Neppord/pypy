@@ -260,9 +260,9 @@ class AppTestFfi(object):
                 cls.w_libm_name = space.wrap('libm.dylib')
         cls.w_platform = space.wrap(platform.name)
         cls.w_sizes_and_alignments = space.wrap(dict(
-            [(k, (v.c_size, v.c_alignment)) for k,v in TYPEMAP.iteritems()]))
+            [(k, (v.c_size, v.c_alignment)) for k,v in TYPEMAP.items()]))
         cls.w_float_typemap = space.wrap(TYPEMAP_FLOAT_LETTERS)
-        cls.w_is64bit = space.wrap(sys.maxint > 2147483647)
+        cls.w_is64bit = space.wrap(sys.maxsize > 2147483647)
         cls.w_runappdirect = space.wrap(cls.runappdirect)
 
     def test_libload(self):
@@ -1297,7 +1297,7 @@ class AppTestAutoFree:
 
     def setup_class(cls):
         cls.w_sizes_and_alignments = cls.space.wrap(dict(
-            [(k, (v.c_size, v.c_alignment)) for k,v in TYPEMAP.iteritems()]))
+            [(k, (v.c_size, v.c_alignment)) for k,v in TYPEMAP.items()]))
         Tracker.DO_TRACING = True
 
     def test_structure_autofree(self):

@@ -2,6 +2,7 @@
 import pytest
 from pypy.module._pypyjson.interp_decoder import JSONDecoder, Terminator, MapBase
 from rpython.rtyper.lltypesystem import lltype, rffi
+from rpython.tool.twothree import bytes2str
 
 
 class TestJson(object):
@@ -89,7 +90,7 @@ class TestJson(object):
     def test_decode_key_map(self):
         m = Terminator(self.space)
         m_diff = Terminator(self.space)
-        for s1 in ["abc", "1001" * 10, u"ä".encode("utf-8")]:
+        for s1 in ["abc", "1001" * 10, bytes2str(u"ä".encode("utf-8"))]:
             s = ' "%s"   "%s" "%s"' % (s1, s1, s1)
             dec = JSONDecoder(self.space, s)
             assert dec.pos == 0
@@ -107,7 +108,7 @@ class TestJson(object):
             dec.close()
 
     def test_decode_string_caching(self):
-        for s1 in ["abc", u"ä".encode("utf-8")]:
+        for s1 in ["abc", bytes2str(u"ä".encode("utf-8"))]:
             s = '"%s"   "%s"    "%s"' % (s1, s1, s1)
             dec = JSONDecoder(self.space, s)
             dec.MIN_SIZE_FOR_STRING_CACHE = 0

@@ -1,6 +1,7 @@
 import os, random, sys
 import rpython.tool.udir
 import py
+from rpython.tool import twothree
 
 udir = rpython.tool.udir.udir.ensure('test_file_extra', dir=1)
 
@@ -18,7 +19,7 @@ for extra in ['\r\r', '\r\n', '\n\r', '\n\n']:
 
 
 def setup_module(mod):
-    udir.join('sample').write(SAMPLE, 'wb')
+    udir.join('sample').write(twothree.str2bytes(SAMPLE), 'wb')
 
 
 class BaseROTests:
@@ -261,6 +262,7 @@ class AppTestLargeBufferFile(AppTestFile):
 #  Check on top of CPython
 
 
+@py.test.mark.skipif(twothree.PY3, reason="tests host CPython 2 file behavior")
 class TestWithCPython(BaseROTests):
     expected_filename = str(udir.join('sample'))
     expected_mode     = 'rb'
@@ -330,7 +332,8 @@ class AppTestLargeBufferFdOpen(AppTestFdOpen):
 
 class AppTestUniversalNewlines(AppTestFile):
     expected_mode = 'rU'
-    sample = '\n'.join((SAMPLE+'X').splitlines(False))[:-1]
+    sample = twothree.bytes2str(
+        b'\n'.join((twothree.str2bytes(SAMPLE) + b'X').splitlines(False))[:-1])
     # ^^^ if SAMPLE ends in any end-of-line character combination, read()ing
     # it in 'rU' mode gives a final '\n', but splitlines(False) doesn't give
     # a final empty line.  Adding and removing an extra 'X' avoids this

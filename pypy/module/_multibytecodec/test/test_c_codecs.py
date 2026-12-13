@@ -1,5 +1,6 @@
 import py
 import pytest
+from rpython.tool.twothree import unichr, bytes2str
 from pypy.module._multibytecodec.c_codecs import getcodec, codecs
 from pypy.module._multibytecodec.c_codecs import decode, encode
 from pypy.module._multibytecodec.c_codecs import EncodeDecodeError
@@ -15,13 +16,13 @@ def test_codecs_existence():
 def test_decode_gbk():
     c = getcodec("gbk")
     u = decode(c, "\xA1\xAA")
-    assert u == unichr(0x2014).encode('utf8')
+    assert u == bytes2str(unichr(0x2014).encode('utf8'))
     u = decode(c, "foobar")
     assert u == "foobar"
 
 @pytest.mark.parametrize('undecodable', [
-    b"abc\x80\x80\xc1\xc4",
-    b"\xff\x30\x81\x30", b"\x81\x30\xff\x30",  # bpo-29990
+    "abc\x80\x80\xc1\xc4",
+    "\xff\x30\x81\x30", "\x81\x30\xff\x30",  # bpo-29990
 ])
 def test_decode_gb18030_error(undecodable):
     c = getcodec("gb18030")
@@ -32,7 +33,7 @@ def test_decode_hz():
     # stateful
     c = getcodec("hz")
     u = decode(c, "~{abc}")
-    assert u == u'\u5f95\u6cef'.encode('utf8')
+    assert u == bytes2str(u'\u5f95\u6cef'.encode('utf8'))
     u = decode(c, "~{")
     assert u == ''
 
@@ -40,11 +41,11 @@ def test_decodeex_hz():
     c = getcodec("hz")
     decodebuf = c_codecs.pypy_cjk_dec_new(c)
     u = c_codecs.decodeex(decodebuf, "~{abcd~}")
-    assert u == u'\u5f95\u6c85'.encode('utf8')
+    assert u == bytes2str(u'\u5f95\u6c85'.encode('utf8'))
     u = c_codecs.decodeex(decodebuf, "~{efgh~}")
-    assert u == u'\u5f50\u73b7'.encode('utf8')
+    assert u == bytes2str(u'\u5f50\u73b7'.encode('utf8'))
     u = c_codecs.decodeex(decodebuf, "!~{abcd~}xyz~{efgh")
-    assert u == u'!\u5f95\u6c85xyz\u5f50\u73b7'.encode('utf8')
+    assert u == bytes2str(u'!\u5f95\u6c85xyz\u5f50\u73b7'.encode('utf8'))
     c_codecs.pypy_cjk_dec_free(decodebuf)
 
 def test_decodeex_hz_incomplete():
@@ -74,7 +75,7 @@ def test_decodeex_hz_incomplete():
         buf += c
         u = c_codecs.decodeex(decodebuf, buf,
                               ignore_error = c_codecs.MBERR_TOOFEW)
-        assert u == output.encode('utf8')
+        assert u == bytes2str(output.encode('utf8'))
         incompletepos = c_codecs.pypy_cjk_dec_inbuf_consumed(decodebuf)
         buf = buf[incompletepos:]
     assert buf == ''
@@ -96,12 +97,12 @@ def test_decode_hz_error():
 def test_decode_hz_ignore():
     c = getcodec("hz")
     u = decode(c, 'def~{}abc', 'ignore')
-    assert u == u'def\u5f95'.encode('utf8')
+    assert u == bytes2str(u'def\u5f95'.encode('utf8'))
 
 def test_decode_hz_replace():
     c = getcodec("hz")
     u = decode(c, 'def~{}abc', 'replace')
-    assert u == u'def\ufffd\u5f95\ufffd'.encode('utf8')
+    assert u == bytes2str(u'def\ufffd\u5f95\ufffd'.encode('utf8'))
 
 def test_decode_hz_tilde():
     # bpo-30003
@@ -110,9 +111,9 @@ def test_decode_hz_tilde():
 
 def test_encode_hz():
     c = getcodec("hz")
-    s = encode(c, u'foobar'.encode('utf8'), 6)
+    s = encode(c, bytes2str(u'foobar'.encode('utf8')), 6)
     assert s == 'foobar' and type(s) is str
-    s = encode(c, u'\u5f95\u6cef'.encode('utf8'), 2)
+    s = encode(c, bytes2str(u'\u5f95\u6cef'.encode('utf8')), 2)
     assert s == '~{abc}~}'
     # bpo-30003
     s = encode(c, 'ab~cd', 5)
@@ -121,30 +122,30 @@ def test_encode_hz():
 def test_encode_hz_error():
     # error
     c = getcodec("hz")
-    e = py.test.raises(EncodeDecodeError, encode, c, u'abc\u1234def'.encode('utf8'), 7).value
+    e = py.test.raises(EncodeDecodeError, encode, c, bytes2str(u'abc\u1234def'.encode('utf8')), 7).value
     assert e.start == 3
     assert e.end == 4
     assert e.reason == "illegal multibyte sequence"
 
 def test_encode_hz_ignore():
     c = getcodec("hz")
-    s = encode(c, u'abc\u1234def'.encode('utf8'), 7, 'ignore')
+    s = encode(c, bytes2str(u'abc\u1234def'.encode('utf8')), 7, 'ignore')
     assert s == 'abcdef'
 
 def test_encode_hz_replace():
     c = getcodec("hz")
-    s = encode(c, u'abc\u1234def'.encode('utf8'), 7, 'replace')
+    s = encode(c, bytes2str(u'abc\u1234def'.encode('utf8')), 7, 'replace')
     assert s == 'abc?def'
 
 def test_encode_jisx0208():
     c = getcodec('iso2022_jp')
-    s = encode(c, u'\u83ca\u5730\u6642\u592b'.encode('utf8'), 4)
+    s = encode(c, bytes2str(u'\u83ca\u5730\u6642\u592b'.encode('utf8')), 4)
     assert s == '\x1b$B5FCO;~IW\x1b(B' and type(s) is str
 
 def test_encode_custom_error_handler_bytes():
     py.test.skip("needs revamping in py3k")
     c = getcodec("hz")
     def errorhandler(errors, enc, msg, t, startingpos, endingpos):
-        return u'\xc3'.encode('utf8'), endingpos
-    s = encode(c, u'abc\u1234def'.encode('utf8'), 7, 'foo', errorhandler)
+        return bytes2str(u'\xc3'.encode('utf8')), endingpos
+    s = encode(c, bytes2str(u'abc\u1234def'.encode('utf8')), 7, 'foo', errorhandler)
     assert '\xc3' in s

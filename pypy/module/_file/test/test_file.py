@@ -1,6 +1,7 @@
 from __future__ import with_statement
 import pytest, os, errno
 from pypy.interpreter.gateway import interp2app, unwrap_spec
+from rpython.rlib import rposix
 
 def getfile(space):
     return space.appexec([], """():
@@ -391,13 +392,14 @@ class AppTestNonblocking(object):
     def setup_class(cls):
         from pypy.module._file.interp_file import W_File
 
-        cls.old_read = os.read
+        old_read = rposix.read
+        cls.old_read = staticmethod(old_read)
 
         if cls.runappdirect:
             pytest.skip("works with internals of _file impl on py.py")
         def read(fd, n=None):
             if fd != 424242:
-                return cls.old_read(fd, n)
+                return old_read(fd, n)
             if cls.state == 0:
                 cls.state += 1
                 return "xyz"
@@ -405,7 +407,7 @@ class AppTestNonblocking(object):
                 cls.state += 1
                 raise OSError(errno.EAGAIN, "xyz")
             return ''
-        os.read = read
+        rposix.read = read
         stdin = W_File(cls.space)
         stdin.file_fdopen(424242, 'rb', 1)
         stdin.name = '<stdin>'
@@ -415,7 +417,7 @@ class AppTestNonblocking(object):
         self.__class__.state = 0
 
     def teardown_class(cls):
-        os.read = cls.old_read
+        rposix.read = cls.old_read
 
     def test_nonblocking_file_all(self):
         res = self.stream.read()
