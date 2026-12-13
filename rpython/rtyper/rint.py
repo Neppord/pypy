@@ -634,7 +634,7 @@ def ll_check_chr(n):
         raise ValueError
 
 def ll_check_unichr(n):
-    from rpython.rlib.runicode import MAXUNICODE
+    from rpython.rlib.rutf8 import MAXUNICODE
     if 0 <= n <= MAXUNICODE:
         return
     else:

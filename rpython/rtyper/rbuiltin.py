@@ -199,10 +199,6 @@ def rtype_builtin_unichr(hop):
     assert hop.nb_args == 1
     return hop.args_r[0].rtype_unichr(hop)
 
-@typer_for(unicode)
-def rtype_builtin_unicode(hop):
-    return hop.args_r[0].rtype_unicode(hop)
-
 @typer_for(bytearray)
 def rtype_builtin_bytearray(hop):
     return hop.args_r[0].rtype_bytearray(hop)

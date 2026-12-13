@@ -237,13 +237,6 @@ class StringRepr(BaseLLStringRepr, AbstractStringRepr):
         self.ll = LLHelpers
         self.malloc = mallocstr
 
-    def ll_decode_latin1(self, value):
-        lgt = len(value.chars)
-        s = mallocunicode(lgt)
-        for i in range(lgt):
-            s.chars[i] = cast_primitive(UniChar, value.chars[i])
-        return s
-
 class UnicodeRepr(BaseLLStringRepr, AbstractUnicodeRepr):
     lowleveltype = Ptr(UNICODE)
     basetype = basestring
@@ -267,24 +260,6 @@ class UnicodeRepr(BaseLLStringRepr, AbstractUnicodeRepr):
             c = s.chars[i]
             if ord(c) > 127:
                 raise UnicodeEncodeError("character not in ascii range")
-            result.chars[i] = cast_primitive(Char, c)
-        return result
-
-    @jit.elidable
-    def ll_unicode(self, s):
-        if s:
-            return s
-        else:
-            return self.ll.ll_constant_unicode(u'None')
-
-    @jit.elidable
-    def ll_encode_latin1(self, s):
-        length = len(s.chars)
-        result = mallocstr(length)
-        for i in range(length):
-            c = s.chars[i]
-            if ord(c) > 255:
-                raise UnicodeEncodeError("character not in latin1 range")
             result.chars[i] = cast_primitive(Char, c)
         return result
 
@@ -1123,11 +1098,7 @@ class LLHelpers(AbstractLLHelpers):
     def do_stringformat(cls, hop, sourcevarsrepr):
         s_str = hop.args_s[0]
         assert s_str.is_constant()
-        is_unicode = isinstance(s_str, annmodel.SomeUnicodeString)
-        if is_unicode:
-            TEMPBUF = TEMP_UNICODE
-        else:
-            TEMPBUF = TEMP
+        TEMPBUF = TEMP
         s = s_str.const
         things = cls.parse_fmt_string(s)
         size = inputconst(Signed, len(things)) # could be unsigned?
@@ -1146,11 +1117,7 @@ class LLHelpers(AbstractLLHelpers):
                 if not hasattr(r_arg, 'll_str'):
                     raise TyperError("ll_str unsupported for: %r" % r_arg)
                 if code == 's':
-                    if is_unicode:
-                        # only UniCharRepr and UnicodeRepr has it so far
-                        vchunk = hop.gendirectcall(r_arg.ll_unicode, vitem)
-                    else:
-                        vchunk = hop.gendirectcall(r_arg.ll_str, vitem)
+                    vchunk = hop.gendirectcall(r_arg.ll_str, vitem)
                 elif code == 'r' and isinstance(r_arg, InstanceRepr):
                     vchunk = hop.gendirectcall(r_arg.ll_str, vitem)
                 elif code == 'd':
@@ -1177,16 +1144,8 @@ class LLHelpers(AbstractLLHelpers):
                 else:
                     raise TyperError("%%%s is not RPython" % (code,))
             else:
-                if is_unicode:
-                    vchunk = inputconst(unicode_repr, thing)
-                else:
-                    vchunk = inputconst(string_repr, thing)
+                vchunk = inputconst(string_repr, thing)
             i = inputconst(Signed, i)
-            if is_unicode and vchunk.concretetype != Ptr(UNICODE):
-                # if we are here, one of the ll_str.* functions returned some
-                # STR, so we convert it to unicode. It's a bit suboptimal
-                # because we do one extra copy.
-                vchunk = hop.gendirectcall(cls.ll_str2unicode, vchunk)
             hop.genop('setarrayitem', [vtemp, i, vchunk])
 
         hop.exception_cannot_occur()   # to ignore the ZeroDivisionError of '%'

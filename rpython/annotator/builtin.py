@@ -6,7 +6,7 @@ from collections import OrderedDict, defaultdict
 
 from rpython.annotator.model import (
     SomeInteger, SomeChar, SomeBool, SomeString, SomeTuple,
-    SomeUnicodeCodePoint, SomeFloat, union, SomeUnicodeString,
+    SomeUnicodeCodePoint, SomeFloat, union,
     SomePBC, SomeInstance, SomeDict, SomeList, SomeWeakRef, SomeIterator,
     SomeOrderedDict, SomeByteArray, add_knowntypedata, s_ImpossibleValue,)
 from rpython.annotator.bookkeeper import (
@@ -123,8 +123,8 @@ def builtin_chr(s_int):
 def builtin_unichr(s_int):
     return constpropagate(unichr, [s_int], SomeUnicodeCodePoint())
 
-def builtin_unicode(s_unicode):
-    return constpropagate(unicode, [s_unicode], SomeUnicodeString())
+def builtin_unicode(*args):
+    raise AnnotatorError("unicode() is not RPython")
 
 def builtin_bytearray(s_str):
     return SomeByteArray()

@@ -14,7 +14,7 @@ from rpython.annotator.model import (SomeObject, SomeInteger, SomeBool,
     SomeUnicodeCodePoint, SomeInstance, SomeBuiltin, SomeBuiltinMethod,
     SomeFloat, SomeIterator, SomePBC, SomeNone, SomeTypeOf, s_ImpossibleValue,
     s_Bool, s_None, s_Int, unionof, add_knowntypedata,
-    SomeWeakRef, SomeUnicodeString, SomeByteArray, SomeOrderedDict)
+    SomeWeakRef, SomeByteArray, SomeOrderedDict)
 from rpython.annotator.bookkeeper import getbookkeeper, immutablevalue
 from rpython.annotator.binaryop import _clone ## XXX where to put this?
 from rpython.annotator.binaryop import _dict_can_only_throw_keyerror
@@ -171,9 +171,6 @@ class __extend__(SomeObject):
 
     def str(self):
         return SomeString()
-
-    def unicode(self):
-        return SomeUnicodeString()
 
     def repr(self):
         return SomeString()
@@ -591,7 +588,6 @@ class __extend__(SomeOrderedDict):
     method_move_to_end.can_only_throw = _dict_can_only_throw_keyerror
 
 @op.contains.register(SomeString)
-@op.contains.register(SomeUnicodeString)
 def contains_String(annotator, string, char):
     if annotator.annotation(char).is_constant() and annotator.annotation(char).const == "\0":
         r = SomeBool()
@@ -605,8 +601,7 @@ def contains_String(annotator, string, char):
 contains_String.can_only_throw = []
 
 
-class __extend__(SomeString,
-                 SomeUnicodeString):
+class __extend__(SomeString):
 
     def method_startswith(self, frag):
         if self.is_constant() and frag.is_constant():
@@ -631,18 +626,12 @@ class __extend__(SomeString,
         return SomeInteger(nonneg=True)
 
     def method_strip(self, chr=None):
-        if chr is None and isinstance(self, SomeUnicodeString):
-            raise AnnotatorError("unicode.strip() with no arg is not RPython")
         return self.basestringclass(no_nul=self.no_nul)
 
     def method_lstrip(self, chr=None):
-        if chr is None and isinstance(self, SomeUnicodeString):
-            raise AnnotatorError("unicode.lstrip() with no arg is not RPython")
         return self.basestringclass(no_nul=self.no_nul)
 
     def method_rstrip(self, chr=None):
-        if chr is None and isinstance(self, SomeUnicodeString):
-            raise AnnotatorError("unicode.rstrip() with no arg is not RPython")
         return self.basestringclass(no_nul=self.no_nul)
 
     def method_join(self, s_list):
@@ -651,8 +640,6 @@ class __extend__(SomeString,
         position = getbookkeeper().position_key
         s_item = s_list.listdef.read_item(position)
         if s_None.contains(s_item):
-            if isinstance(self, SomeUnicodeString):
-                return immutablevalue(u"")
             return immutablevalue("")
         no_nul = self.no_nul and s_item.no_nul
         return self.basestringclass(no_nul=no_nul)
@@ -695,27 +682,6 @@ class __extend__(SomeByteArray):
         check_negative_slice(s_start, s_stop)
         return SomeByteArray()
 
-class __extend__(SomeUnicodeString):
-    def method_encode(self, s_enc):
-        if not s_enc.is_constant():
-            raise AnnotatorError("Non-constant encoding not supported")
-        enc = s_enc.const
-        if enc not in ('ascii', 'latin-1', 'utf-8', 'utf8'):
-            raise AnnotatorError("Encoding %s not supported for unicode" % (enc,))
-        if enc == 'utf-8':
-            from rpython.rlib import runicode
-            bookkeeper = getbookkeeper()
-            s_func = bookkeeper.immutablevalue(
-                             runicode.unicode_encode_utf_8_elidable)
-            s_errors = bookkeeper.immutablevalue('strict')
-            s_errorhandler = bookkeeper.immutablevalue(
-                                    runicode.default_unicode_error_encode)
-            s_allow_surr = bookkeeper.immutablevalue(True)
-            args = [self, self.len(), s_errors, s_errorhandler, s_allow_surr]
-            bookkeeper.emulate_pbc_call(bookkeeper.position_key, s_func, args)
-        return SomeString(no_nul=self.no_nul)
-    method_encode.can_only_throw = [UnicodeEncodeError]
-
 
 class __extend__(SomeString):
     def len(self):
@@ -746,27 +712,8 @@ class __extend__(SomeString):
         s_list.listdef.listitem.resize()
         return s_list
 
-    def method_decode(self, s_enc):
-        if not s_enc.is_constant():
-            raise AnnotatorError("Non-constant encoding not supported")
-        enc = s_enc.const
-        if enc not in ('ascii', 'latin-1', 'utf-8', 'utf8'):
-            raise AnnotatorError("Encoding %s not supported for strings" % (enc,))
-        if enc == 'utf-8':
-            from rpython.rlib import runicode
-            bookkeeper = getbookkeeper()
-            s_func = bookkeeper.immutablevalue(
-                            runicode.str_decode_utf_8_elidable)
-            s_errors = bookkeeper.immutablevalue('strict')
-            s_final = bookkeeper.immutablevalue(True)
-            s_errorhandler = bookkeeper.immutablevalue(
-                                    runicode.default_unicode_error_decode)
-            s_allow_surr = bookkeeper.immutablevalue(True)
-            args = [self, self.len(), s_errors, s_final, s_errorhandler,
-                    s_allow_surr]
-            bookkeeper.emulate_pbc_call(bookkeeper.position_key, s_func, args)
-        return SomeUnicodeString(no_nul=self.no_nul)
-    method_decode.can_only_throw = [UnicodeDecodeError]
+    def method_decode(self, *args):
+        raise AnnotatorError("Method decode() is not RPython")
 
 class __extend__(SomeChar, SomeUnicodeCodePoint):
 
@@ -797,6 +744,9 @@ class __extend__(SomeChar):
         return self
 
 class __extend__(SomeUnicodeCodePoint):
+
+    def str(self):
+        raise AnnotatorError("str(unichar) is not RPython")
 
     def ord(self):
         # warning, on 32-bit with 32-bit unichars, this might return

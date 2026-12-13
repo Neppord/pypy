@@ -109,17 +109,11 @@ def test_float():
         return 3.0
     assert getsig(f) == [model.SomeLongFloat(), model.SomeSingleFloat(), model.SomeFloat()]
 
-def test_unicode():
-    @signature(types.unicode(), returns=types.int())
-    def f(u):
-        return len(u)
-    assert getsig(f) == [model.SomeUnicodeString(), model.SomeInteger()]
-
 def test_str0():
-    @signature(types.unicode0(), returns=types.str0())
-    def f(u):
+    @signature(types.str(), returns=types.str0())
+    def f(s):
         return 'str'
-    assert getsig(f) == [model.SomeUnicodeString(no_nul=True),
+    assert getsig(f) == [model.SomeString(),
                          model.SomeString(no_nul=True)]
 
 def test_ptr():

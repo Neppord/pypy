@@ -7,7 +7,7 @@ from collections import OrderedDict
 
 from rpython.translator.translator import TranslationContext
 from rpython.annotator.model import (
-    SomeInteger, SomeString, SomeChar, SomeUnicodeString, SomeUnicodeCodePoint)
+    SomeInteger, SomeString, SomeChar, SomeUnicodeCodePoint)
 from rpython.annotator.dictdef import DictKey, DictValue
 from rpython.rtyper.lltypesystem import lltype, rffi
 from rpython.rtyper.lltypesystem import rdict
@@ -32,11 +32,6 @@ def ann2strategy(s_value):
             return binary()
     elif isinstance(s_value, SomeUnicodeCodePoint):
         return characters()
-    elif isinstance(s_value, SomeUnicodeString):
-        if s_value.can_be_None:
-            return text() | just(None)
-        else:
-            return text()
     elif isinstance(s_value, SomeInteger):
         return integers(min_value=~sys.maxsize, max_value=sys.maxsize)
     else:
@@ -1212,8 +1207,7 @@ class PseudoRTyper:
 
 # XXX: None keys crash the test, but translation sort-of allows it
 keytypes_s = [
-    SomeString(), SomeInteger(), SomeChar(),
-    SomeUnicodeString(), SomeUnicodeCodePoint()]
+    SomeString(), SomeInteger(), SomeChar(), SomeUnicodeCodePoint()]
 st_keys = sampled_from(keytypes_s)
 st_values = sampled_from(keytypes_s + [SomeString(can_be_None=True)])
 

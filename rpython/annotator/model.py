@@ -241,9 +241,22 @@ class SomeBool(SomeInteger):
             self.knowntypedata = knowntypedata
 
 
+def _eq_no_nul(self, other):
+    if self.__class__ is not other.__class__:
+        return False
+    d1 = self.__dict__
+    d2 = other.__dict__
+    if not TLS.check_str_without_nul:
+        d1 = d1.copy()
+        d1['no_nul'] = 0
+        d2 = d2.copy()
+        d2['no_nul'] = 0
+    return d1 == d2
+
+
 class SomeStringOrUnicode(SomeObject):
-    """Base class for shared implementation of SomeString,
-    SomeUnicodeString and SomeByteArray.
+    """Base class for shared implementation of SomeString
+    and SomeByteArray.
 
     Cannot be an annotation."""
 
@@ -262,17 +275,7 @@ class SomeStringOrUnicode(SomeObject):
     def can_be_none(self):
         return self.can_be_None
 
-    def __eq__(self, other):
-        if self.__class__ is not other.__class__:
-            return False
-        d1 = self.__dict__
-        d2 = other.__dict__
-        if not TLS.check_str_without_nul:
-            d1 = d1.copy()
-            d1['no_nul'] = 0
-            d2 = d2.copy()
-            d2['no_nul'] = 0
-        return d1 == d2
+    __eq__ = _eq_no_nul
 
     def nonnoneify(self):
         return self.__class__(can_be_None=False, no_nul=self.no_nul)
@@ -292,14 +295,6 @@ class SomeString(SomeStringOrUnicode):
         return SomeString(can_be_None=True, no_nul=self.no_nul)
 
 
-class SomeUnicodeString(SomeStringOrUnicode):
-    "Stands for an object which is known to be an unicode string"
-    knowntype = unicode
-
-    def noneify(self):
-        return SomeUnicodeString(can_be_None=True, no_nul=self.no_nul)
-
-
 class SomeByteArray(SomeStringOrUnicode):
     immutable = False
     knowntype = bytearray
@@ -314,18 +309,27 @@ class SomeChar(SomeString):
             self.no_nul = True
 
 
-class SomeUnicodeCodePoint(SomeUnicodeString):
+class SomeUnicodeCodePoint(SomeObject):
     "Stands for an object known to be a unicode codepoint."
+    knowntype = unicode
+    immutable = True
     can_be_None = False
+    no_nul = False
 
     def __init__(self, no_nul=False):    # no 'can_be_None' argument here
         if no_nul:
             self.no_nul = True
 
+    def can_be_none(self):
+        return False
+
+    __eq__ = _eq_no_nul
+
+    def nonnulify(self):
+        return SomeUnicodeCodePoint(no_nul=True)
+
 SomeString.basestringclass = SomeString
 SomeString.basecharclass = SomeChar
-SomeUnicodeString.basestringclass = SomeUnicodeString
-SomeUnicodeString.basecharclass = SomeUnicodeCodePoint
 
 
 class SomeList(SomeObject):
@@ -690,7 +694,6 @@ s_False.const = False
 s_Int = SomeInteger()
 s_ImpossibleValue = SomeImpossibleValue()
 s_Str0 = SomeString(no_nul=True)
-s_Unicode0 = SomeUnicodeString(no_nul=True)
 
 
 # ____________________________________________________________

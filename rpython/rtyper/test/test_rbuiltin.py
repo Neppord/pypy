@@ -7,7 +7,7 @@ import py
 from rpython.rlib.objectmodel import instantiate, compute_unique_id, current_object_addr_as_int
 from rpython.rlib.rarithmetic import (intmask, longlongmask, r_int64, is_valid_int,
     r_int, r_uint, r_longlong, r_ulonglong)
-from rpython.rlib.rstring import StringBuilder, UnicodeBuilder
+from rpython.rlib.rstring import StringBuilder
 from rpython.rtyper.annlowlevel import hlstr, LowLevelAnnotatorPolicy
 from rpython.rtyper.lltypesystem import lltype, rffi
 from rpython.rtyper.test import test_llinterp
@@ -406,20 +406,14 @@ class TestRbuiltin(BaseRtypingTest):
         res = self.interpret(f, [1])
         assert res is False
 
-    def test_isinstance_unicode(self):
-        def g():
-            pass
+    def test_isinstance_unichar(self):
         def f(i):
-            if i == 0:
-                l = u"foobar"
-            else:
-                l = None
-            g()
-            return isinstance(l, unicode)
-        res = self.interpret(f, [0])
-        assert res is True
-        res = self.interpret(f, [1])
-        assert res is False
+            return isinstance(unichr(i), unicode)
+        assert self.interpret(f, [65]) is True
+
+        def g(s):
+            return isinstance(s, unicode)
+        assert self.interpret(g, [self.string_to_ll("abc")]) is False
 
     def test_instantiate(self):
         class A:
@@ -492,13 +486,11 @@ class TestRbuiltin(BaseRtypingTest):
     def test_id_on_builtins(self):
         def fn():
             return (compute_unique_id("foo"),
-                    compute_unique_id(u"bar"),
                     compute_unique_id([1]),
                     compute_unique_id({"foo": 3}),
-                    compute_unique_id(StringBuilder()),
-                    compute_unique_id(UnicodeBuilder()))
+                    compute_unique_id(StringBuilder()))
         res = self.interpret(fn, [])
-        for id in self.ll_unpack_tuple(res, 6):
+        for id in self.ll_unpack_tuple(res, 4):
             assert isinstance(id, (int, r_longlong))
 
     def test_uniqueness_of_id_on_strings(self):

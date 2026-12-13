@@ -45,7 +45,7 @@ else:
 # we only see re bytecodes as Python longs, we shouldn't have to care about the
 # codesize. But sre_compile will compile some stuff differently depending on the
 # codesize (e.g., charsets).
-from rpython.rlib.runicode import MAXUNICODE
+from rpython.rlib.rutf8 import MAXUNICODE
 if MAXUNICODE == 65535 and not consts.V37:
     CODESIZE = 2
 else:

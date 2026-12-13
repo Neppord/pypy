@@ -1445,7 +1445,6 @@ def str_decode_latin1(rope):
     return rope
 
 def str_decode_utf8(rope):
-    from rpython.rlib.runicode import str_decode_utf_8
     if rope.is_ascii():
         return rope
     elif isinstance(rope, BinaryConcatNode):
@@ -1455,16 +1454,13 @@ def str_decode_utf8(rope):
                                     str_decode_utf8(rope.right))
     elif isinstance(rope, LiteralStringNode):
         try:
-            result, consumed = str_decode_utf_8(rope.s, len(rope.s), "strict",
-                                                False)
+            result = rope.s.decode("utf-8")
         except UnicodeDecodeError:
-            return None
-        if consumed < len(rope.s):
             return None
         return rope_from_unicode(result)
     s = rope.flatten_string()
     try:
-        result, consumed = str_decode_utf_8(s, len(s), "strict", True)
+        result = s.decode("utf-8")
         return rope_from_unicode(result)
     except UnicodeDecodeError:
         pass
@@ -1479,16 +1475,22 @@ def unicode_encode_latin1(rope):
         return rope
 
 def unicode_encode_utf8(rope, allow_surrogates=False):
-    from rpython.rlib.runicode import unicode_encode_utf_8
     if rope.is_ascii():
         return rope
     elif isinstance(rope, BinaryConcatNode):
-        return BinaryConcatNode(unicode_encode_utf8(rope.left),
-                                unicode_encode_utf8(rope.right))
+        return BinaryConcatNode(
+            unicode_encode_utf8(rope.left, allow_surrogates),
+            unicode_encode_utf8(rope.right, allow_surrogates))
     elif isinstance(rope, LiteralUnicodeNode):
-        return LiteralStringNode(
-            unicode_encode_utf_8(rope.u, len(rope.u), "strict",
-                                 allow_surrogates=allow_surrogates))
+        s = rope.u.encode("utf-8")
+        if not allow_surrogates:
+            from rpython.rlib import rutf8
+            try:
+                rutf8.check_utf8(s, False)
+            except rutf8.CheckError as e:
+                raise UnicodeEncodeError(
+                    "utf-8", rope.u, e.pos, e.pos + 1, "surrogates not allowed")
+        return LiteralStringNode(s)
     elif isinstance(rope, LiteralStringNode):
         return LiteralStringNode(_str_encode_utf_8(rope.s))
 

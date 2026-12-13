@@ -16,7 +16,7 @@ from rpython.rtyper.tool.rfficache import platform, sizeof_c_type
 from rpython.translator.tool.cbuild import ExternalCompilationInfo
 from rpython.rtyper.annlowlevel import llhelper
 from rpython.rlib.objectmodel import we_are_translated, we_are_translated_to_c
-from rpython.rlib.rstring import StringBuilder, UnicodeBuilder, assert_str0
+from rpython.rlib.rstring import StringBuilder, assert_str0
 from rpython.rlib import jit
 from rpython.rtyper.lltypesystem import llmemory
 from rpython.rlib.rarithmetic import maxint, LONG_BIT
@@ -1420,20 +1420,6 @@ class scoped_str2charp:
         if self.buf:
             free_charp(self.buf)
 
-
-class scoped_unicode2wcharp:
-    def __init__(self, value):
-        if value is not None:
-            self.buf = unicode2wcharp(value)
-        else:
-            self.buf = lltype.nullptr(CWCHARP.TO)
-    __init__._annenforceargs_ = [None,
-                                 annmodel.SomeUnicodeString(can_be_None=True)]
-    def __enter__(self):
-        return self.buf
-    def __exit__(self, *args):
-        if self.buf:
-            free_wcharp(self.buf)
 
 class scoped_utf82wcharp:
     def __init__(self, value, unicode_len=-1):

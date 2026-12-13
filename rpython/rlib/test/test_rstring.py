@@ -1,6 +1,6 @@
 import sys, py
 
-from rpython.rlib.rstring import StringBuilder, UnicodeBuilder, split, rsplit
+from rpython.rlib.rstring import StringBuilder, split, rsplit
 from rpython.rlib.rstring import replace, startswith, endswith, replace_count
 from rpython.rlib.rstring import find, rfind, count, _search, SEARCH_COUNT, SEARCH_FIND
 from rpython.rlib.rstring import _search_normal, SEARCH_RFIND
@@ -40,17 +40,6 @@ def test_split_None():
     assert split(' a\ta\na b') == ['a', 'a', 'a', 'b']
     assert split(" a a ", maxsplit=1) == ['a', 'a ']
 
-def test_split_unicode():
-    assert split(u"", u'x') == [u'']
-    assert split(u"a", u"a", 1) == [u'', u'']
-    assert split(u" ", u" ", 1) == [u'', u'']
-    assert split(u"aa", u"a", 2) == [u'', u'', u'']
-    assert split(u'a|b|c|d', u'|') == [u'a', u'b', u'c', u'd']
-    assert split(u'a|b|c|d', u'|', 2) == [u'a', u'b', u'c|d']
-    assert split(u'a//b//c//d', u'//') == [u'a', u'b', u'c', u'd']
-    assert split(u'endcase test', u'test') == [u'endcase ', u'']
-    py.test.raises(ValueError, split, u'abc', u'')
-
 def test_split_utf8():
     assert split('', 'a', isutf8=1) == ['']
     assert split('baba', 'a', isutf8=1) == ['b', 'b', '']
@@ -80,16 +69,6 @@ def test_rsplit_None():
     assert rsplit("") == []
     assert rsplit(' a\ta\na b') == ['a', 'a', 'a', 'b']
     assert rsplit(" a a ", maxsplit=1) == [' a', 'a']
-
-def test_rsplit_unicode():
-    assert rsplit(u"a", u"a", 1) == [u'', u'']
-    assert rsplit(u" ", u" ", 1) == [u'', u'']
-    assert rsplit(u"aa", u"a", 2) == [u'', u'', u'']
-    assert rsplit(u'a|b|c|d', u'|') == [u'a', u'b', u'c', u'd']
-    assert rsplit(u'a|b|c|d', u'|', 2) == [u'a|b', u'c', u'd']
-    assert rsplit(u'a//b//c//d', u'//') == [u'a', u'b', u'c', u'd']
-    assert rsplit(u'endcase test', u'test') == [u'endcase ', u'']
-    py.test.raises(ValueError, rsplit, u"abc", u'')
 
 def test_rsplit_utf8():
     assert rsplit('', 'a', isutf8=1) == ['']
@@ -139,38 +118,6 @@ def test_string_replace_overflow():
         replace(s, "a", s)
     with py.test.raises(OverflowError):
         replace(s, "a", s, len(s) - 10)
-
-def test_unicode_replace():
-    assert replace(u'one!two!three!', u'!', u'@', 1) == u'one@two!three!'
-    assert replace(u'one!two!three!', u'!', u'') == u'onetwothree'
-    assert replace(u'one!two!three!', u'!', u'@', 2) == u'one@two@three!'
-    assert replace(u'one!two!three!', u'!', u'@', 3) == u'one@two@three@'
-    assert replace(u'one!two!three!', u'!', u'@', 4) == u'one@two@three@'
-    assert replace(u'one!two!three!', u'!', u'@', 0) == u'one!two!three!'
-    assert replace(u'one!two!three!', u'!', u'@') == u'one@two@three@'
-    assert replace(u'one!two!three!', u'x', u'@') == u'one!two!three!'
-    assert replace(u'one!two!three!', u'x', u'@', 2) == u'one!two!three!'
-    assert replace(u'abc', u'', u'-') == u'-a-b-c-'
-    assert replace(u'abc', u'', u'-', 3) == u'-a-b-c'
-    assert replace(u'abc', u'', u'-', 0) == u'abc'
-    assert replace(u'', u'', u'') == u''
-    assert replace(u'', u'', u'a') == u'a'
-    assert replace(u'abc', u'ab', u'--', 0) == u'abc'
-    assert replace(u'abc', u'xy', u'--') == u'abc'
-    assert replace(u'123', u'123', u'') == u''
-    assert replace(u'123123', u'123', u'') == u''
-    assert replace(u'123x123', u'123', u'') == u'x'
-
-def test_unicode_replace_overflow():
-    if sys.maxsize > 2**31-1:
-        py.test.skip("Wrong platform")
-    s = u"a" * (2**16)
-    with py.test.raises(OverflowError):
-        replace(s, u"", s)
-    with py.test.raises(OverflowError):
-        replace(s, u"a", s)
-    with py.test.raises(OverflowError):
-        replace(s, u"a", s, len(s) - 10)
 
 def test_replace_no_occurrence():
     s = "xyz"
@@ -233,17 +180,6 @@ def test_string_builder():
     s.append("x")
     assert s.build() == result + "x"
 
-def test_unicode_builder():
-    s = UnicodeBuilder()
-    s.append(u'a')
-    s.append(u'abc')
-    s.append_slice(u'abcdef', 1, 2)
-    assert s.getlength() == len('aabcb')
-    s.append_multiple_char(u'd', 4)
-    result = s.build()
-    assert result == 'aabcbdddd'
-    assert isinstance(result, unicode)
-
 def test_search():
     def check_search(func, value, sub, *args, **kwargs):
         result = kwargs['res']
@@ -277,13 +213,8 @@ class TestTranslates(BaseRtypingTest):
             res = res and split(' a\ta\na b') == ['a', 'a', 'a', 'b']
             res = res and split('a//b//c//d', '//', 2) == ['a', 'b', 'c//d']
             res = res and split('abcd,efghi', ',') == ['abcd', 'efghi']
-            res = res and split(u'a//b//c//d', u'//') == [u'a', u'b', u'c', u'd']
-            res = res and split(u'endcase test', u'test') == [u'endcase ', u'']
             res = res and rsplit('a|b|c|d', '|', 2) == ['a|b', 'c', 'd']
             res = res and rsplit('a//b//c//d', '//') == ['a', 'b', 'c', 'd']
-            res = res and rsplit(u'a|b|c|d', u'|') == [u'a', u'b', u'c', u'd']
-            res = res and rsplit(u'a|b|c|d', u'|', 2) == [u'a|b', u'c', u'd']
-            res = res and rsplit(u'a//b//c//d', u'//') == [u'a', u'b', u'c', u'd']
             return res
         res = self.interpret(fn, [])
         assert res

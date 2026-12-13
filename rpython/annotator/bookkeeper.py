@@ -14,7 +14,7 @@ from rpython.annotator.model import (
     SomeOrderedDict, SomeString, SomeChar, SomeFloat, unionof, SomeInstance,
     SomeDict, SomeBuiltin, SomePBC, SomeInteger, TLS, SomeUnicodeCodePoint,
     s_None, s_ImpossibleValue, SomeBool, SomeTuple, SomeException,
-    SomeImpossibleValue, SomeUnicodeString, SomeList, HarmlesslyBlocked,
+    SomeImpossibleValue, SomeList, HarmlesslyBlocked,
     SomeWeakRef, SomeByteArray, SomeConstantType, SomeProperty,
     AnnotatorError)
 from rpython.annotator.classdesc import ClassDef, ClassDesc
@@ -241,11 +241,13 @@ class Bookkeeper(object):
             else:
                 result = SomeString(no_nul=no_nul)
         elif tp is unicode:
-            no_nul = not u'\x00' in x
             if len(x) == 1:
+                no_nul = not u'\x00' in x
                 result = SomeUnicodeCodePoint(no_nul=no_nul)
             else:
-                result = SomeUnicodeString(no_nul=no_nul)
+                raise AnnotatorError(
+                    "RPython does not support unicode strings; "
+                    "use UTF-8 str and rpython.rlib.rutf8")
         elif tp is bytearray:
             result = SomeByteArray()
         elif tp is tuple:

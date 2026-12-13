@@ -6,11 +6,10 @@ from rpython.rlib.unroll import unrolling_iterable
 from rpython.rtyper.rptr import PtrRepr
 from rpython.rtyper.lltypesystem import lltype, rffi, rstr
 from rpython.rtyper.lltypesystem.lltype import staticAdtMethod, nullptr
-from rpython.rtyper.lltypesystem.rstr import (STR, UNICODE, char_repr,
-    string_repr, unichar_repr, unicode_repr)
+from rpython.rtyper.lltypesystem.rstr import STR, char_repr, string_repr
 from rpython.rtyper.rbuilder import AbstractStringBuilderRepr
 from rpython.tool.sourcetools import func_with_new_name
-from rpython.rtyper.annlowlevel import llstr, llunicode
+from rpython.rtyper.annlowlevel import llstr
 
 
 
@@ -52,24 +51,6 @@ STRINGBUILDER = lltype.GcStruct('stringbuilder',
         'copy_string_contents': staticAdtMethod(rstr.copy_string_contents),
         'copy_raw_to_string': staticAdtMethod(rstr.copy_raw_to_string),
         'mallocfn': staticAdtMethod(rstr.mallocstr),
-    }
-)
-
-UNICODEPIECE = lltype.GcStruct('unicodepiece',
-    ('buf', lltype.Ptr(UNICODE)),
-    ('prev_piece', lltype.Ptr(lltype.GcForwardReference())))
-UNICODEPIECE.prev_piece.TO.become(UNICODEPIECE)
-
-UNICODEBUILDER = lltype.GcStruct('unicodebuilder',
-    ('current_buf', lltype.Ptr(UNICODE)),
-    ('current_pos', lltype.Signed),
-    ('current_end', lltype.Signed),
-    ('total_size', lltype.Signed),
-    ('extra_pieces', lltype.Ptr(UNICODEPIECE)),
-    adtmeths={
-        'copy_string_contents': staticAdtMethod(rstr.copy_unicode_contents),
-        'copy_raw_to_string': staticAdtMethod(rstr.copy_raw_to_unicode),
-        'mallocfn': staticAdtMethod(rstr.mallocunicode),
     }
 )
 
@@ -455,28 +436,4 @@ class StringBuilderRepr(BaseStringBuilderRepr):
         return ll_builder
 
 
-class UnicodeBuilderRepr(BaseStringBuilderRepr):
-    lowleveltype = lltype.Ptr(UNICODEBUILDER)
-    basetp = UNICODE
-    convert_to_ll = staticmethod(llunicode)
-    string_repr = unicode_repr
-    char_repr = unichar_repr
-    raw_ptr_repr = PtrRepr(
-        lltype.Ptr(lltype.Array(lltype.UniChar, hints={'nolength': True}))
-    )
-
-    @staticmethod
-    def ll_new(init_size):
-        # Clamp 'init_size' to be a value between 0 and 1280.
-        # Negative values are mapped to 1280.
-        init_size = intmask(min(r_uint(init_size), r_uint(1280)))
-        ll_builder = lltype.malloc(UNICODEBUILDER)
-        ll_builder.current_buf = ll_builder.mallocfn(init_size)
-        ll_builder.current_pos = 0
-        ll_builder.current_end = init_size
-        ll_builder.total_size = init_size
-        return ll_builder
-
-
-unicodebuilder_repr = UnicodeBuilderRepr()
 stringbuilder_repr = StringBuilderRepr()

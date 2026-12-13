@@ -2,10 +2,10 @@ from __future__ import with_statement
 
 import py
 
-from rpython.rlib.rstring import StringBuilder, UnicodeBuilder
-from rpython.rtyper.annlowlevel import llstr, hlstr, llunicode, hlunicode
+from rpython.rlib.rstring import StringBuilder
+from rpython.rtyper.annlowlevel import llstr, hlstr
 from rpython.rtyper.lltypesystem import rffi
-from rpython.rtyper.lltypesystem.rbuilder import StringBuilderRepr, UnicodeBuilderRepr
+from rpython.rtyper.lltypesystem.rbuilder import StringBuilderRepr
 from rpython.rtyper.test.tool import BaseRtypingTest
 
 
@@ -69,15 +69,6 @@ class TestStringBuilderDirect(object):
             StringBuilderRepr.ll_append_charpsize(sb, p, 24)
         s = StringBuilderRepr.ll_build(sb)
         assert hlstr(s) == "hello world\x000123456789abcdefghijklmn"
-
-    def test_unicode(self):
-        sb = UnicodeBuilderRepr.ll_new(32)
-        UnicodeBuilderRepr.ll_append_char(sb, u'x')
-        UnicodeBuilderRepr.ll_append(sb, llunicode(u"abc"))
-        UnicodeBuilderRepr.ll_append_slice(sb, llunicode(u"foobar"), 2, 5)
-        UnicodeBuilderRepr.ll_append_multiple_char(sb, u'y', 30)
-        u = UnicodeBuilderRepr.ll_build(sb)
-        assert hlunicode(u) == u"xabcoba" + u"y" * 30
 
     def test_several_builds(self):
         sb = StringBuilderRepr.ll_new(32)
@@ -157,33 +148,11 @@ class TestStringBuilder(BaseRtypingTest):
         res = self.ll_to_string(self.interpret(func, []))
         assert res == "abcd" * 5 + "defg" * 5 + "rty"
 
-    def test_unicode(self):
-        def func():
-            s = UnicodeBuilder(32)
-            s.append(u'a')
-            s.append(u'abc')
-            s.append(u'abcdef')
-            s.append_slice(u'abc', 1, 2)
-            s.append_multiple_char(u'u', 40)
-            return s.build()
-        res = self.ll_to_unicode(self.interpret(func, []))
-        assert res == u'aabcabcdefb' + u'u' * 40
-        assert isinstance(res, unicode)
-
     def test_string_getlength(self):
         def func():
             s = StringBuilder()
             s.append("a")
             s.append("abc")
-            return s.getlength()
-        res = self.interpret(func, [])
-        assert res == 4
-
-    def test_unicode_getlength(self):
-        def func():
-            s = UnicodeBuilder()
-            s.append(u"a")
-            s.append(u"abc")
             return s.getlength()
         res = self.interpret(func, [])
         assert res == 4
@@ -214,36 +183,9 @@ class TestStringBuilder(BaseRtypingTest):
         res = self.interpret(func, [1])
         assert res
 
-    def test_unicode_builder_or_none(self):
-        def g(s):
-            if s:
-                s.append(u"3")
-            return bool(s)
-
-        def func(i):
-            if i:
-                s = UnicodeBuilder()
-            else:
-                s = None
-            return g(s)
-        res = self.interpret(func, [0])
-        assert not res
-        res = self.interpret(func, [1])
-        assert res
-
     def test_prebuilt_string_builder(self):
         s = StringBuilder(100)
         s.append("abc")
-        
-        def f():
-            return len(s.build())
-
-        res = self.interpret(f, [])
-        assert res == 3
-
-    def test_prebuilt_unicode_builder(self):
-        s = UnicodeBuilder(100)
-        s.append(u"abc")
         
         def f():
             return len(s.build())

@@ -56,14 +56,6 @@ class TestLLType(BaseRtypingTest):
         assert s.chars[1] == u"b"
         assert s.chars[2] == u"c"
 
-    def test_llunicode_compile(self):
-        def f(arg):
-            s = llunicode(hlunicode(arg))
-            return len(s.chars)
-
-        res = self.interpret(f, [self.unicode_to_ll(u"abc")])
-        assert res == 3
-
     def test_cast_instance_to_base_ptr(self):
         class X(object):
             pass

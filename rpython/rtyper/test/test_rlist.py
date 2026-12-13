@@ -492,25 +492,10 @@ class TestRlist(BaseRtypingTest):
         res = self.interpret(dummyfn, [71234])
         assert res == ord('7')
 
-    def test_bltn_list_from_unicode(self):
-        def dummyfn(n):
-            l1 = list(unicode(str(n)))
-            return ord(l1[0])
-        res = self.interpret(dummyfn, [71234])
-        assert res == ord('7')
-
     def test_bltn_list_from_string_resize(self):
         def dummyfn(n):
             l1 = list(str(n))
             l1.append('X')
-            return ord(l1[0])
-        res = self.interpret(dummyfn, [71234])
-        assert res == ord('7')
-
-    def test_bltn_list_from_unicode_resize(self):
-        def dummyfn(n):
-            l1 = list(unicode(str(n)))
-            l1.append(u'X')
             return ord(l1[0])
         res = self.interpret(dummyfn, [71234])
         assert res == ord('7')
@@ -1334,15 +1319,6 @@ class TestRlist(BaseRtypingTest):
         res = self.interpret(f, [58])
         assert self.ll_to_string(res) == 'abhello58'
 
-    def test_unicharlist_extension_1(self):
-        def f(n):
-            s = u'hello%d' % n
-            l = [u'a', u'b']
-            l += s
-            return ''.join([chr(ord(c)) for c in l])
-        res = self.interpret(f, [58])
-        assert self.ll_to_string(res) == 'abhello58'
-
     def test_extend_a_non_char_list_1(self):
         def f(n):
             s = 'hello%d' % n
@@ -1358,16 +1334,6 @@ class TestRlist(BaseRtypingTest):
             l = ['a', 'b']
             l += s[i:]
             return ''.join(l)
-        res = self.interpret(f, [9381701, 3])
-        assert self.ll_to_string(res) == 'ablo9381701'
-
-    def test_unicharlist_extension_2(self):
-        def f(n, i):
-            s = u'hello%d' % n
-            assert 0 <= i <= len(s)
-            l = [u'a', u'b']
-            l += s[i:]
-            return ''.join([chr(ord(c)) for c in l])
         res = self.interpret(f, [9381701, 3])
         assert self.ll_to_string(res) == 'ablo9381701'
 
@@ -1390,16 +1356,6 @@ class TestRlist(BaseRtypingTest):
         res = self.interpret(f, [9381701, 3, 7])
         assert self.ll_to_string(res) == 'ablo93'
 
-    def test_unicharlist_extension_3(self):
-        def f(n, i, j):
-            s = u'hello%d' % n
-            assert 0 <= i <= j <= len(s)
-            l = [u'a', u'b']
-            l += s[i:j]
-            return ''.join([chr(ord(c)) for c in l])
-        res = self.interpret(f, [9381701, 3, 7])
-        assert self.ll_to_string(res) == 'ablo93'
-
     def test_charlist_extension_4(self):
         def f(n):
             s = 'hello%d' % n
@@ -1409,30 +1365,11 @@ class TestRlist(BaseRtypingTest):
         res = self.interpret(f, [9381701])
         assert self.ll_to_string(res) == 'abhello938170'
 
-    def test_unicharlist_extension_4(self):
-        def f(n):
-            s = u'hello%d' % n
-            l = [u'a', u'b']
-            l += s[:-1]
-            return ''.join([chr(ord(c)) for c in l])
-        res = self.interpret(f, [9381701])
-        assert self.ll_to_string(res) == 'abhello938170'
-
     def test_charlist_extension_5(self):
         def f(count):
             l = ['a', 'b']
             l += '.' * count     # char * count
             return ''.join(l)
-        res = self.interpret(f, [7])
-        assert self.ll_to_string(res) == 'ab.......'
-        res = self.interpret(f, [0])
-        assert self.ll_to_string(res) == 'ab'
-
-    def test_unicharlist_extension_5(self):
-        def f(count):
-            l = [u'a', u'b']
-            l += u'.' * count
-            return ''.join([chr(ord(c)) for c in l])
         res = self.interpret(f, [7])
         assert self.ll_to_string(res) == 'ab.......'
         res = self.interpret(f, [0])

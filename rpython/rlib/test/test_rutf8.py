@@ -3,8 +3,8 @@ import pytest
 import sys
 from hypothesis import given, strategies, settings, example
 
-from rpython.rlib import rutf8, runicode
-from rpython.rlib.unicodedata import unicodedb_12_1_0
+from rpython.rlib import rutf8
+from rpython.rlib.unicodedata import unicodedb, unicodedb_12_1_0
 
 
 @given(strategies.characters(), strategies.booleans())
@@ -47,27 +47,54 @@ def test_check_utf8_slice(a, b, c):
     end = start + len(b_utf8)
     assert rutf8.check_utf8(a + b_utf8 + c, False, start, end) == len(b)
 
-def _has_surrogates(s):
-    for u in s.decode('utf8'):
-        if 0xD800 <= ord(u) <= 0xDFFF:
-            return True
-    return False
+def _ref_check_utf8(s, allow_surrogates):
+    pos = 0
+    end = len(s)
+    codepoints = 0
+    while pos < end:
+        b0 = ord(s[pos])
+        if b0 <= 0x7F:
+            step = 1
+        elif 0xC2 <= b0 <= 0xDF:
+            if pos + 2 > end or not (0x80 <= ord(s[pos + 1]) <= 0xBF):
+                return ~pos
+            step = 2
+        elif 0xE0 <= b0 <= 0xEF:
+            if pos + 3 > end:
+                return ~pos
+            b1 = ord(s[pos + 1])
+            b2 = ord(s[pos + 2])
+            if not (0x80 <= b1 <= 0xBF and 0x80 <= b2 <= 0xBF):
+                return ~pos
+            if b0 == 0xE0 and b1 < 0xA0:
+                return ~pos
+            if b0 == 0xED and not allow_surrogates and b1 >= 0xA0:
+                return ~pos
+            step = 3
+        elif 0xF0 <= b0 <= 0xF4:
+            if pos + 4 > end:
+                return ~pos
+            b1 = ord(s[pos + 1])
+            b2 = ord(s[pos + 2])
+            b3 = ord(s[pos + 3])
+            if not (0x80 <= b1 <= 0xBF and 0x80 <= b2 <= 0xBF and
+                    0x80 <= b3 <= 0xBF):
+                return ~pos
+            if b0 == 0xF0 and b1 < 0x90:
+                return ~pos
+            if b0 == 0xF4 and b1 > 0x8F:
+                return ~pos
+            step = 4
+        else:
+            return ~pos
+        pos += step
+        codepoints += 1
+    return codepoints
 
 def _test_check_utf8(s, allow_surrogates):
-    try:
-        u, _ = runicode.str_decode_utf_8(s, len(s), None, final=True,
-                                         allow_surrogates=allow_surrogates)
-        valid = True
-    except UnicodeDecodeError as e:
-        valid = False
+    expected = _ref_check_utf8(s, allow_surrogates)
     length = rutf8._check_utf8(s, allow_surrogates, 0, len(s))
-    if length < 0:
-        assert not valid
-        assert ~(length) == e.start
-    else:
-        assert valid
-        if sys.maxunicode == 0x10FFFF or not _has_surrogates(s):
-            assert length == len(u)
+    assert length == expected
 
 @given(strategies.characters())
 def test_next_pos(uni):
@@ -85,14 +112,14 @@ def test_next_pos(uni):
 
 def test_check_newline_utf8():
     for i in xrange(sys.maxunicode):
-        if runicode.unicodedb.islinebreak(i):
+        if unicodedb.islinebreak(i):
             assert rutf8.islinebreak(unichr(i).encode('utf8'), 0)
         else:
             assert not rutf8.islinebreak(unichr(i).encode('utf8'), 0)
 
 def test_isspace_utf8():
     for i in xrange(sys.maxunicode):
-        if runicode.unicodedb.isspace(i):
+        if unicodedb.isspace(i):
             assert rutf8.isspace(unichr(i).encode('utf8'), 0)
         else:
             assert not rutf8.isspace(unichr(i).encode('utf8'), 0)

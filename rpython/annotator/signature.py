@@ -4,7 +4,7 @@ from __future__ import absolute_import
 import types
 from rpython.annotator.model import (
     SomeBool, SomeInteger, SomeString, SomeFloat, SomeList, SomeDict, s_None,
-    SomeObject, SomeInstance, SomeTuple, unionof, SomeUnicodeString, SomeType,
+    SomeObject, SomeInstance, SomeTuple, unionof, SomeType,
     AnnotatorError)
 from rpython.annotator.listdef import ListDef
 from rpython.annotator.dictdef import DictDef
@@ -91,8 +91,6 @@ def annotationoftype(t, bookkeeper=False):
         return SomeFloat()
     elif issubclass(t, str): # py.lib uses annotated str subclasses
         return SomeString()
-    elif t is unicode:
-        return SomeUnicodeString()
     elif t is types.NoneType:
         return s_None
     elif bookkeeper and extregistry.is_registered_type(t):
@@ -100,7 +98,8 @@ def annotationoftype(t, bookkeeper=False):
                 .compute_annotation_bk(bookkeeper))
     elif t is type:
         return SomeType()
-    elif bookkeeper and not hasattr(t, '_freeze_'):
+    elif (bookkeeper and not hasattr(t, '_freeze_')
+          and t.__module__ != '__builtin__'):
         return SomeInstance(bookkeeper.getuniqueclassdef(t))
     else:
         raise TypeError("Annotation of type %r not supported" % (t,))

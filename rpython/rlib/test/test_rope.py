@@ -812,6 +812,13 @@ def test_encode():
     res = unicode_encode_utf8(node)
     assert res.left is node.left
     assert res.right.s == '\xef\xbf\xbfab'
+    surrogate = rope_from_unicode(u'\ud800')
+    py.test.raises(UnicodeEncodeError, unicode_encode_utf8, surrogate, False)
+    assert unicode_encode_utf8(surrogate, True).flatten_string() == '\xed\xa0\x80'
+    surr_concat = BinaryConcatNode(LiteralStringNode("abc"),
+                                   LiteralUnicodeNode(u"\ud800"))
+    py.test.raises(UnicodeEncodeError, unicode_encode_utf8, surr_concat, False)
+    assert unicode_encode_utf8(surr_concat, True).flatten_string() == 'abc\xed\xa0\x80'
 
 def test_decode():
     node = LiteralStringNode("abc")

@@ -6,8 +6,3 @@ class TestString(JitZARCHMixin, test_string.TestLLtype):
     # for the individual tests see
     # ====> ../../../metainterp/test/test_string.py
     pass
-
-class TestUnicode(JitZARCHMixin, test_string.TestLLtypeUnicode):
-    # for the individual tests see
-    # ====> ../../../metainterp/test/test_string.py
-    pass

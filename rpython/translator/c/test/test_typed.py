@@ -181,18 +181,6 @@ class TestTypedTestCase(object):
         assert fn(-12) == -42
         assert fn(sys.maxsize) == -42
 
-    def test_UNICHR(self):
-        from rpython.rlib.runicode import UNICHR
-        def f(x):
-            try:
-                return ord(UNICHR(x))
-            except ValueError:
-                return -42
-        fn = self.getcompiled(f, [int])
-        assert fn(65) == 65
-        assert fn(-12) == -42
-        assert fn(sys.maxsize) == -42
-
     def test_list_indexerror(self):
         def f(i):
             lst = [123, 456]
@@ -601,13 +589,7 @@ class TestTypedTestCase(object):
 
     def _test_hash_string(self, algo):
         s = "hello"
-        u = u"world"
-        v = u"\u1234\u2318+\u2bcd\u2102"
         hash_s = compute_hash(s)
-        hash_u = compute_hash(u)
-        hash_v = compute_hash(v)
-        assert hash_s == compute_hash(u"hello")   # same hash because it's
-        assert hash_u == compute_hash("world")    #    a latin-1 unicode
         #
         def fn(length):
             if algo == "siphash24":
@@ -615,29 +597,19 @@ class TestTypedTestCase(object):
                 rsiphash.enable_siphash24()
             assert length >= 1
             return str((compute_hash(s),
-                        compute_hash(u),
-                        compute_hash(v),
                         compute_hash(s[0] + s[1:length]),
-                        compute_hash(u[0] + u[1:length]),
-                        compute_hash(v[0] + v[1:length]),
                         ))
 
-        assert fn(5) == str((hash_s, hash_u, hash_v, hash_s, hash_u, hash_v))
+        assert fn(5) == str((hash_s, hash_s))
 
         f = self.getcompiled(fn, [int])
         res = f(5)
         res = [int(a) for a in res[1:-1].split(",")]
         if algo == "fnv":
             assert res[0] == hash_s
-            assert res[1] == hash_u
-            assert res[2] == hash_v
         else:
             assert res[0] != hash_s
-            assert res[1] != hash_u
-            assert res[2] != hash_v
-        assert res[3] == res[0]
-        assert res[4] == res[1]
-        assert res[5] == res[2]
+        assert res[1] == res[0]
 
     def test_hash_string_fnv(self):
         self._test_hash_string("fnv")

@@ -1138,9 +1138,9 @@ class TestStandalone(StandaloneTestsVerified):
         self.compile(entry_point)
         # assert did not explode
 
-    def test_unicode_builder(self):
+    def test_string_builder(self):
         import random
-        from rpython.rlib.rstring import UnicodeBuilder
+        from rpython.rlib.rstring import StringBuilder
 
         to_do = []
         for i in range(15000):
@@ -1163,18 +1163,18 @@ class TestStandalone(StandaloneTestsVerified):
         expected = '\n'.join(expected)
 
         def entry_point(argv):
-            b = UnicodeBuilder(32)
+            b = StringBuilder(32)
             for x in to_do:
                 if x < 1500:
-                    print("``%s''" % str(b.build()))
+                    print("``%s''" % b.build())
                     if x < 1000:
-                        b = UnicodeBuilder(32)
+                        b = StringBuilder(32)
                 elif x < 20000:
-                    b.append(unichr(32 + (x & 63)))
+                    b.append(chr(32 + (x & 63)))
                 elif x < 30000:
-                    b.append_multiple_char(unichr(32 + (x & 63)), x % 93)
+                    b.append_multiple_char(chr(32 + (x & 63)), x % 93)
                 else:
-                    b.append(unicode(str(x)))
+                    b.append(str(x))
             return 0
 
         t, cbuilder = self.compile(entry_point)

@@ -463,18 +463,6 @@ class TestAnnotateTestCase:
         assert s.knowntype == str
         assert s.no_nul
 
-    def test_unicode_join(self):
-        a = self.RPythonAnnotator()
-        def g(n):
-            if n:
-                return [u"foo", u"bar"]
-        def f(n):
-            g(0)
-            return u''.join(g(n))
-        s = a.build_types(f, [int])
-        assert s.knowntype == unicode
-        assert s.no_nul
-
     def test_str_split(self):
         a = self.RPythonAnnotator()
         def g(n):
@@ -483,19 +471,6 @@ class TestAnnotateTestCase:
         def f(n):
             if n:
                 return g(n).split(' ')
-        s = a.build_types(f, [int])
-        assert isinstance(s, annmodel.SomeList)
-        s_item = s.listdef.listitem.s_value
-        assert s_item.no_nul
-
-    def test_unicode_split(self):
-        a = self.RPythonAnnotator()
-        def g(n):
-            if n:
-                return u"test string"
-        def f(n):
-            if n:
-                return g(n).split(u' ')
         s = a.build_types(f, [int])
         assert isinstance(s, annmodel.SomeList)
         s_item = s.listdef.listitem.s_value
@@ -520,27 +495,6 @@ class TestAnnotateTestCase:
         assert not s.can_be_None
         assert not s.no_nul
 
-    def test_unicode_split_nul(self):
-        def f(n):
-            return n.split(u'\0')[0]
-        a = self.RPythonAnnotator()
-        a.translator.config.translation.check_str_without_nul = True
-        s = a.build_types(f, [annmodel.SomeUnicodeString(
-                                  no_nul=False, can_be_None=False)])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-        assert not s.can_be_None
-        assert s.no_nul
-
-        def g(n):
-            return n.split(u'\0', 1)[0]
-        a = self.RPythonAnnotator()
-        a.translator.config.translation.check_str_without_nul = True
-        s = a.build_types(g, [annmodel.SomeUnicodeString(
-                                  no_nul=False, can_be_None=False)])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-        assert not s.can_be_None
-        assert not s.no_nul
-
     def test_str_splitlines(self):
         a = self.RPythonAnnotator()
         def f(a_str):
@@ -559,18 +513,6 @@ class TestAnnotateTestCase:
             else:
                 return a_str.lstrip(' ')
         s = a.build_types(f, [int, annmodel.SomeString(no_nul=True)])
-        assert s.no_nul
-
-    def test_unicode_strip(self):
-        a = self.RPythonAnnotator()
-        def f(n, a_str):
-            if n == 0:
-                return a_str.strip(u' ')
-            elif n == 1:
-                return a_str.rstrip(u' ')
-            else:
-                return a_str.lstrip(u' ')
-        s = a.build_types(f, [int, annmodel.SomeUnicodeString(no_nul=True)])
         assert s.no_nul
 
     def test_str_mul(self):
@@ -2082,17 +2024,6 @@ class TestAnnotateTestCase:
         assert s.can_be_None
         assert s.no_nul
 
-    def test_unicode_noNUL_canbeNone(self):
-        def f(a):
-            if a:
-                return u"abc"
-            else:
-                return None
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [int])
-        assert s.can_be_None
-        assert s.no_nul
-
     def test_str_or_None(self):
         def f(a):
             if a:
@@ -2103,22 +2034,6 @@ class TestAnnotateTestCase:
             x = f(a)
             if x is None:
                 return "abcd"
-            return x
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [int])
-        assert s.can_be_None
-        assert s.no_nul
-
-    def test_unicode_or_None(self):
-        def f(a):
-            if a:
-                return u"abc"
-            else:
-                return None
-        def g(a):
-            x = f(a)
-            if x is None:
-                return u"abcd"
             return x
         a = self.RPythonAnnotator()
         s = a.build_types(f, [int])
@@ -2170,19 +2085,6 @@ class TestAnnotateTestCase:
         assert isinstance(s, annmodel.SomeString)
         assert s.no_nul
 
-    def test_iteritems_unicode0(self):
-        def it(d):
-            return d.iteritems()
-        def f():
-            d0 = {u'1a': u'2a', u'3': u'4'}
-            for item in it(d0):
-                return u"%s=%s" % item
-            raise ValueError
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-        assert s.no_nul
-
     def test_no_nul_mod(self):
         def f(x):
             s = "%d" % x
@@ -2190,15 +2092,6 @@ class TestAnnotateTestCase:
         a = self.RPythonAnnotator()
         s = a.build_types(f, [int])
         assert isinstance(s, annmodel.SomeString)
-        assert s.no_nul
-
-    def test_no_nul_mod_unicode(self):
-        def f(x):
-            s = u"%d" % x
-            return s
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [int])
-        assert isinstance(s, annmodel.SomeUnicodeString)
         assert s.no_nul
 
     def test_mul_str0(self):
@@ -2209,22 +2102,12 @@ class TestAnnotateTestCase:
         assert isinstance(s, annmodel.SomeString)
         assert s.no_nul
 
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [annmodel.SomeUnicodeString(no_nul=True)])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-        assert s.no_nul
-
     def test_reverse_mul_str0(self):
         def f(s):
             return 10*s
         a = self.RPythonAnnotator()
         s = a.build_types(f, [annmodel.SomeString(no_nul=True)])
         assert isinstance(s, annmodel.SomeString)
-        assert s.no_nul
-
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [annmodel.SomeUnicodeString(no_nul=True)])
-        assert isinstance(s, annmodel.SomeUnicodeString)
         assert s.no_nul
 
     def test_getitem_str0(self):
@@ -2241,13 +2124,6 @@ class TestAnnotateTestCase:
         s = a.build_types(f, [annmodel.SomeString(no_nul=True),
                               annmodel.SomeInteger()])
         assert isinstance(s, annmodel.SomeString)
-        assert s.no_nul
-
-        a = self.RPythonAnnotator()
-        a.translator.config.translation.check_str_without_nul = True
-        s = a.build_types(f, [annmodel.SomeUnicodeString(no_nul=True),
-                              annmodel.SomeInteger()])
-        assert isinstance(s, annmodel.SomeUnicodeString)
         assert s.no_nul
 
     def test_non_none_and_none_with_isinstance(self):
@@ -3423,69 +3299,104 @@ class TestAnnotateTestCase:
         s = a.build_types(g, [int])
         assert isinstance(s, annmodel.SomeSingleFloat)
 
-    def test_unicode_simple(self):
-        def f():
+    def test_unicode_not_rpython(self):
+        def f_literal():
             return u'xxx'
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_literal, [])
+
+        def f_empty():
+            return u''
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_empty, [])
+
+        def f_builtin(x):
+            return unicode(x)
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_builtin, [str])
+
+        def f_builtin_0():
+            return unicode()
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_builtin_0, [])
+
+        def f_builtin_2(x):
+            return unicode(x, 'utf-8')
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_builtin_2, [str])
+
+        def f_decode(x):
+            return x.decode('utf-8')
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_decode, [str])
+
+        def f_decode_0(x):
+            return x.decode()
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_decode_0, [str])
+
+        def f_str_unichar(x):
+            return str(unichr(x))
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_str_unichar, [int])
+
+        def f_add_unichar(x, y):
+            return unichr(x) + unichr(y)
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_add_unichar, [int, int])
+
+        def f_mul_unichar(x):
+            return unichr(x) * 3
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_mul_unichar, [int])
+
+        def f_encode_unichar(x):
+            return unichr(x).encode('ascii')
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_encode_unichar, [int])
+
+        def f_cmp_eq(x):
+            return unichr(x) == 'a'
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_cmp_eq, [int])
+
+        def f_cmp_lt(x):
+            return 'a' < unichr(x)
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_cmp_lt, [int])
+
+        def f_unichar_or_none(x):
+            return unichr(x) if x else None
+        a = self.RPythonAnnotator()
+        py.test.raises(AnnotatorError, a.build_types, f_unichar_or_none, [int])
 
         a = self.RPythonAnnotator()
-        s = a.build_types(f, [])
-        assert isinstance(s, annmodel.SomeUnicodeString)
+        py.test.raises(TypeError, a.build_types, lambda x: x, [unicode])
 
-    def test_unicode(self):
+    def test_unicode_codepoint(self):
         def g(n):
             if n > 0:
                 return unichr(1234)
             else:
-                return u"x\xe4x"
-
-        def f(n):
-            x = g(0)
-            return x[n]
+                return u'a'
 
         a = self.RPythonAnnotator()
+        a.translator.config.translation.check_str_without_nul = True
         s = a.build_types(g, [int])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [int])
         assert isinstance(s, annmodel.SomeUnicodeCodePoint)
+        assert s.no_nul
 
-    def test_unicode_from_string(self):
-        def f(x):
-            return unicode(x)
-
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [str])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-
-    def test_unicode_add(self):
-        def f(x):
-            return unicode(x) + unichr(1234)
-
-        def g(x):
-            return unichr(x) + unichr(2)
+        def h(n):
+            if n > 0:
+                return unichr(n)
+            else:
+                return u'a'
 
         a = self.RPythonAnnotator()
-        s = a.build_types(f, [str])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [int])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-
-    def test_unicode_startswith(self):
-        def f(x):
-            return u'xxxx'.replace(x, u'z')
-
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [unicode])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-
-    def test_unicode_buildtypes(self):
-        def f(x):
-            return x
-
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [unicode])
-        assert isinstance(s, annmodel.SomeUnicodeString)
+        a.translator.config.translation.check_str_without_nul = True
+        s = a.build_types(h, [int])
+        assert isinstance(s, annmodel.SomeUnicodeCodePoint)
+        assert not s.no_nul
 
     def test_replace_annotations(self):
         def f(x):
@@ -3496,22 +3407,9 @@ class TestAnnotateTestCase:
         assert isinstance(s, annmodel.SomeString)
         assert s.no_nul
 
-        def f(x):
-            return u'a'.replace(x, u'b')
-
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [unicode])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-        assert s.no_nul
-
     def test_strformatting_unicode(self):
         def f(x):
             return '%s' % unichr(x)
-
-        a = self.RPythonAnnotator()
-        py.test.raises(AnnotatorError, a.build_types, f, [int])
-        def f(x):
-            return '%s' % (unichr(x) * 3)
 
         a = self.RPythonAnnotator()
         py.test.raises(AnnotatorError, a.build_types, f, [int])
@@ -3520,12 +3418,6 @@ class TestAnnotateTestCase:
 
         a = self.RPythonAnnotator()
         py.test.raises(AnnotatorError, a.build_types, f, [int])
-        def f(x):
-            return '%s%s' % (1, unichr(x) * 15)
-
-        a = self.RPythonAnnotator()
-        py.test.raises(AnnotatorError, a.build_types, f, [int])
-
 
     def test_strformatting_tuple(self):
         """
@@ -3539,22 +3431,6 @@ class TestAnnotateTestCase:
         a = self.RPythonAnnotator()
         s = a.build_types(f, [str])
         assert isinstance(s, annmodel.SomeString)
-
-    def test_unicodeformatting(self):
-        def f(x):
-            return u'%s' % x
-
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [unicode])
-        assert isinstance(s, annmodel.SomeUnicodeString)
-
-    def test_unicodeformatting_tuple(self):
-        def f(x):
-            return u'%s' % (x,)
-
-        a = self.RPythonAnnotator()
-        s = a.build_types(f, [unicode])
-        assert isinstance(s, annmodel.SomeUnicodeString)
 
     def test_extended_slice(self):
         a = self.RPythonAnnotator()
@@ -3990,19 +3866,6 @@ class TestAnnotateTestCase:
         a.translator.config.translation.check_str_without_nul = True
         s = a.build_types(f, [annmodel.SomeString(no_nul=False)])
         assert isinstance(s, annmodel.SomeString)
-        assert s.can_be_None
-        assert s.no_nul
-
-    def test_contains_no_nul_unicode(self):
-        def f(i):
-            if u"\0" in i:
-                return None
-            else:
-                return i
-        a = self.RPythonAnnotator()
-        a.translator.config.translation.check_str_without_nul = True
-        s = a.build_types(f, [annmodel.SomeUnicodeString(no_nul=False)])
-        assert isinstance(s, annmodel.SomeUnicodeString)
         assert s.can_be_None
         assert s.no_nul
 
@@ -4708,7 +4571,7 @@ class TestAnnotateTestCase:
             return x % 5
         a = self.RPythonAnnotator()
         e = py.test.raises(AnnotatorError, a.build_types, f, [str])
-        assert ('string formatting requires a constant string/unicode'
+        assert ('string formatting requires a constant string'
                 in str(e.value))
 
     def test_cannot_raise_none(self):

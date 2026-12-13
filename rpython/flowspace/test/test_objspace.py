@@ -861,25 +861,6 @@ class TestFlowObjSpace(Base):
         graph = self.codetest(myfunc)
         assert graph.startblock.exits[0].target is graph.returnblock
 
-    @py.test.mark.xfail
-    def test_unicode_constfold(self):
-        def myfunc():
-            return unicode("1234")
-        graph = self.codetest(myfunc)
-        assert graph.startblock.exits[0].target is graph.returnblock
-
-    def test_unicode(self):
-        def myfunc(n):
-            try:
-                return unicode(chr(n))
-            except UnicodeDecodeError:
-                return None
-        graph = self.codetest(myfunc)
-        simplify_graph(graph)
-        assert graph.startblock.canraise
-        assert graph.startblock.exits[0].target is graph.returnblock
-        assert graph.startblock.exits[1].target is graph.returnblock
-
     def test_getitem(self):
         def f(c, x):
             try:

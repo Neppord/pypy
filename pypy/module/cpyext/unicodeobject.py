@@ -213,8 +213,10 @@ def Py_UNICODE_TONUMERIC(space, ch):
 @cpython_api([], Py_UNICODE, error=CANNOT_FAIL)
 def PyUnicode_GetMax(space):
     """Get the maximum ordinal for a Unicode character."""
-    from rpython.rlib import runicode, rutf8
-    return runicode.UNICHR(rutf8.MAXUNICODE)
+    if rffi.sizeof(Py_UNICODE) == 2:
+        return rffi.cast(Py_UNICODE, 0xffff)
+    from rpython.rlib import rutf8
+    return rffi.cast(Py_UNICODE, rutf8.MAXUNICODE)
 
 @cpython_api([rffi.VOIDP], rffi.CCHARP, error=CANNOT_FAIL)
 def PyUnicode_AS_DATA(space, ref):

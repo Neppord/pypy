@@ -249,6 +249,10 @@ class TestUnicode(BaseApiTest):
         rffi.free_charp(utf_8)
         rffi.free_charp(prev_encoding)
 
+    def test_getmax(self, space):
+        expected = 0xffff if rffi.sizeof(Py_UNICODE) == 2 else 0x10ffff
+        assert PyUnicode_GetMax(space) == unichr(expected)
+
     def test_AS(self, space):
         word = space.wrap(u'spam')
         array = rffi.cast(rffi.CWCHARP, PyUnicode_AS_DATA(space, word))
@@ -362,19 +366,19 @@ class TestUnicode(BaseApiTest):
         rffi.free_wcharp(u)
 
     def test_encode_decimal(self, space):
-        with rffi.scoped_unicode2wcharp(u' (12, 35 ABC)') as u:
+        with rffi.scoped_utf82wcharp(u' (12, 35 ABC)'.encode('utf-8')) as u:
             with rffi.scoped_alloc_buffer(20) as buf:
                 res = PyUnicode_EncodeDecimal(space, u, 13, buf.raw, None)
                 s = rffi.charp2str(buf.raw)
         assert res == 0
         assert s == ' (12, 35 ABC)'
 
-        with rffi.scoped_unicode2wcharp(u' (12, \u1234\u1235)') as u:
+        with rffi.scoped_utf82wcharp(u' (12, \u1234\u1235)'.encode('utf-8')) as u:
             with rffi.scoped_alloc_buffer(20) as buf:
                 with pytest.raises(OperationError):
                     PyUnicode_EncodeDecimal(space, u, 9, buf.raw, None)
 
-        with rffi.scoped_unicode2wcharp(u' (12, \u1234\u1235)') as u:
+        with rffi.scoped_utf82wcharp(u' (12, \u1234\u1235)'.encode('utf-8')) as u:
             with rffi.scoped_alloc_buffer(20) as buf:
                 with rffi.scoped_str2charp("replace") as errors:
                     res = PyUnicode_EncodeDecimal(space, u, 9, buf.raw,
@@ -383,7 +387,7 @@ class TestUnicode(BaseApiTest):
         assert res == 0
         assert s == " (12, ??)"
 
-        with rffi.scoped_unicode2wcharp(u'12\u1234') as u:
+        with rffi.scoped_utf82wcharp(u'12\u1234'.encode('utf-8')) as u:
             with rffi.scoped_alloc_buffer(20) as buf:
                 with rffi.scoped_str2charp("xmlcharrefreplace") as errors:
                     res = PyUnicode_EncodeDecimal(space, u, 3, buf.raw,

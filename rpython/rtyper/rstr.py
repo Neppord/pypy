@@ -9,101 +9,7 @@ from rpython.rtyper.rint import IntegerRepr
 from rpython.rtyper.rfloat import FloatRepr
 from rpython.tool.pairtype import pairtype, pair
 
-def str_decode_utf8(s):
-    from rpython.rlib.rstring import UnicodeBuilder
-    from rpython.rlib import runicode
-
-    size = len(s)
-    if size == 0:
-        return u''
-
-    result = UnicodeBuilder(size)
-    pos = 0
-    while pos < size:
-        ordch1 = ord(s[pos])
-        # fast path for ASCII
-        # XXX maybe use a while loop here
-        if ordch1 < 0x80:
-            result.append(unichr(ordch1))
-            pos += 1
-            continue
-
-        n = ord(runicode._utf8_code_length[ordch1 - 0x80])
-        if pos + n > size:
-            raise UnicodeDecodeError('utf8', s, pos, pos + 1,
-                                      'whatever')
-        if n == 0:
-            raise UnicodeDecodeError('utf8', s, pos, pos + 1,
-                                     'whatever')
-        elif n == 1:
-            assert 0, "ascii should have gone through the fast path"
-
-        elif n == 2:
-            ordch2 = ord(s[pos+1])
-            if runicode._invalid_byte_2_of_2(ordch2):
-
-                raise UnicodeDecodeError('utf8', s, pos, pos + 1,
-                                         'whatever')
-            # 110yyyyy 10zzzzzz -> 00000000 00000yyy yyzzzzzz
-            result.append(unichr(((ordch1 & 0x1F) << 6) +    # 0b00011111
-                                 (ordch2 & 0x3F)))           # 0b00111111
-            pos += 2
-
-        elif n == 3:
-            ordch2 = ord(s[pos+1])
-            ordch3 = ord(s[pos+2])
-            if (runicode._invalid_byte_2_of_3(ordch1, ordch2, True) or
-                runicode._invalid_byte_3_of_3(ordch3)):
-                raise UnicodeDecodeError('utf8', s, pos, pos + 1,
-                                         'whatever')
-            # 1110xxxx 10yyyyyy 10zzzzzz -> 00000000 xxxxyyyy yyzzzzzz
-            result.append(unichr(((ordch1 & 0x0F) << 12) +     # 0b00001111
-                                 ((ordch2 & 0x3F) << 6) +      # 0b00111111
-                                 (ordch3 & 0x3F)))             # 0b00111111
-            pos += 3
-
-        elif n == 4:
-            ordch2 = ord(s[pos+1])
-            ordch3 = ord(s[pos+2])
-            ordch4 = ord(s[pos+3])
-            if (runicode._invalid_byte_2_of_4(ordch1, ordch2) or
-                runicode._invalid_byte_3_of_4(ordch3) or
-                runicode._invalid_byte_4_of_4(ordch4)):
-
-                raise UnicodeDecodeError('utf8', s, pos, pos + 1,
-                                         'whatever')
-            # 11110www 10xxxxxx 10yyyyyy 10zzzzzz -> 000wwwxx xxxxyyyy yyzzzzzz
-            c = (((ordch1 & 0x07) << 18) +      # 0b00000111
-                 ((ordch2 & 0x3F) << 12) +      # 0b00111111
-                 ((ordch3 & 0x3F) << 6) +       # 0b00111111
-                 (ordch4 & 0x3F))               # 0b00111111
-            from rpython.rtyper.lltypesystem import rffi
-            if rffi.sizeof(UniChar) == 4 or c <= 0xFFFF:
-                result.append(runicode.UNICHR(c))
-            else:
-                # compute and append the two surrogates:
-                # translate from 10000..10FFFF to 0..FFFF
-                c -= 0x10000
-                # high surrogate = top 10 bits added to D800
-                result.append(unichr(0xD800 + (c >> 10)))
-                # low surrogate = bottom 10 bits added to DC00
-                result.append(unichr(0xDC00 + (c & 0x03FF)))
-            pos += 4
-
-    return result.build()
-
-
 class AbstractStringRepr(Repr):
-
-    @jit.elidable
-    def ll_decode_utf8(self, llvalue):
-        from rpython.rtyper.annlowlevel import hlstr
-        value = hlstr(llvalue)
-        assert value is not None
-        # NB. keep the arguments in sync with annotator/unaryop.py
-        u = str_decode_utf8(value)
-        # XXX maybe the whole ''.decode('utf-8') should be not RPython.
-        return self.ll.llunicode(u)
 
     def _str_reprs(self, hop):
         return hop.args_r[0].repr, hop.args_r[1].repr
@@ -383,38 +289,10 @@ class AbstractStringRepr(Repr):
         hop.exception_is_here()
         return hop.gendirectcall(self.ll.ll_int, v_str, v_base)
 
-    def rtype_unicode(self, hop):
-        if hop.args_s[0].is_constant():
-            # convertion errors occur during annotation, so cannot any more:
-            hop.exception_cannot_occur()
-            return hop.inputconst(hop.r_result, hop.s_result.const)
-        repr = hop.args_r[0].repr
-        v_str = hop.inputarg(repr, 0)
-        if repr == hop.r_result:  # the argument is a unicode string already
-            hop.exception_cannot_occur()
-            return v_str
-        hop.exception_is_here()
-        return hop.gendirectcall(self.ll.ll_str2unicode, v_str)
-
     def rtype_bytearray(self, hop):
         hop.exception_is_here()
         return hop.gendirectcall(self.ll.ll_str2bytearray,
                                  hop.inputarg(hop.args_r[0].repr, 0))
-
-    def rtype_method_decode(self, hop):
-        if not hop.args_s[1].is_constant():
-            raise TyperError("encoding must be a constant")
-        encoding = hop.args_s[1].const
-        v_self = hop.inputarg(self.repr, 0)
-        hop.exception_is_here()
-        if encoding == 'ascii':
-            return hop.gendirectcall(self.ll.ll_str2unicode, v_self)
-        elif encoding == 'latin-1':
-            return hop.gendirectcall(self.ll_decode_latin1, v_self)
-        elif encoding == 'utf-8' or encoding == 'utf8':
-            return hop.gendirectcall(self.ll_decode_utf8, v_self)
-        else:
-            raise TyperError("encoding %s not implemented" % (encoding, ))
 
     def rtype_float(self, hop):
         hop.has_implicit_exception(ValueError)   # record that we know about it
@@ -455,37 +333,6 @@ class AbstractUnicodeRepr(AbstractStringRepr):
 
     def rtype_method_lower(self, hop):
         raise TyperError("Cannot do tolower on unicode string")
-
-    @jit.elidable
-    def ll_encode_utf8(self, ll_s):
-        from rpython.rtyper.annlowlevel import hlunicode
-        from rpython.rlib import runicode
-        s = hlunicode(ll_s)
-        assert s is not None
-        errorhandler = runicode.default_unicode_error_encode
-        # NB. keep the arguments in sync with annotator/unaryop.py
-        bytes = runicode.unicode_encode_utf_8_elidable(
-            s, len(s), 'strict', errorhandler, True)
-        return self.ll.llstr(bytes)
-
-    def rtype_method_encode(self, hop):
-        if not hop.args_s[1].is_constant():
-            raise TyperError("encoding must be constant")
-        encoding = hop.args_s[1].const
-        if encoding == "ascii" and self.lowleveltype == UniChar:
-            expect = UniChar             # only for unichar.encode('ascii')
-        else:
-            expect = self.repr           # must be a regular unicode string
-        v_self = hop.inputarg(expect, 0)
-        hop.exception_is_here()
-        if encoding == "ascii":
-            return hop.gendirectcall(self.ll_str, v_self)
-        elif encoding == "latin-1":
-            return hop.gendirectcall(self.ll_encode_latin1, v_self)
-        elif encoding == 'utf-8' or encoding == 'utf8':
-            return hop.gendirectcall(self.ll_encode_utf8, v_self)
-        else:
-            raise TyperError("encoding %s not implemented" % (encoding, ))
 
 class BaseCharReprMixin(object):
 
@@ -557,27 +404,13 @@ class AbstractCharRepr(BaseCharReprMixin, AbstractStringRepr):
 
 
 class AbstractUniCharRepr(BaseCharReprMixin, AbstractStringRepr):
-
-    def ll_str(self, ch):
-        # xxx suboptimal, maybe
-        return str(unicode(ch))
-
-    def ll_unicode(self, ch):
-        return unicode(ch)
+    pass
 
 
 class __extend__(annmodel.SomeString):
     def rtyper_makerepr(self, rtyper):
         from rpython.rtyper.lltypesystem.rstr import string_repr
         return string_repr
-
-    def rtyper_makekey(self):
-        return self.__class__,
-
-class __extend__(annmodel.SomeUnicodeString):
-    def rtyper_makerepr(self, rtyper):
-        from rpython.rtyper.lltypesystem.rstr import unicode_repr
-        return unicode_repr
 
     def rtyper_makekey(self):
         return self.__class__,

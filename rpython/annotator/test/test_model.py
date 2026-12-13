@@ -124,13 +124,9 @@ def const_str(x):
     result.const = x
     return result
 
-def const_unicode(x):
-    no_nul = not u'\x00' in x
-    if len(x) == 1:
-        result = SomeUnicodeCodePoint(no_nul=no_nul)
-    else:
-        result = SomeUnicodeString(no_nul=no_nul)
-    result.const = x
+def const_unichar(c):
+    result = SomeUnicodeCodePoint(no_nul=(c != u'\x00'))
+    result.const = c
     return result
 
 def compatible(s1, s2):
@@ -152,12 +148,11 @@ st_bool = st.sampled_from([s_Bool, s_True, s_False])
 st_numeric = st.one_of(st_float, st_int, st_bool)
 st_const_str = st.builds(const_str, st.binary())
 st_str = st.builds(SomeString, st.booleans(), st.booleans()) | st_const_str
-st_const_unicode = st.builds(const_unicode, st.text())
-st_unicode = (st.builds(SomeUnicodeString, st.booleans(), st.booleans())
-              | st_const_unicode)
-st_simple = st.one_of(st_numeric, st_str, st_unicode, st.just(s_ImpossibleValue), st.just(s_None))
+st_const_unichar = st.builds(const_unichar, st.characters())
+st_unichar = st.builds(SomeUnicodeCodePoint, st.booleans()) | st_const_unichar
+st_simple = st.one_of(st_numeric, st_str, st_unichar, st.just(s_ImpossibleValue), st.just(s_None))
 st_const = st.one_of(st_const_float, st_const_int, st_const_bool,
-                     st_const_str, st_const_unicode, st.just(s_None))
+                     st_const_str, st_const_unichar, st.just(s_None))
 
 def valid_unions(st_ann):
     """From a strategy generating annotations, create a strategy returning
@@ -263,6 +258,23 @@ def test_nonnulify():
     assert s.no_nul is True
     s = SomeChar().nonnulify()
     assert s.no_nul is True
+    s = SomeUnicodeCodePoint().nonnulify()
+    assert s.no_nul is True
+
+def test_unichar_model():
+    u_nul = SomeUnicodeCodePoint()
+    u_nonul = SomeUnicodeCodePoint(no_nul=True)
+    assert u_nul.can_be_none() is False
+    old = TLS.check_str_without_nul
+    try:
+        TLS.check_str_without_nul = False
+        assert u_nul == u_nonul
+        TLS.check_str_without_nul = True
+        assert u_nul != u_nonul
+    finally:
+        TLS.check_str_without_nul = old
+    with pytest.raises(UnionError):
+        union(u_nul, s_None)
 
 def test_SomeException_union(annotator):
     bk = annotator.bookkeeper

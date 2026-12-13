@@ -391,21 +391,19 @@ def make_string_entries(strtype):
         else:
             return ll_s._str
 
-    class HLStrEntry(extregistry.ExtRegistryEntry):
-        _about_ = hlstr
+    if strtype is str:
+        class HLStrEntry(extregistry.ExtRegistryEntry):
+            _about_ = hlstr
 
-        def compute_result_annotation(self, s_ll_str):
-            if strtype is str:
+            def compute_result_annotation(self, s_ll_str):
                 return annmodel.SomeString(can_be_None=True)
-            else:
-                return annmodel.SomeUnicodeString(can_be_None=True)
 
-        def specialize_call(self, hop):
-            hop.exception_cannot_occur()
-            assert hop.args_r[0].lowleveltype == hop.r_result.lowleveltype
-            v_ll_str, = hop.inputargs(*hop.args_r)
-            return hop.genop('same_as', [v_ll_str],
-                             resulttype = hop.r_result.lowleveltype)
+            def specialize_call(self, hop):
+                hop.exception_cannot_occur()
+                assert hop.args_r[0].lowleveltype == hop.r_result.lowleveltype
+                v_ll_str, = hop.inputargs(*hop.args_r)
+                return hop.genop('same_as', [v_ll_str],
+                                 resulttype = hop.r_result.lowleveltype)
 
     def llstr(s):
         from rpython.rtyper.lltypesystem.rstr import mallocstr, mallocunicode
@@ -422,26 +420,20 @@ def make_string_entries(strtype):
             ll_s.chars[i] = c
         return ll_s
 
-    class LLStrEntry(extregistry.ExtRegistryEntry):
-        _about_ = llstr
+    if strtype is str:
+        class LLStrEntry(extregistry.ExtRegistryEntry):
+            _about_ = llstr
 
-        def compute_result_annotation(self, s_str):
-            from rpython.rtyper.lltypesystem.rstr import STR, UNICODE
-            if strtype is str:
+            def compute_result_annotation(self, s_str):
+                from rpython.rtyper.lltypesystem.rstr import STR
                 return lltype_to_annotation(lltype.Ptr(STR))
-            else:
-                return lltype_to_annotation(lltype.Ptr(UNICODE))
 
-        def specialize_call(self, hop):
-            from rpython.rtyper.lltypesystem.rstr import (string_repr,
-                                                          unicode_repr)
-            hop.exception_cannot_occur()
-            if strtype is str:
+            def specialize_call(self, hop):
+                from rpython.rtyper.lltypesystem.rstr import string_repr
+                hop.exception_cannot_occur()
                 v_ll_str = hop.inputarg(string_repr, 0)
-            else:
-                v_ll_str = hop.inputarg(unicode_repr, 0)
-            return hop.genop('same_as', [v_ll_str],
-                             resulttype = hop.r_result.lowleveltype)
+                return hop.genop('same_as', [v_ll_str],
+                                 resulttype = hop.r_result.lowleveltype)
 
     return hlstr, llstr
 

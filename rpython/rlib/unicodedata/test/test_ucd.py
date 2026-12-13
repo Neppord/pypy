@@ -1,7 +1,6 @@
 from __future__ import print_function
 
 import pytest
-from rpython.rlib.runicode import code_to_unichr, MAXUNICODE
 from rpython.rlib.unicodedata import unicodedb_5_2_0, unicodedb_11_0_0
 from rpython.rtyper.test.tool import BaseRtypingTest
 from rpython.rtyper.lltypesystem import lltype, rffi
@@ -30,16 +29,6 @@ class TestTranslated(BaseRtypingTest):
         assert res == f(1)
         res = self.interpret(f, [2 ** 30])
         assert res == f(2 ** 30) == -9
-
-def test_code_to_unichr():
-    def f(c):
-        return ord(code_to_unichr(c)[0])
-    f1 = compile(f, [int])
-    got = f1(0x12346)
-    if rffi.sizeof(lltype.UniChar) == 2:
-        assert got == 0xd808    # first char of a pair
-    else:
-        assert got == 0x12346
 
 def test_cjk():
     cases = [

@@ -4,8 +4,8 @@ import py
 from rpython.jit.metainterp.test.support import LLJitMixin
 from rpython.rlib.debug import debug_print
 from rpython.rlib.jit import (JitDriver, dont_look_inside, we_are_jitted,
-    promote_string, promote_unicode)
-from rpython.rlib.rstring import StringBuilder, UnicodeBuilder
+    promote_string)
+from rpython.rlib.rstring import StringBuilder
 
 
 class StringTests:
@@ -518,19 +518,6 @@ class StringTests:
         self.meta_interp(f, [0])
         self.check_resops(call_r=2, call_i=5)
 
-    def test_promote_unicode(self):
-        driver = JitDriver(greens = [], reds = ['n'])
-
-        def f(n):
-            while n < 21:
-                driver.jit_merge_point(n=n)
-                promote_unicode(unicode(str(n % 3)))
-                n += 1
-            return 0
-
-        self.meta_interp(f, [0])
-        self.check_resops(call_r=4, call_i=5)
-
     def test_join_chars(self):
         jitdriver = JitDriver(reds=['a', 'b', 'c', 'i'], greens=[])
         _str = self._str
@@ -604,8 +591,8 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                if sb.build() != u"":
+                sb = StringBuilder()
+                if sb.build() != "":
                     raise ValueError
                 n -= 1
             return n
@@ -619,13 +606,13 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append(u"a")
-                sb.append(unichr(n))
+                sb = StringBuilder()
+                sb.append("a")
+                sb.append(chr(n))
                 s = sb.build()
                 if len(s) != 2: raise ValueError
-                if s[0] != u"a": raise ValueError
-                if s[1] != unichr(n): raise ValueError
+                if s[0] != "a": raise ValueError
+                if s[1] != chr(n): raise ValueError
                 n -= 1
             return n
         res = self.meta_interp(f, [10], backendopt=True)
@@ -638,12 +625,12 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append(u"ab")
+                sb = StringBuilder()
+                sb.append("ab")
                 s = sb.build()
                 if len(s) != 2: raise ValueError
-                if s[0] != u"a": raise ValueError
-                if s[1] != u"b": raise ValueError
+                if s[0] != "a": raise ValueError
+                if s[1] != "b": raise ValueError
                 n -= 1
             return n
         res = self.meta_interp(f, [10], backendopt=True)
@@ -656,13 +643,13 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append(u"abc")
+                sb = StringBuilder()
+                sb.append("abc")
                 s = sb.build()
                 if len(s) != 3: raise ValueError
-                if s[0] != u"a": raise ValueError
-                if s[1] != u"b": raise ValueError
-                if s[2] != u"c": raise ValueError
+                if s[0] != "a": raise ValueError
+                if s[1] != "b": raise ValueError
+                if s[2] != "c": raise ValueError
                 n -= 1
             return n
         res = self.meta_interp(f, [10], backendopt=True)
@@ -675,8 +662,8 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append(u"")
+                sb = StringBuilder()
+                sb.append("")
                 s = sb.build()
                 if len(s) != 0: raise ValueError
                 n -= 1
@@ -689,18 +676,18 @@ class StringTests:
     def test_stringbuilder_append_len2_1(self):
         jitdriver = JitDriver(reds=['n', 'str1'], greens=[])
         def f(n):
-            str1 = unicode(str(n))
+            str1 = str(n)
             while n > 0:
                 jitdriver.jit_merge_point(n=n, str1=str1)
-                sb = UnicodeBuilder()
+                sb = StringBuilder()
                 sb.append(str1)
-                sb.append(u"ab")
+                sb.append("ab")
                 s = sb.build()
                 if len(s) != 4: raise ValueError
-                if s[0] != u"1": raise ValueError
-                if s[1] != u"0": raise ValueError
-                if s[2] != u"a": raise ValueError
-                if s[3] != u"b": raise ValueError
+                if s[0] != "1": raise ValueError
+                if s[1] != "0": raise ValueError
+                if s[2] != "a": raise ValueError
+                if s[3] != "b": raise ValueError
                 n -= 1
             return n
         res = self.meta_interp(f, [10], backendopt=True)
@@ -737,9 +724,9 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append_slice(u"abcdefghij", 1, n)
-                sb.append_slice(u"abcdefghij", 0, n)
+                sb = StringBuilder()
+                sb.append_slice("abcdefghij", 1, n)
+                sb.append_slice("abcdefghij", 0, n)
                 s = sb.build()
                 if len(s) != 2 * n - 1: raise ValueError
                 n -= 1
@@ -747,19 +734,19 @@ class StringTests:
         res = self.meta_interp(f, [10], backendopt=True)
         assert res == 0
         self.check_resops(call_n=4, call_r=2, cond_call=0,
-                          copyunicodecontent=0)
+                          copystrcontent=0)
 
     def test_stringbuilder_append_slice_2(self):
         jitdriver = JitDriver(reds=['n'], greens=[])
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append_slice(u"fOo!", 1, 3)
+                sb = StringBuilder()
+                sb.append_slice("fOo!", 1, 3)
                 s = sb.build()
                 if len(s) != 2: raise ValueError
-                if s[0] != u"O": raise ValueError
-                if s[1] != u"o": raise ValueError
+                if s[0] != "O": raise ValueError
+                if s[1] != "o": raise ValueError
                 n -= 1
             return n
         res = self.meta_interp(f, [10], backendopt=True)
@@ -772,15 +759,15 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append_multiple_char(u"x", 5)
+                sb = StringBuilder()
+                sb.append_multiple_char("x", 5)
                 s = sb.build()
                 if len(s) != 5: raise ValueError
-                if s[0] != u"x": raise ValueError
-                if s[1] != u"x": raise ValueError
-                if s[2] != u"x": raise ValueError
-                if s[3] != u"x": raise ValueError
-                if s[4] != u"x": raise ValueError
+                if s[0] != "x": raise ValueError
+                if s[1] != "x": raise ValueError
+                if s[2] != "x": raise ValueError
+                if s[3] != "x": raise ValueError
+                if s[4] != "x": raise ValueError
                 n -= 1
             return n
         res = self.meta_interp(f, [10], backendopt=True)
@@ -793,12 +780,12 @@ class StringTests:
         def f(n):
             while n > 0:
                 jitdriver.jit_merge_point(n=n)
-                sb = UnicodeBuilder()
-                sb.append_multiple_char(u"x", 35)
+                sb = StringBuilder()
+                sb.append_multiple_char("x", 35)
                 s = sb.build()
                 if len(s) != 35: raise ValueError
                 for c in s:
-                    if c != u"x":
+                    if c != "x":
                         raise ValueError
                 n -= 1
             return n
@@ -813,12 +800,12 @@ class StringTests:
         def escape(x):
             pass
         def f(n):
-            s1 = unicode(str(n) * 16)
+            s1 = str(n) * 16
             while n > 0:
                 jitdriver.jit_merge_point(n=n, s1=s1)
-                sb = UnicodeBuilder(32)
+                sb = StringBuilder(32)
                 sb.append(s1)
-                sb.append(u"\n\n")
+                sb.append("\n\n")
                 s = sb.build()
                 if len(s) != 34: raise ValueError
                 n -= 1
@@ -892,58 +879,6 @@ class StringTests:
 class TestLLtype(StringTests, LLJitMixin):
     CALL = "call_i"
     CALL_PURE = "call_pure_i"
-
-
-class TestLLtypeUnicode(TestLLtype):
-    _str, _chr, _StringBuilder = unicode, unichr, UnicodeBuilder
-
-    def test_str2unicode(self):
-        _str = self._str
-        jitdriver = JitDriver(greens = [], reds = ['m', 'n'])
-        class Foo:
-            pass
-        @dont_look_inside
-        def escape(x):
-            assert x == _str("6y")
-        def f(n, m):
-            while m >= 0:
-                jitdriver.can_enter_jit(m=m, n=n)
-                jitdriver.jit_merge_point(m=m, n=n)
-                foo = Foo()
-                foo.y = chr(m)
-                foo.y = "y"
-                s = _str(str(n)) + _str(foo.y)
-                escape(s)
-                m -= 1
-            return 42
-        self.meta_interp(f, [6, 7])
-        # used to be 'call=4', but the call to ll_str2unicode in the
-        # loop is not safe to remove; see 56eebe9dd813.  We can still
-        # remove the call to ll_str, because that cannot raise anything
-        # else than MemoryError.
-        self.check_resops(unicodesetitem=2, newunicode=2, call_n=2,
-                          call_r=3,
-                          copyunicodecontent=2, unicodegetitem=0)
-
-    def test_str2unicode_fold(self):
-        _str = self._str
-        jitdriver = JitDriver(greens = ['g'], reds = ['m'])
-        @dont_look_inside
-        def escape(x):
-            # a plain "print" would call os.write() and release the gil
-            debug_print(str(x))
-        def f(g, m):
-            g = str(g)
-            while m >= 0:
-                jitdriver.can_enter_jit(g=g, m=m)
-                jitdriver.jit_merge_point(g=g, m=m)
-                escape(_str(g))
-                m -= 1
-            return 42
-        self.meta_interp(f, [6, 7])
-        self.check_resops(call_pure=0, unicodesetitem=0, call_n=2,
-                          newunicode=0, unicodegetitem=0,
-                          copyunicodecontent=0)
 
     def test_string_interpolation(self):
         def f(x, y):

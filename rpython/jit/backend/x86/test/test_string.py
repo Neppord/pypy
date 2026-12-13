@@ -6,8 +6,3 @@ class TestString(Jit386Mixin, test_string.TestLLtype):
     # for the individual tests see
     # ====> ../../../metainterp/test/test_string.py
     pass
-
-class TestUnicode(Jit386Mixin, test_string.TestLLtypeUnicode):
-    # for the individual tests see
-    # ====> ../../../metainterp/test/test_string.py
-    pass

@@ -341,18 +341,13 @@ class UnicodeWithEncoding:
     is_unicode = True
 
     def __init__(self, unistr):
-        self.unistr = unistr
+        self.utf8 = unistr.encode('utf-8')
 
     def as_utf8(self):
-        from rpython.rlib.runicode import unicode_encode_utf_8
-        res = unicode_encode_utf_8(self.unistr, len(self.unistr), "strict")
-        return rstring.assert_str0(res)
+        return rstring.assert_str0(self.utf8)
 
     def as_bytes(self):
-        from rpython.rlib.runicode import unicode_encode_utf_8
-        res = unicode_encode_utf_8(self.unistr, len(self.unistr),
-                                   "strict")
-        return rstring.assert_str0(res)
+        return rstring.assert_str0(self.utf8)
 
 class BasePosixUnicodeOrAscii:
     def setup_method(self, method):
@@ -442,19 +437,11 @@ class BasePosixUnicodeOrAscii:
     def test_listdir(self):
         udir = UnicodeWithEncoding(os.path.dirname(self.ufilename))
 
-        if sys.platform == 'win32':
-            def f():
-                contents = ', '.join(rposix.listdir(udir))
-                return contents.decode('utf8')
-            f()  # sanity check
-            result = interpret(f, [])
-            assert os.path.basename(self.ufilename) in ll_to_string(result)
-        else:
-            def f():
-                return ', '.join(rposix.listdir(udir))
-            result = interpret(f, [])
-            assert (os.path.basename(self.ufilename).encode('utf-8') in
-                    ll_to_string(result))
+        def f():
+            return ', '.join(rposix.listdir(udir))
+        result = interpret(f, [])
+        assert (os.path.basename(self.ufilename).encode('utf-8') in
+                ll_to_string(result))
 
     def test_chdir(self):
         os.unlink(self.ufilename)

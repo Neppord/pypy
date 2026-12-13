@@ -1139,24 +1139,6 @@ class AbstractTestRstr(BaseRtypingTest):
         res = self.interpret(f, [1])
         assert self.ll_to_string(res) == "hello"
 
-    def test_str_unichar(self):
-        def f(i):
-            c = u"abc"
-            return str(c[i])[0]
-        assert self.interpret(f, [1]) == "b"
-
-    def test_encode_char(self):
-        def f(i):
-            c = u"abc"
-            return c[i].encode("ascii")
-        assert self.ll_to_string(self.interpret(f, [0])) == "a"
-
-    def test_encode_char_latin1(self):
-        def f(i):
-            c = u"abc"
-            return c[i].encode("latin-1")
-        assert self.ll_to_string(self.interpret(f, [0])) == "a"
-
     def test_str_none(self):
         const = self.const
         def g():
@@ -1276,3 +1258,52 @@ class TestRstr(AbstractTestRstr):
         assert hlstr(res) == ""
         res = self.interpret(f, [2])
         assert hlstr(res) == "x"
+
+
+class TestUniChar(BaseRtypingTest):
+    def test_unichar_const(self):
+        def fn(c):
+            return c
+        assert self.interpret(fn, [u'\u03b1']) == u'\u03b1'
+
+    def test_unichar_eq(self):
+        def fn(c1, c2):
+            return c1 == c2
+        assert self.interpret(fn, [u'\u03b1', u'\u03b1']) == True
+        assert self.interpret(fn, [u'\u03b1', u'\u03b2']) == False
+
+    def test_unichar_ord(self):
+        def fn(c):
+            return ord(c)
+        assert self.interpret(fn, [u'\u03b1']) == ord(u'\u03b1')
+
+    def test_unichar_hash(self):
+        def fn(c):
+            d = {c: 42}
+            return d[c]
+        assert self.interpret(fn, [u'\u03b1']) == 42
+
+    def test_unichar_cmp(self):
+        def fn_ne(c1, c2):
+            return c1 != c2
+        def fn_lt(c1, c2):
+            return c1 < c2
+        def fn_le(c1, c2):
+            return c1 <= c2
+        def fn_gt(c1, c2):
+            return c1 > c2
+        def fn_ge(c1, c2):
+            return c1 >= c2
+        for c1, c2 in [(u'a', u'b'), (u'a', u'a'), (u'\u03b1', u'\u03b2'),
+                       (u'\u03b1', u'\u03b1'), (u'a', u'\u03b1')]:
+            assert self.interpret(fn_ne, [c1, c2]) == (c1 != c2)
+            assert self.interpret(fn_lt, [c1, c2]) == (c1 < c2)
+            assert self.interpret(fn_le, [c1, c2]) == (c1 <= c2)
+            assert self.interpret(fn_gt, [c1, c2]) == (c1 > c2)
+            assert self.interpret(fn_ge, [c1, c2]) == (c1 >= c2)
+
+    def test_unichar_len_bool(self):
+        def fn(c):
+            return len(c) * 10 + int(bool(c))
+        assert self.interpret(fn, [u'\u03b1']) == 11
+        assert self.interpret(fn, [u'\x00']) == 11

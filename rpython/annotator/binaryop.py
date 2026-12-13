@@ -6,7 +6,7 @@ from collections import defaultdict
 from rpython.tool.pairtype import pair, pairtype
 from rpython.annotator.model import (
     SomeObject, SomeInteger, SomeBool, s_Bool, SomeString, SomeChar, SomeList,
-    SomeDict, SomeUnicodeCodePoint, SomeUnicodeString, SomeException,
+    SomeDict, SomeUnicodeCodePoint, SomeException,
     SomeTuple, SomeImpossibleValue, s_ImpossibleValue, SomeInstance,
     SomeBuiltinMethod, SomeIterator, SomePBC, SomeNone, SomeFloat, s_None,
     SomeByteArray, SomeWeakRef, SomeSingleFloat,
@@ -435,36 +435,21 @@ class __extend__(pairtype(SomeUnicodeCodePoint, SomeUnicodeCodePoint)):
         no_nul = uchr1.no_nul and uchr2.no_nul
         return SomeUnicodeCodePoint(no_nul=no_nul)
 
-class __extend__(pairtype(SomeString, SomeUnicodeString),
-                 pairtype(SomeUnicodeString, SomeString)):
-    def mod(args):
-        str, unistring = args
-        raise AnnotatorError(
-            "string formatting mixing strings and unicode not supported")
-
-
-class __extend__(pairtype(SomeString, SomeTuple),
-                 pairtype(SomeUnicodeString, SomeTuple)):
+class __extend__(pairtype(SomeString, SomeTuple)):
     def mod(args):
         s_string, s_tuple = args
         if not s_string.is_constant():
             raise AnnotatorError("string formatting requires a constant "
-                                 "string/unicode on the left of '%'")
-        is_string = isinstance(s_string, SomeString)
-        is_unicode = isinstance(s_string, SomeUnicodeString)
-        assert is_string or is_unicode
+                                 "string on the left of '%'")
         for s_item in s_tuple.items:
-            if (is_unicode and isinstance(s_item, (SomeChar, SomeString)) or
-                is_string and isinstance(s_item, (SomeUnicodeCodePoint,
-                                                  SomeUnicodeString))):
+            if isinstance(s_item, SomeUnicodeCodePoint):
                 raise AnnotatorError(
                     "string formatting mixing strings and unicode not supported")
         no_nul = s_string.no_nul
         for s_item in s_tuple.items:
             if isinstance(s_item, SomeFloat):
                 pass   # or s_item is a subclass, like SomeInteger
-            elif (isinstance(s_item, SomeString) or
-                  isinstance(s_item, SomeUnicodeString)) and s_item.no_nul:
+            elif isinstance(s_item, SomeString) and s_item.no_nul:
                 pass
             else:
                 no_nul = False
@@ -472,8 +457,7 @@ class __extend__(pairtype(SomeString, SomeTuple),
         return s_string.__class__(no_nul=no_nul)
 
 
-class __extend__(pairtype(SomeString, SomeObject),
-                 pairtype(SomeUnicodeString, SomeObject)):
+class __extend__(pairtype(SomeString, SomeObject)):
 
     def mod(args):
         s_string, s_arg = args
@@ -690,50 +674,13 @@ class __extend__(pairtype(SomeString, SomeInteger)):
         str1, int2 = args
         return SomeString(no_nul=str1.no_nul)
 
-class __extend__(pairtype(SomeUnicodeString, SomeInteger)):
-    def getitem(args):
-        str1, int2 = args
-        return SomeUnicodeCodePoint(no_nul=str1.no_nul)
-    getitem.can_only_throw = []
-
-    def getitem_idx(args):
-        str1, int2 = args
-        return SomeUnicodeCodePoint(no_nul=str1.no_nul)
-    getitem_idx.can_only_throw = [IndexError]
-
-    def mul(args): # xxx do we want to support this
-        str1, int2 = args
-        return SomeUnicodeString(no_nul=str1.no_nul)
-
-class __extend__(pairtype(SomeInteger, SomeString),
-                 pairtype(SomeInteger, SomeUnicodeString)):
+class __extend__(pairtype(SomeInteger, SomeString)):
 
     def mul(args): # xxx do we want to support this
         int1, str2 = args
         return str2.basestringclass(no_nul=str2.no_nul)
 
-class __extend__(pairtype(SomeUnicodeCodePoint, SomeUnicodeString),
-                 pairtype(SomeUnicodeString, SomeUnicodeCodePoint),
-                 pairtype(SomeUnicodeString, SomeUnicodeString)):
-    def union(args):
-        str1, str2 = args
-        can_be_None = str1.can_be_None or str2.can_be_None
-        no_nul = str1.no_nul and str2.no_nul
-        return SomeUnicodeString(can_be_None=can_be_None, no_nul=no_nul)
-
-    def add(args):
-        # propagate const-ness to help getattr(obj, 'prefix' + const_name)
-        str1, str2 = args
-        result = SomeUnicodeString(no_nul=str1.no_nul and str2.no_nul)
-        if str1.is_immutable_constant() and str2.is_immutable_constant():
-            result.const = str1.const + str2.const
-        return result
-
 for cmp_op in [op.lt, op.le, op.eq, op.ne, op.gt, op.ge]:
-    @cmp_op.register(SomeUnicodeString, SomeString)
-    @cmp_op.register(SomeUnicodeString, SomeChar)
-    @cmp_op.register(SomeString, SomeUnicodeString)
-    @cmp_op.register(SomeChar, SomeUnicodeString)
     @cmp_op.register(SomeUnicodeCodePoint, SomeString)
     @cmp_op.register(SomeUnicodeCodePoint, SomeChar)
     @cmp_op.register(SomeString, SomeUnicodeCodePoint)

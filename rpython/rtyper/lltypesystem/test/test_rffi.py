@@ -96,7 +96,7 @@ class BaseTestRffi:
         z = llexternal('wcslen', [CWCHARP], Signed, compilation_info=eci)
 
         def f():
-            s = unicode2wcharp(u"xxx\xe9")
+            s = utf82wcharp("xxx\xc3\xa9", 4)
             res = z(s)
             free_wcharp(s)
             return res
@@ -572,11 +572,11 @@ class BaseTestRffi:
         assert fn() == d[:-1]
 
     def test_nonmoving_unicode(self):
-        d = u'non-moving data'
+        d = 'non-moving data'
         def f():
             with scoped_alloc_unicodebuffer(len(d)) as s:
                 for i in range(len(d)):
-                    s.raw[i] = d[i]
+                    s.raw[i] = unichr(ord(d[i]))
                 return wcharpsize2utf8(s.raw, len(d)-1)
         assert f() == d[:-1]
         fn = self.compile(f, [], gcpolicy='ref')

@@ -1,6 +1,6 @@
 import sys
 
-from rpython.annotator.model import s_Str0, s_Unicode0
+from rpython.annotator.model import s_Str0
 from rpython.rlib import rstring
 from rpython.rlib.rutf8 import codepoints_in_utf8
 from rpython.rlib.objectmodel import specialize

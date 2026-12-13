@@ -406,20 +406,6 @@ class BasicTests:
         res = self.interp_operations(f, [3])
         assert res == 3
 
-    def test_unicode(self):
-        def f(n):
-            bytecode = u'adlfkj' + unichr(n)
-            if n < len(bytecode):
-                return bytecode[n]
-            else:
-                return u"?"
-        res = self.interp_operations(f, [1])
-        assert res == ord(u"d") # XXX should be "d"
-        res = self.interp_operations(f, [6])
-        assert res == 6
-        res = self.interp_operations(f, [42])
-        assert res == ord(u"?")
-
     def test_char_in_constant_string(self):
         def g(string):
             return '\x00' in string

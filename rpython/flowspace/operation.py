@@ -43,7 +43,6 @@ builtins_exceptions = {
 }
 if hasattr(builtins, 'unicode'):
     builtins_exceptions[builtins.unichr] = [ValueError]
-    builtins_exceptions[builtins.unicode] = [UnicodeDecodeError]
 
 
 class _OpHolder(object):

@@ -3,7 +3,7 @@
 import sys
 
 from rpython.annotator.model import (SomeObject, SomeString, s_None, SomeChar,
-    SomeInteger, SomeUnicodeCodePoint, SomeUnicodeString, SomePBC)
+    SomeInteger, SomePBC)
 from rpython.rtyper.llannotation import SomePtr
 from rpython.rlib import jit
 from rpython.rlib.objectmodel import newlist_hint, resizelist_hint, specialize, not_rpython
@@ -16,16 +16,12 @@ from rpython.tool.pairtype import pairtype
 
 @specialize.ll_and_arg(2)
 def _isspace(s, pos, isutf8=False):
-    from rpython.rlib.unicodedata import unicodedb_5_2_0 as unicodedb
     if isutf8:
         from rpython.rlib import rutf8
         return rutf8.isspace(s, pos)
     char = s[pos]
-    if isinstance(char, str):
-        return char.isspace()
-    else:
-        assert isinstance(char, unicode)
-        return unicodedb.isspace(ord(char))
+    assert isinstance(char, str)
+    return char.isspace()
 
 @specialize.ll_and_arg(2)
 def _incr(s, pos, isutf8):
@@ -86,8 +82,6 @@ def split(value, by=None, maxsplit=-1, isutf8=False):
 
 @specialize.argtype(0)
 def _split_by(value, by, maxsplit):
-    if isinstance(value, unicode):
-        assert isinstance(by, unicode)
     if isinstance(value, str):
         assert isinstance(by, str)
     if isinstance(value, list):
@@ -181,8 +175,6 @@ def rsplit(value, by=None, maxsplit=-1, isutf8=False):
 
 @specialize.argtype(0)
 def _rsplit_by(value, by, maxsplit):
-    if isinstance(value, unicode):
-        assert isinstance(by, unicode)
     if isinstance(value, str):
         assert isinstance(by, str)
     if isinstance(value, list):
@@ -220,8 +212,6 @@ def replace(input, sub, by, maxcount=-1):
 def replace_count(input, sub, by, maxcount=-1, isutf8=False):
     if isinstance(input, str):
         Builder = StringBuilder
-    elif isinstance(input, unicode):
-        Builder = UnicodeBuilder
     else:
         assert isinstance(input, list)
         Builder = ByteListBuilder
@@ -445,22 +435,19 @@ def endswith(u_self, suffix, start=0, end=sys.maxsize):
 
 @specialize.argtype(0, 1)
 def find(value, other, start, end):
-    if ((isinstance(value, str) and isinstance(other, str)) or
-        (isinstance(value, unicode) and isinstance(other, unicode))):
+    if isinstance(value, str) and isinstance(other, str):
         return value.find(other, start, end)
     return _search(value, other, start, end, SEARCH_FIND)
 
 @specialize.argtype(0, 1)
 def rfind(value, other, start, end):
-    if ((isinstance(value, str) and isinstance(other, str)) or
-        (isinstance(value, unicode) and isinstance(other, unicode))):
+    if isinstance(value, str) and isinstance(other, str):
         return value.rfind(other, start, end)
     return _search(value, other, start, end, SEARCH_RFIND)
 
 @specialize.argtype(0, 1)
 def count(value, other, start, end):
-    if ((isinstance(value, str) and isinstance(other, str)) or
-        (isinstance(value, unicode) and isinstance(other, unicode))):
+    if isinstance(value, str) and isinstance(other, str):
         return value.count(other, start, end)
     return _search(value, other, start, end, SEARCH_COUNT)
 
@@ -694,10 +681,7 @@ def _default_find(value, base, n, needle, m, mode):
     # Boyer-Moore-Horspool with a bloom filter, operating on
     # value[base:base + n].  Returns a match position relative to base
     # (SEARCH_FIND) or an occurrence count (SEARCH_COUNT), or -1.
-    if isinstance(value, unicode):
-        NUL = u'\0'
-    else:
-        NUL = '\0'
+    NUL = '\0'
     w = n - m
     mlast = m - 1
     count = 0
@@ -746,10 +730,7 @@ def _adaptive_find(value, base, n, needle, m, mode):
     # Like _default_find, but if we match O(m) characters without finding
     # the whole needle, switch to the two-way algorithm for the rest, to
     # guarantee good worst-case behavior.
-    if isinstance(value, unicode):
-        NUL = u'\0'
-    else:
-        NUL = '\0'
+    NUL = '\0'
     w = n - m
     mlast = m - 1
     count = 0
@@ -1151,10 +1132,6 @@ class AbstractStringBuilder(object):
 class StringBuilder(AbstractStringBuilder):
     _tp = str
 
-
-class UnicodeBuilder(AbstractStringBuilder):
-    _tp = unicode
-
 class ByteListBuilder(object):
     def __init__(self, init_size=INIT_SIZE):
         assert init_size >= 0
@@ -1232,65 +1209,17 @@ class SomeStringBuilder(SomeObject):
         return self
 
 
-class SomeUnicodeBuilder(SomeObject):
-    def method_append(self, s_str):
-        if s_str != s_None:
-            assert isinstance(s_str, (SomeUnicodeCodePoint, SomeUnicodeString))
-        return s_None
+class StringBuilderEntry(ExtRegistryEntry):
+    _about_ = StringBuilder
 
-    def method_append_slice(self, s_str, s_start, s_end):
-        if s_str != s_None:
-            assert isinstance(s_str, SomeUnicodeString)
-        assert isinstance(s_start, SomeInteger)
-        assert isinstance(s_end, SomeInteger)
-        return s_None
-
-    def method_append_multiple_char(self, s_char, s_times):
-        assert isinstance(s_char, SomeUnicodeCodePoint)
-        assert isinstance(s_times, SomeInteger)
-        return s_None
-
-    def method_append_charpsize(self, s_ptr, s_size):
-        assert isinstance(s_ptr, SomePtr)
-        assert isinstance(s_size, SomeInteger)
-        return s_None
-
-    def method_getlength(self):
-        return SomeInteger(nonneg=True)
-
-    def method_build(self):
-        return SomeUnicodeString(can_be_None=False)
-
-    def rtyper_makerepr(self, rtyper):
-        from rpython.rtyper.lltypesystem.rbuilder import unicodebuilder_repr
-        return unicodebuilder_repr
-
-    def rtyper_makekey(self):
-        return self.__class__,
-
-    def noneify(self):
-        return self
-
-
-class BaseEntry(object):
     def compute_result_annotation(self, s_init_size=None):
         if s_init_size is not None:
             assert isinstance(s_init_size, SomeInteger)
-        if self.use_unicode:
-            return SomeUnicodeBuilder()
         return SomeStringBuilder()
 
     def specialize_call(self, hop):
         return hop.r_result.rtyper_new(hop)
 
-
-class StringBuilderEntry(BaseEntry, ExtRegistryEntry):
-    _about_ = StringBuilder
-    use_unicode = False
-
-class UnicodeBuilderEntry(BaseEntry, ExtRegistryEntry):
-    _about_ = UnicodeBuilder
-    use_unicode = True
 
 class __extend__(pairtype(SomeStringBuilder, SomeStringBuilder)):
 
@@ -1298,23 +1227,12 @@ class __extend__(pairtype(SomeStringBuilder, SomeStringBuilder)):
         obj1, obj2 = args
         return obj1
 
-class __extend__(pairtype(SomeUnicodeBuilder, SomeUnicodeBuilder)):
-
-    def union(args):
-        obj1, obj2 = args
-        return obj1
 
 class PrebuiltStringBuilderEntry(ExtRegistryEntry):
     _type_ = StringBuilder
 
     def compute_annotation(self):
         return SomeStringBuilder()
-
-class PrebuiltUnicodeBuilderEntry(ExtRegistryEntry):
-    _type_ = UnicodeBuilder
-
-    def compute_annotation(self):
-        return SomeUnicodeBuilder()
 
 
 #___________________________________________________________________
@@ -1330,7 +1248,7 @@ class Entry(ExtRegistryEntry):
     def compute_result_annotation(self, s_obj):
         if s_None.contains(s_obj):
             return s_obj
-        assert isinstance(s_obj, (SomeString, SomeUnicodeString))
+        assert isinstance(s_obj, SomeString)
         if s_obj.no_nul:
             return s_obj
         new_s_obj = SomeObject.__new__(s_obj.__class__)
@@ -1351,7 +1269,7 @@ class Entry(ExtRegistryEntry):
     _about_ = check_str0
 
     def compute_result_annotation(self, s_obj):
-        if not isinstance(s_obj, (SomeString, SomeUnicodeString)):
+        if not isinstance(s_obj, SomeString):
             return s_obj
         if not s_obj.no_nul:
             raise ValueError("Value is not no_nul")
