@@ -21,7 +21,7 @@ class TestLongObject(BaseApiTest):
         assert space.unwrap(w_value) == sys.maxsize
 
     def test_aslong(self, space):
-        w_value = PyLong_FromLong(space, (sys.maxsize - 1) / 2)
+        w_value = PyLong_FromLong(space, (sys.maxsize - 1) // 2)
         assert isinstance(w_value, W_LongObject)
 
         w_value = space.mul(w_value, space.wrap(2))

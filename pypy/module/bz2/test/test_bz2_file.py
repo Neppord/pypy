@@ -5,6 +5,7 @@ import py
 
 from pypy.interpreter.gateway import unwrap_spec, interp2app
 from pypy.module.bz2.test.support import CheckAllocation
+from rpython.tool.twothree import str2bytes, bytes2str
 
 
 if os.name == "nt":
@@ -19,25 +20,28 @@ def setup_module(mod):
     def create_temp_file(space, crlf=False):
         f = py.test.ensuretemp("bz2").join("foo")
         data = (DATA, DATA_CRLF)[crlf]
-        f.write(data, 'wb')
+        f.write(str2bytes(data), 'wb')
 
     def create_broken_temp_file():
         f = py.test.ensuretemp("bz2").join("foo")
         data = DATA[:100]
-        f.write(data, 'wb')
+        f.write(str2bytes(data), 'wb')
 
     @unwrap_spec(data='bytes')
     def decompress(space, data):
-        import popen2
+        import subprocess
         import bz2
-        pop = popen2.Popen3("bunzip2", capturestderr=1)
-        pop.tochild.write(data)
-        pop.tochild.close()
-        res = pop.fromchild.read()
-        pop.fromchild.close()
-        if pop.wait() != 0:
+        data = str2bytes(data)
+        try:
+            pop = subprocess.Popen(
+                ["bunzip2"], stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            res, _ = pop.communicate(data)
+            if pop.returncode != 0:
+                res = bz2.decompress(data)
+        except OSError:
             res = bz2.decompress(data)
-        return space.wrap(res)
+        return space.newbytes(bytes2str(res))
 
     mod.TEXT = 'root:x:0:0:root:/root:/bin/bash\nbin:x:1:1:bin:/bin:\ndaemon:x:2:2:daemon:/sbin:\nadm:x:3:4:adm:/var/adm:\nlp:x:4:7:lp:/var/spool/lpd:\nsync:x:5:0:sync:/sbin:/bin/sync\nshutdown:x:6:0:shutdown:/sbin:/sbin/shutdown\nhalt:x:7:0:halt:/sbin:/sbin/halt\nmail:x:8:12:mail:/var/spool/mail:\nnews:x:9:13:news:/var/spool/news:\nuucp:x:10:14:uucp:/var/spool/uucp:\noperator:x:11:0:operator:/root:\ngames:x:12:100:games:/usr/games:\ngopher:x:13:30:gopher:/usr/lib/gopher-data:\nftp:x:14:50:FTP User:/var/ftp:/bin/bash\nnobody:x:65534:65534:Nobody:/home:\npostfix:x:100:101:postfix:/var/spool/postfix:\nniemeyer:x:500:500::/home/niemeyer:/bin/bash\npostgres:x:101:102:PostgreSQL Server:/var/lib/pgsql:/bin/bash\nmysql:x:102:103:MySQL server:/var/lib/mysql:/bin/bash\nwww:x:103:104::/var/www:/bin/false\n'
     mod.DATA = DATA

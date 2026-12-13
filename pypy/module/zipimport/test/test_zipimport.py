@@ -4,7 +4,7 @@ import py, os
 import time
 import struct
 from pypy.module.imp.importing import get_pyc_magic, _w_long
-from rpython.tool.twothree import BytesIO as StringIO
+from rpython.tool.twothree import BytesIO, str2bytes, bytes2str, long_type
 
 from rpython.tool.udir import udir
 from zipfile import ZIP_STORED
@@ -22,42 +22,56 @@ class AppTestZipimport:
 
     @classmethod
     def make_pyc(cls, space, co, mtime):
-        data = marshal.dumps(co)
+        if cls.runappdirect:
+            data = marshal.dumps(co)
+        else:
+            from pypy.module.imp import importing
+            from pypy.module.marshal import interp_marshal
+            w_data = interp_marshal.dumps(
+                space, co, space.newint(importing.MARSHAL_VERSION_FOR_PYC))
+            data = str2bytes(space.bytes_w(w_data))
         if type(mtime) is type(0.0):
             # Mac mtimes need a bit of special casing
             if mtime < 0x7fffffff:
                 mtime = int(mtime)
             else:
-                mtime = int(-long(0x100000000) + long(mtime))
-        s = StringIO()
+                mtime = int(-long_type(0x100000000) + long_type(mtime))
+        buf = BytesIO()
+        class _RPythonStream(object):
+            def write(self, chunk):
+                buf.write(str2bytes(chunk) if isinstance(chunk, str) else chunk)
         try:
-            _w_long(s, get_pyc_magic(space))
+            _w_long(_RPythonStream(), get_pyc_magic(space))
         except AttributeError:
             import imp
-            s.write(imp.get_magic())
-        pyc = s.getvalue() + struct.pack("<i", int(mtime)) + data
+            buf.write(imp.get_magic())
+        pyc = buf.getvalue() + struct.pack("<i", int(mtime)) + data
         return pyc
 
     @classmethod
     def make_class(cls):
-        # XXX: this is (mostly) wrong: .compile() compiles the code object
-        # using the host python compiler, but then in the tests we load it
-        # with py.py. It works (mostly by chance) because the two functions
-        # are very simple and the bytecodes are compatible enough.
-        co = py.code.Source("""
+        src = str(py.code.Source("""
         def get_name():
             return __name__
         def get_file():
             return __file__
-        """).compile()
+        """))
 
         space = cls.space
+        if cls.runappdirect:
+            co = py.code.Source(src).compile()
+        else:
+            from pypy.module.imp import importing
+            co = importing.parse_source_module(space, '<string>', src)
 
         tmpdir = udir.ensure('zipimport_%s_%s' % (__name__, cls.__name__), dir=1)
         now = time.time()
         cls.w_now = space.wrap(now)
         test_pyc = cls.make_pyc(space, co, now)
-        cls.w_test_pyc = space.wrap(test_pyc)
+        if cls.runappdirect:
+            cls.w_test_pyc = space.wrap(test_pyc)
+        else:
+            cls.w_test_pyc = space.newbytes(bytes2str(test_pyc))
         cls.w_compression = space.wrap(cls.compression)
         cls.w_pathsep = space.wrap(cls.pathsep)
         #ziptestmodule = tmpdir.ensure('ziptestmodule.zip').write(

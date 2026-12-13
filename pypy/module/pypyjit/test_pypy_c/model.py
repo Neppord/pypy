@@ -23,7 +23,7 @@ def find_ids_range(code):
     result = {}
     start_lineno = code.co.co_firstlineno
     for i, line in enumerate(py.code.Source(code.source)):
-        m = re.search('# ID: (\w+)', line)
+        m = re.search(r'# ID: (\w+)', line)
         if m:
             name = m.group(1)
             lineno = start_lineno+i
@@ -309,7 +309,7 @@ class OpMatcher(object):
         assert args.endswith(')')
         args = args[:-1]
         args = args.split(',')
-        args = map(str.strip, args)
+        args = list(map(str.strip, args))
         if args == ['']:
             args = []
         if args and args[-1].startswith('descr='):
@@ -353,8 +353,8 @@ class OpMatcher(object):
         src = src.replace('--EXC-TICK--', exc_ticker_check)
         #
         # ISINF is done as a macro; fix it here
-        r = re.compile('(\w+) = --ISINF--[(](\w+)[)]')
-        src = r.sub(r'\2\B999 = float_add(\2, ...)\n\1 = float_eq(\2\B999, \2)',
+        r = re.compile(r'(\w+) = --ISINF--[(](\w+)[)]')
+        src = r.sub(r'\2\\B999 = float_add(\2, ...)\n\1 = float_eq(\2\\B999, \2)',
                     src)
         return src
 
@@ -426,7 +426,7 @@ class OpMatcher(object):
     def _next_op(self, iter_ops, ignore_ops=set()):
         try:
             while True:
-                op = iter_ops.next()
+                op = next(iter_ops)
                 if op.name not in ignore_ops:
                     break
         except StopIteration:
@@ -490,7 +490,7 @@ class OpMatcher(object):
                 if exp_op == '...':
                     # loop until we find an operation which matches
                     try:
-                        exp_op = iter_exp_ops.next()
+                        exp_op = next(iter_exp_ops)
                     except StopIteration:
                         # the ... is the last line in the expected_ops, so we just
                         # return because it matches everything until the end
@@ -558,5 +558,6 @@ class RevertableIterator(object):
         if index >= len(self.sequence):
             raise StopIteration
         return self.sequence[index]
+    __next__ = next
     def revert_one(self):
         self.index -= 1

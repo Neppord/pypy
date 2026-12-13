@@ -166,6 +166,14 @@ class AppTestMath:
         import math
         assert math.copysign(1.0, float('-nan')) == -1.0
 
+    def test_floor_ceil_negative_zero(self):
+        import math
+        assert math.copysign(1.0, math.floor(-0.0)) == -1.0
+        assert math.copysign(1.0, math.floor(0.0)) == 1.0
+        assert math.copysign(1.0, math.ceil(-0.0)) == -1.0
+        assert math.copysign(1.0, math.ceil(0.0)) == 1.0
+        assert math.copysign(1.0, math.ceil(-0.5)) == -1.0
+
     def test_erf(self):
         import math
         assert math.erf(100.0) == 1.0

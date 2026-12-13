@@ -1357,8 +1357,8 @@ class DtypeCache(object):
         self.float_dtypes = float_dtypes
         self.complex_dtypes = complex_dtypes
         self.float_dtypes_by_num_bytes = sorted(
-            (dtype.elsize, dtype)
-            for dtype in float_dtypes
+            ((dtype.elsize, dtype) for dtype in float_dtypes),
+            key=lambda t: t[0],
         )
         dtypes_by_num = {}
         self.dtypes_by_name = {}

@@ -124,7 +124,7 @@ class AppTestMD5Compare:
             print(("%-48s (expected)" % self._format(expectedResult)))
         print(("%-48s (Std. lib. MD5)" % self._format_hex(d1)))
         print(("%-48s (Pure Python MD5)" % self._format_hex(d2)))
-        print()
+        print('')
 
     def test_one(self):
         """Test cases with known digest result."""

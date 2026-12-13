@@ -147,7 +147,10 @@ def floor(space, w_x):
     x = _get_double(space, w_x)
     if not rfloat.isfinite(x):
         return space.newfloat(x)
-    return space.newfloat(float(math.floor(x)))
+    res = float(math.floor(x))
+    if res == 0.0:
+        res = math.copysign(0.0, x)
+    return space.newfloat(res)
 
 def sqrt(space, w_x):
     """sqrt(x)
@@ -236,7 +239,10 @@ def ceil(space, w_x):
     x = _get_double(space, w_x)
     if not rfloat.isfinite(x):
         return space.newfloat(x)
-    return space.newfloat(float(math.ceil(x)))
+    res = float(math.ceil(x))
+    if res == 0.0:
+        res = math.copysign(0.0, x)
+    return space.newfloat(res)
 
 def sinh(space, w_x):
     """sinh(x)

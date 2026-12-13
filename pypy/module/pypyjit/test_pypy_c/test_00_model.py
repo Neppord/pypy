@@ -24,7 +24,7 @@ class BaseTestPyPyC(object):
         cls.tmpdir.ensure(dir=True)
 
     def setup_method(self, meth):
-        self.filepath = self.tmpdir.join(getattr(meth, "__func__", meth).func_name + '.py')
+        self.filepath = self.tmpdir.join(getattr(meth, "__func__", meth).__name__ + '.py')
 
     def run(self, func_or_src, args=[], import_site=False,
             discard_stdout_before_last_line=False, **jitopts):
@@ -32,7 +32,7 @@ class BaseTestPyPyC(object):
         jitopts.setdefault('disable_unrolling', 9999)
         src = py.code.Source(func_or_src)
         if isinstance(func_or_src, types.FunctionType):
-            funcname = func_or_src.func_name
+            funcname = func_or_src.__name__
         else:
             funcname = 'main'
         # write the snippet
@@ -117,9 +117,11 @@ class TestLog(object):
         ids = find_ids_range(code)
         assert len(ids) == 1
         myline_range = ids['myline']
-        assert list(myline_range) == range(start_lineno+1, start_lineno+2)
+        assert list(myline_range) == list(range(start_lineno+1, start_lineno+2))
 
     def test_find_ids(self):
+        if sys.version_info >= (3,):
+            py.test.skip("Python 3 bytecode differs from Python 2.7")
         def f():
             i = 0
             x = 0
