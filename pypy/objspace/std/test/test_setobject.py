@@ -1096,6 +1096,10 @@ class AppTestAppSetTest:
         x = frozenset()
         raises(TypeError, set.add.im_func, x, 1)
         raises(TypeError, set.__ior__.im_func, x, set([2]))
+        y = frozenset([1])
+        raises(TypeError, set.difference_update, y, [1])
+        raises(TypeError, set.difference_update.im_func, y, [1])
+        assert y == frozenset([1])
 
     def test_difference_update_eq_mutates_set_minimal(self):
         class Evil(object):

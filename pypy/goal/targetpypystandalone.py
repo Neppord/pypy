@@ -11,7 +11,7 @@ from rpython.config.config import to_optparse, make_dict, SUPPRESS_USAGE
 from rpython.config.config import ConflictConfigError
 from pypy.tool.option import make_objspace
 from pypy import pypydir
-from rpython.rlib import rthread
+from rpython.rlib import rthread, rposix
 from pypy.module.thread import os_thread
 
 thisdir = py.path.local(__file__).dirpath()
@@ -23,7 +23,7 @@ except NameError:
 
 def debug(msg):
     try:
-        os.write(2, "debug: " + msg + '\n')
+        rposix.write(2, "debug: " + msg + '\n')
     except OSError:
         pass     # bah, no working stderr :-(
 

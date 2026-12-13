@@ -821,6 +821,9 @@ class AppTestFloatHex:
 
     def test_invalid(self):
         raises(ValueError, float.fromhex, "0P")
+        raises(ValueError, float.fromhex, "0x1p\xb2")
+        raises(ValueError, float.fromhex, "\xa00x1")
+        raises(ValueError, float.fromhex, "0x1\xa0")
 
     def test_division_edgecases(self):
         import math

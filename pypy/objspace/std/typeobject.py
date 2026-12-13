@@ -1254,10 +1254,11 @@ def create_weakref_slot(w_self):
         w_self.weakrefable = True
 
 def valid_slot_name(slot_name):
-    if len(slot_name) == 0 or slot_name[0].isdigit():
+    if len(slot_name) == 0 or '0' <= slot_name[0] <= '9':
         return False
     for c in slot_name:
-        if not c.isalnum() and c != '_':
+        if not ('a' <= c <= 'z' or 'A' <= c <= 'Z' or '0' <= c <= '9' or
+                c == '_'):
             return False
     return True
 

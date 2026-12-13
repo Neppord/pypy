@@ -89,6 +89,12 @@ def _hex_digit(s, j, co_end, float_digits):
 def _char_from_hex(number):
     return "0123456789abcdef"[number]
 
+def _is_ascii_space(c):
+    return c == ' ' or '\t' <= c <= '\r'
+
+def _is_ascii_digit(c):
+    return '0' <= c <= '9'
+
 
 def make_compare_func(opname):
     op = getattr(operator, opname)
@@ -241,7 +247,7 @@ class W_FloatObject(W_Root):
         length = len(s)
         i = 0
         value = 0.0
-        while i < length and s[i].isspace():
+        while i < length and _is_ascii_space(s[i]):
             i += 1
         if i == length:
             raise oefmt(space.w_ValueError, "invalid hex string")
@@ -299,11 +305,11 @@ class W_FloatObject(W_Root):
                     i += 1
                     if i == length:
                         raise oefmt(space.w_ValueError, "invalid hex string")
-                if not s[i].isdigit():
+                if not _is_ascii_digit(s[i]):
                     raise oefmt(space.w_ValueError, "invalid hex string")
                 exp = ord(s[i]) - ord('0')
                 i += 1
-                while i < length and s[i].isdigit():
+                while i < length and _is_ascii_digit(s[i]):
                     exp = exp * 10 + (ord(s[i]) - ord('0'))
                     if exp >= (sys.maxsize-9) // 10:
                         if exp_sign > 0:
@@ -371,7 +377,7 @@ class W_FloatObject(W_Root):
                                     value == math.ldexp(2 * half_eps, mant_dig)):
                                     raise oefmt(space.w_OverflowError, "too large")
                         value = math.ldexp(value, (exp + 4*key_digit))
-        while i < length and s[i].isspace():
+        while i < length and _is_ascii_space(s[i]):
             i += 1
         if i != length:
             raise oefmt(space.w_ValueError, "invalid hex string")

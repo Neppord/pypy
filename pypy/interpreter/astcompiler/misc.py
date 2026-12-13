@@ -97,6 +97,6 @@ def intern_if_common_string(space, w_const):
     if not space.is_w(space.type(w_const), space.w_text):
         return w_const
     for c in space.text_w(w_const):
-        if not (c.isalnum() or c == '_'):
+        if not ('a' <= c <= 'z' or 'A' <= c <= 'Z' or '0' <= c <= '9' or c == '_'):
             return w_const
     return space.new_interned_w_str(w_const)

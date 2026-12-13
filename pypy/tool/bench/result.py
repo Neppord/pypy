@@ -215,7 +215,7 @@ class PerfTable:
     def list_values_of(self, attr):
         """return a list of unique values of the specified attribute
         of PerfResult objects"""
-        return dict.fromkeys((getattr(r, attr) for r in self.results)).keys()
+        return list(dict.fromkeys((getattr(r, attr) for r in self.results)).keys())
 
     def get_testid2collections(self):
         """return a mapping of test_id to list of PerfResultCollection

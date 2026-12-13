@@ -85,6 +85,13 @@ class TestTypeObject:
         assert w_res is not None
         assert w_A.uses_object_setattr is False
 
+    def test_valid_slot_name(self):
+        from pypy.objspace.std.typeobject import valid_slot_name
+        assert valid_slot_name('foo_1') is True
+        assert valid_slot_name('1foo') is False
+        assert valid_slot_name('') is False
+        assert valid_slot_name('\xe9') is False
+
 
 class AppTestTypeObject:
     def test_module(self):

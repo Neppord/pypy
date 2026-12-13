@@ -33,7 +33,7 @@ def test_special_names():
     assert output.splitlines()[-1] == 'False'
 
     tmpfilepath = str(udir.join("test_py_script_1.py"))
-    tmpfile = file( tmpfilepath, "w" )
+    tmpfile = open( tmpfilepath, "w" )
     tmpfile.write("print __name__; print __file__\n")
     tmpfile.close()
 
@@ -64,7 +64,7 @@ print sys.argv
 """
 def test_scripts():
     tmpfilepath = str(udir.join("test_py_script.py"))
-    tmpfile = file( tmpfilepath, "w" )
+    tmpfile = open( tmpfilepath, "w" )
     tmpfile.write(SCRIPT_1)
     tmpfile.close()
 
@@ -95,14 +95,14 @@ def test_tb_normalization():
     if sys.platform == "win32":
         py.test.skip("cannot detect process exit code for now")
     tmpfilepath = str(udir.join("test_py_script.py"))
-    tmpfile = file( tmpfilepath, "w" )
+    tmpfile = open( tmpfilepath, "w" )
     tmpfile.write(TB_NORMALIZATION_CHK)
     tmpfile.close()
 
     popen = subprocess.Popen([sys.executable, str(pypypath), '-S', tmpfilepath],
                              stderr=subprocess.PIPE)
     _, stderr = popen.communicate()
-    assert stderr.endswith('KeyError: <normalized>\n')
+    assert stderr.endswith(b'KeyError: <normalized>\n')
 
 
 def test_pytrace():

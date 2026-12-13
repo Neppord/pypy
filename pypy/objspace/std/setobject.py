@@ -582,7 +582,7 @@ Build an unordered collection.""",
     # mutating methods
     add = gateway.interp2app(W_SetObject.descr_add),
     clear = gateway.interp2app(W_SetObject.descr_clear),
-    difference_update = gateway.interp2app(W_SetObject.descr_difference_update),
+    difference_update = gateway.interp2app(W_SetObject.descr_difference_update, self_type=W_SetObject),
     discard = gateway.interp2app(W_SetObject.descr_discard),
     intersection_update = gateway.interp2app(W_SetObject.descr_intersection_update),
     pop = gateway.interp2app(W_SetObject.descr_pop),

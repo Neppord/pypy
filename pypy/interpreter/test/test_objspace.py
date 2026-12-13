@@ -26,7 +26,7 @@ class TestObjSpace:
 
     def test_newlist(self):
         w = self.space.wrap
-        l = range(10)
+        l = list(range(10))
         w_l = self.space.newlist([w(i) for i in l])
         assert self.space.eq_w(w_l, w(l))
 
