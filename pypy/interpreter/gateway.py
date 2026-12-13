@@ -77,7 +77,9 @@ def method_class(func):
     is the same object as 'Class.meth'.
     """
     code = getattr(func, '__func__', func).__code__
-    if code.co_argcount > 0 and code.co_varnames[0] == 'self':
+    if (code.co_argcount > 0 and code.co_varnames[0] == 'self') or (
+            code.co_argcount > 1 and code.co_varnames[0] == 'space' and
+            code.co_varnames[1] == 'self'):
         return get_im_class(func)
     return None
 

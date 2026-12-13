@@ -41,7 +41,7 @@ class TestStruct(object):
 class AppTestStruct(BaseAppTestFFI):
 
     def setup_class(cls):
-        BaseAppTestFFI.setup_class.im_func(cls)
+        getattr(BaseAppTestFFI.setup_class, '__func__', BaseAppTestFFI.setup_class)(cls)
 
         from rpython.rlib import clibffi
         from rpython.rlib.rarithmetic import r_uint

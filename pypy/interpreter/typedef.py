@@ -314,7 +314,7 @@ class GetSetProperty(W_Root):
     @specialize.arg(7)
     def __init__(self, fget, fset=None, fdel=None, doc=None,
                  cls=None, use_closure=False, tag=None, name=None):
-        if fget:
+        if fget and not (cls is None and use_closure):
             im_class = method_class(fget)
             if im_class is not None:
                 assert not cls or issubclass(cls, im_class)

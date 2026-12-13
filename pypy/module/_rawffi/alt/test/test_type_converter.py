@@ -120,7 +120,7 @@ class TestFromAppLevel(object):
     def test_strings(self):
         # first, try automatic conversion from applevel
         self.check(app_types.char_p, self.space.newbytes('foo'), 'foo')
-        self.check(app_types.unichar_p, self.space.wrap(u'foo\u1234'), u'foo\u1234'.encode('utf8'))
+        self.check(app_types.unichar_p, self.space.newutf8('foo\xe1\x88\xb4', 4), 'foo\xe1\x88\xb4')
         self.check(app_types.unichar_p, self.space.wrap('foo'), 'foo')
         # then, try to pass explicit pointers
         self.check(app_types.char_p, self.space.wrap(42), 42)
